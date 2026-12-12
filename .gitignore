@@ -1,0 +1,46 @@
+# --- Python ---------------------------------------------------------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- PyInstaller / packaged apps ------------------------------------
+build/
+dist/
+*.spec
+*.exe
+*.apk
+*.aab
+
+# --- Node / Capacitor / Android -------------------------------------
+node_modules/
+android-app/www/
+android-app/android/.gradle/
+android-app/android/**/build/
+android-app/android/app/src/main/assets/public/
+*.keystore
+*.jks
+
+# --- Generated web artifacts ----------------------------------------
+GoldenLink-single-file.html
+GoldenLink-*.zip
+SHA256SUMS.txt
+BUILD.txt
+
+# --- Environment / secrets ------------------------------------------
+.env
+.env.*
+!.env.example
+assets/js/config.local.js
+
+# --- Editor / OS ----------------------------------------------------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

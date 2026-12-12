@@ -1,0 +1,8 @@
+{
+  "appId": "app.goldenlink.demo",
+  "appName": "GoldenLink",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

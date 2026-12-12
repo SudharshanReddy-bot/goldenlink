@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>GoldenLink — Supabase UI check (mock)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="../assets/styles.css">
+<link rel="stylesheet" href="../assets/styles-demo.css">
+<link rel="stylesheet" href="../assets/styles-hospital.css">
+<link rel="stylesheet" href="../assets/styles-medical.css">
+<link rel="stylesheet" href="../assets/styles-triage.css">
+<link rel="stylesheet" href="../assets/styles-impact.css">
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true" style="display:none">
+  <!-- icons are injected by ui.js from index sprite in the real app; this page reuses the same file via fetch below -->
+</svg>
+<div id="app">
+  <div class="boot-screen" role="status"><p>Connecting the golden link…</p></div>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root" class="toast-root" aria-live="polite"></div>
+<script>try { localStorage.clear(); } catch (e) {}</script>
+<script src="../assets/qrcode.js"></script>
+<script src="../assets/js/util.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/config.js"></script>
+<script>
+window.GL_CONFIG = {
+  mode: 'supabase',
+  supabaseUrl: 'https://test.supabase.co',
+  supabaseAnonKey: 'test-anon-key',
+  timeoutMs: 2000
+};
+</script>
+<script src="mock-supabase.js"></script>
+<script>
+  // The page runs from /tests/, so the app-root service worker would 404.
+  // Stub registration for this UI check only; the real app registers it.
+  try {
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { register: () => Promise.reject(new Error('service worker skipped in UI test')) }
+    });
+  } catch (e) {}
+</script>
+<script src="../assets/js/backend.js"></script>
+<script src="../assets/js/store.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script src="../assets/js/views/overview.js"></script>
+<script src="../assets/js/views/demo.js"></script>
+<script src="../assets/js/views/hospital.js"></script>
+<script src="../assets/js/views/medical.js"></script>
+<script src="../assets/js/views/triage.js"></script>
+<script src="../assets/js/views/impact.js"></script>
+<script src="../assets/js/main.js"></script>
+<script>
+  // Pull the real icon sprite from index.html so icons render identically.
+  fetch('../index.html').then((r) => r.text()).then((html) => {
+    const match = html.match(/<svg[^>]*class="sprite"[\s\S]*?<\/svg>/);
+    if (match) {
+      const holder = document.createElement('div');
+      holder.innerHTML = match[0];
+      document.body.prepend(holder.firstChild);
+    }
+  }).catch(() => {});
+</script>
+</body>
+</html>

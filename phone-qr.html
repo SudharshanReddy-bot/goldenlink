@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GoldenLink — phone test QR</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #060b11; color: #f2efe8; font-family: system-ui, sans-serif; }
+  .card { text-align: center; padding: 28px; }
+  h1 { font-size: 20px; margin: 0 0 6px; }
+  p { color: #9fb3c4; font-size: 14px; margin: 0 0 18px; }
+  img { width: 360px; height: 360px; background: #fff; padding: 14px; border-radius: 16px; }
+  code { display: block; margin-top: 16px; font-size: 15px; color: #f2c14e; word-break: break-all; }
+  small { display: block; margin-top: 8px; color: #738a9d; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>GoldenLink — test on your phone</h1>
+  <p>Scan with your phone camera (same Wi-Fi as this PC). Simulation only — call 112 in a real emergency.</p>
+  <img id="qr" alt="QR code linking to GoldenLink on this PC">
+  <code id="url"></code>
+  <small>PC must stay on with the test server running. Regenerate after an IP change: edit APP_URL below.</small>
+</div>
+<script src="assets/qrcode.js"></script>
+<script>
+  var APP_URL = 'http://10.10.12.111:8765/index.html';
+  document.getElementById('url').textContent = APP_URL;
+  try {
+    var qr = window.qrcode(0, 'M');
+    qr.addData(APP_URL);
+    qr.make();
+    document.getElementById('qr').src = qr.createDataURL(10, 10);
+  } catch (e) {
+    document.getElementById('qr').alt = 'QR failed: ' + e.message;
+  }
+</script>
+</body>
+</html>

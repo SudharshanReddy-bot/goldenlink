@@ -1,0 +1,6 @@
+# Only third-party import in this repository (tests/sensor_test.py runs the
+# real sensor.js in V8). Everything else uses the Python standard library.
+# Optional build tools, installed separately:
+#   py -m pip install pyinstaller      (Windows EXE)
+#   Node + Android SDK 34              (Android APK, see android-app/README.md)
+py-mini-racer>=0.6.0

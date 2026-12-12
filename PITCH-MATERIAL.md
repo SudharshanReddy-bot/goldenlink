@@ -1,0 +1,50 @@
+# GoldenLink pitch material
+
+**2-minute demo script, shot list and a 10-slide deck.**
+Placeholders are marked `[ ]`. Nothing here claims a real 112/PM RAHAT integration.
+
+## 2-minute demo script
+
+| Time | What to say | What is on screen |
+| --- | --- | --- |
+| 0:00-0:20 | "In India, a crash victim's biggest enemy is often the handoff. The victim cannot speak, the caller is a stranger, and the hospital learns about the patient when the ambulance arrives. 112 is the real safety net; we do not replace it. We shorten the coordination gap around it." | Title slide, then the crash-to-care map on the Overview page. |
+| 0:20-0:40 | "This is GoldenLink. A crash is detected on the phone: impact plus a stop signature, not one bump. The rider gets 20 seconds to cancel a false alarm." | APK on a phone (or the laptop sensor panel). Press **Simulate jerk** / shake a phone gently. Show the countdown. |
+| 0:40-1:00 | "If nobody cancels, the alert goes to the nearest trauma-ready hospital with the medical card, the number of people and the GPS position. The hospital accepts or passes; a silent hospital is passed automatically." | Laptop: Live demo → Hospital ops. Click **Accept & prepare**. Point at the GPS chip. |
+| 1:00-1:20 | "The bay is prepared, the blood group and allergies are already open, and the ambulance handoff is tracked. Bystanders can file the same report without registering, and unknown answers are treated as critical." | Ambulance strip, then the bystander wizard (one "Not sure" answer → RED). |
+| 1:20-1:40 | "Every run is logged, sample data is kept separate, and the sensor has a regression suite: six crash scenarios, zero misses, a capped false-alarm budget and CSV replay from a real recording." | Sensor lab + `sensor-test-results.md` + Impact page drill groups. |
+| 1:40-2:00 | "We are not claiming integration with 112, PM RAHAT or hospitals, and this is not a medical device. What we built is a working coordination layer with an honest evidence trail, installable on a phone today. Next: a 10-drill pilot with one hospital." | Final slide: limits and ask. |
+
+## Shot list
+
+1. **Cold open (5s)**: phone on a table, app icon, tap.
+2. **Overview (5s)**: the crash-to-care map and "simulation" label.
+3. **Sensor (15s)**: Sensor panel, threshold 2.2g, **Simulate jerk**, countdown ring. Cut to the **cancel** button.
+4. **Handshake (20s)**: Hospital ops auto-opens the receiving desk; accept; bay prepared; GPS chip and map link.
+5. **Ambulance (10s)**: en-route strip, arrived state.
+6. **Bystander (10s)**: wizard with one "Not sure" answer showing the RED estimate.
+7. **Triage (10s)**: observations → RED/AMBER/GREEN prompt.
+8. **Evidence (15s)**: Impact page, separated drill groups, source links, protocol template.
+9. **Sensor proof (10s)**: terminal/`sensor-test-results.md` showing 6/6 crashes, false-alarm cap, replay.
+10. **Close (10s)**: limits card + "call 112" disclaimer + QR to the hosted demo.
+
+Never film or stage a real crash. Use the app's simulation only.
+
+## Deck: 10 slides
+
+1. **Title / novelty first** - "GoldenLink: the crash card reaches the hospital before the patient." One line: crash-to-care coordination, not another dialer.
+2. **Problem** - the golden hour, the unconscious victim, the stranger caller, the late hospital handoff. 112 stays the safety net.
+3. **Insight** - the missing link is not detection alone, it is the *handshake*: hospital choice, acceptance, medical context and fallback.
+4. **How it works** - detect → 20s cancel → alert with card + GPS → accept/pass/auto-pass → ambulance → triage → drill log.
+5. **Working demo** - APK + EXE screenshots, judge-mode path, hospital desk.
+6. **Sensor results** - impact + stop signature, GPS speed drop, free-fall flag, threshold presets; regression table (6/6 crash scenarios, 0 misses, false-alarm cap 1) and the known dropped-phone case.
+7. **Evidence** - MoRTH 2024 headline figures (sample display in app; verify the official report), 112/PM RAHAT positioning (not integration), shock-index literature, drill protocol template.
+8. **Honest limits and safety** - simulation only, no dispatch, heuristic detection, demo triage rules, privacy/RLS, delete-all-data, opaque QR.
+9. **Feasibility and scale** - one road / one hospital / one crew pilot, 10 drills, cost calculator, PWA + APK + EXE, optional Supabase.
+10. **Team and ask** - `[team placeholders]`, ask for a pilot partner, and `[demo link]` / `[deck link]`.
+
+## Speaker notes
+
+- Always say "simulation" before a judge asks. The app says it everywhere.
+- Lead with the handshake and the medical card, not with the accelerometer.
+- Quote test results only from `sensor-test-results.md` and the suite output; do not round them up.
+- If asked "does it call 112?": "No. It shows the fallback and the real 112 link; integration would need the ERSS/PM RAHAT authorities."

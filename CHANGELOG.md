@@ -1,0 +1,42 @@
+# Changelog
+
+## v1.1.0 - hackathon hardening pass
+
+### Source of truth
+The APK's `assets/public` and this source tree were compared by SHA-256 before the pass: `index.html`, `sensor.js`, `backend.js`, `config.js`, `store.js`, `demo.js`, `sw.js` and the manifest were byte-identical. The tree, not the older ZIP/single-file/EXE, was used as the source of truth.
+
+### Changed
+- **One build**: `tools/build_all.py` produces the forward-slash ZIPs, single-file HTML, EXE and APK from one tree, refuses a package without `sensor.js`, and writes `dist/SHA256SUMS.txt`. Both ZIPs now include `supabase/`.
+- **Version label**: `GL_CONFIG.version = 1.1.0`, shown in the app footer; `sw.js` cache is `goldenlink-v1.1.0` and the build fails if they diverge.
+- **Crash sensor** (`assets/js/sensor.js`):
+  - gravity estimate frozen during an impact, so a hit just above the threshold is not absorbed;
+  - very strong impacts (about 6 g+) are not gated by the walking-speed filter;
+  - no-GPS moderate impacts need 1500 ms of stillness (900 ms for peaks ≥ 4 g);
+  - a known GPS speed now always decides: stop or a real speed drop, even while the phone jitters;
+  - free-fall prelude and rotation rate are recorded and logged.
+- **Android**: `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` added; Capacitor's WebView chrome client requests the runtime permission and grants the geolocation prompt. Detection is documented as app-open only.
+- **GPS on the crash card**: coordinates and accuracy ride in the alert, the trigger bar (Maps link), the cancel window, the Supabase incident `location.position`, drill `meta.location` and the drill CSV.
+- **Tests**: `tests/sensor_test.py` (V8 via py-mini-racer) checks 6 crash scenarios (0 misses required) and 5 non-crash scenarios with a stated cap of 1 false alarm, writes `sensor-test-results.md`, and replays Phyphox/Sensor Logger CSVs (`--replay`). `tests/fixtures/synthetic_crash.csv` is a labelled synthetic fixture, not a real recording.
+- **Sensor lab**: new view - record 60 s, peak + stop signature, CSV export, labelled sample recording.
+- **Judge UX**: Judge mode (5-step guided path), Hospital ops snaps to the receiving hospital once per alert, Impact page splits your runs from sample runs.
+- **Safety/privacy**: opaque QR ID only, "Not sure" answers are RED, strict CSP in `index.html` (theme boot moved to a file), delete-all-data button, threat model in the README.
+- **Offline**: versioned service-worker cache; verified by stopping the server and reloading - the app rendered from cache with no console errors.
+- **Evidence**: linked sources, field-notes template, 10-drill manual-vs-app protocol with CSV template, method/conditions columns in the drill CSV.
+- **Docs**: README rewritten with the requested sections; `PITCH-MATERIAL.md` has the 2-minute script, shot list and 10-slide deck; `DEPLOY-PHONE.md` covers PWA/APK.
+
+### Verified
+- Browser suites: Supabase **31/31**, local **8/8**, sensor **31/31**.
+- `tests/sensor_test.py`: **6/6 crashes, 0 misses**, 1 false alarm (the known dropped-phone case, within the cap), replay of the synthetic fixture triggers.
+- Static checks (`tests/check_project.py`): all pass.
+- Lighthouse: accessibility **100**, best practices **100**, SEO **100**.
+- All 7 views render with no console errors on the mock backend.
+
+### Still unverified
+- **Lighthouse performance** (the available auditor does not measure it) and **no horizontal overflow at a real 320 px viewport** (no viewport emulation available here; only CSS inspection).
+- **Real phone behaviour**: the desktop browser denies motion permission, so the sensor was verified with synthetic `devicemotion` events, not a physical accelerometer. The APK was not installed on a physical phone in this session.
+- **Real CSV recordings**: only the synthetic fixture was replayed; no Phyphox/Sensor Logger recording from a real ride is included.
+- **Supabase against a real project**: the suites use an in-memory mock; RLS was statically checked, not exercised on a live Postgres.
+- **EXE SmartScreen and APK sideload prompts** on a clean machine.
+- **Capacitor's native bridge under the new CSP on a physical device** (it injects via `evaluateJavascript`, which is normally exempt from CSP, but this was not tested on a phone).
+- **Clinical validity**: triage rules are demo rules, not validated.
+- **Real-world impact**: no user study, interview or hospital partner; figures in the app are MoRTH population statistics, and all app drills are sample/sandbox data.

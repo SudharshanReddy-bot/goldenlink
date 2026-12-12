@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Static checks for the GoldenLink project (no network, no Node needed).
+
+    py tests/check_project.py
+
+Complements the browser suites in tests/*-tests.html, which exercise the
+running app against a mock Supabase. Exit code 0 only if every check passes.
+"""
+import re
+import sys
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+FAILURES = []
+
+
+def check(name, cond, detail=""):
+    print(("PASS " if cond else "FAIL ") + name + (f"  [{detail}]" if detail and not cond else ""))
+    if not cond:
+        FAILURES.append(name)
+
+
+def read(rel):
+    return (ROOT / rel).read_text(encoding="utf-8")
+
+
+# --- referenced assets exist -------------------------------------------------
+index = read("index.html")
+refs = re.findall(r'(?:src|href)="(assets/[^"]+)"', index)
+missing = [r for r in refs if not (ROOT / r).exists()]
+check("index.html asset references exist", not missing, ", ".join(missing))
+check("index.html loads config before backend",
+      index.find("assets/js/config.js") < index.find("assets/js/backend.js"))
+
+# --- no secrets in the browser bundle -----------------------------------------
+config = read("assets/js/config.js")
+check("config.js has no JWT-shaped key", not re.search(r"eyJ[A-Za-z0-9_-]+\.eyJ", config))
+check("config.js warns against service_role keys", "supabaseAnonKey" in config and "service_role" in config)
+
+# --- SQL: RLS + drill-only anon + owner-only profiles --------------------------
+schema = read("supabase/schema.sql")
+phase2 = read("supabase/phase2.sql")
+for table in ("hospitals", "medical_profiles", "incidents", "drill_logs", "cost_settings", "staff", "audit_log"):
+    check(f"schema.sql enables RLS on {table}", f"alter table public.{table} enable row level security" in schema)
+for label, sql in (("schema.sql", schema), ("phase2.sql", phase2)):
+    check(f"{label}: incidents anon limited to drill rows",
+          "incidents_anon_insert_drill" in sql and "is_drill = true" in sql)
+    check(f"{label}: drill_logs anon limited to drill meta", "meta ->> 'is_drill' = 'true'" in sql)
+    check(f"{label}: profile owner unique index", "medical_profiles_owner_unique_idx" in sql)
+    check(f"{label}: profile hospital-staff read is narrow", "profiles_hospital_read" in sql)
+    # No policy granting anon on medical_profiles (owner policies are authenticated-only).
+    anon_profile = re.search(r"create policy[^;]*on public\.medical_profiles[^;]*to\s+anon", sql, re.S)
+    check(f"{label}: no anon policy on medical_profiles", not anon_profile)
+check("verify.sql covers phase 2 checks", "profiles_not_anon_readable" in read("supabase/verify.sql"))
+
+# --- backend feature surface ---------------------------------------------------
+backend = read("assets/js/backend.js")
+for token in ("syncEnterHospital", "syncIncidentStatus", "syncDrillCreated",
+              "syncProfileNow", "syncCostNow", "flushOutbox", "syncRemoteIncidents",
+              "gl.outbox.v1", "signIn", "is_drill: true"):
+    check(f"backend.js contains {token}", token in backend)
+check("backend never references service_role key usage",
+      "service_role" not in backend or "never" in backend.lower())
+
+store = read("assets/js/store.js")
+for token in ("hydrateRemoteIncident", "applyRemoteStatus", "mergeRemoteDrills",
+              "applyRemoteProfile", "incidentLocalRef"):
+    check(f"store.js contains {token}", token in store)
+
+# --- single-file build is fresh -----------------------------------------------
+single = read("GoldenLink-single-file.html")
+check("single-file inlines local scripts", '<script src="assets/' not in single)
+check("single-file inlines local stylesheets", '<link rel="stylesheet" href="assets/' not in single)
+check("single-file includes backend sync", "syncEnterHospital" in single and "gl.outbox.v1" in single)
+check("index.html loads the crash sensor", "assets/js/sensor.js" in index)
+check("single-file includes the crash sensor", "GL.sensor" in single)
+check("sensor test page exists", (ROOT / "tests" / "sensor-tests.html").exists())
+
+# --- share zip ------------------------------------------------------------------
+zip_path = ROOT / "GoldenLink-share.zip"
+if zip_path.exists():
+    names = zipfile.ZipFile(zip_path).namelist()
+    needed = {"index.html", "assets/js/backend.js", "assets/js/config.js",
+              "assets/js/sensor.js", "supabase/schema.sql", "supabase/phase2.sql", "README.md"}
+    check("share zip contains current app + backend", needed.issubset(set(names)),
+          "missing: " + ", ".join(sorted(needed - set(names))))
+else:
+    check("share zip exists", False)
+
+# --- PWA / phone app -------------------------------------------------------------
+import json
+manifest_path = ROOT / "manifest.webmanifest"
+check("manifest.webmanifest exists", manifest_path.exists())
+if manifest_path.exists():
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    check("manifest is standalone PWA", manifest.get("display") == "standalone" and manifest.get("name"))
+    icon_missing = [i["src"] for i in manifest.get("icons", []) if not (ROOT / i["src"]).exists()]
+    check("manifest icons exist", not icon_missing, ", ".join(icon_missing))
+    sizes = {i.get("sizes") for i in manifest.get("icons", [])}
+    check("manifest has 192 + 512 + maskable", {"192x192", "512x512"} <= sizes and
+          any(i.get("purpose") == "maskable" for i in manifest.get("icons", [])))
+check("index.html links manifest + touch icon",
+      'rel="manifest"' in index and "apple-touch-icon" in index)
+check("phone-test-qr.png exists and is non-empty",
+      (ROOT / "phone-test-qr.png").stat().st_size > 1000 if (ROOT / "phone-test-qr.png").exists() else False)
+check("capacitor scaffolding present",
+      (ROOT / "android-app" / "capacitor.config.json").exists() and (ROOT / "android-app" / "package.json").exists())
+
+# --- crash sensor, safety and packaging ------------------------------------------
+sensor = read("assets/js/sensor.js")
+check("index.html loads the crash sensor", "assets/js/sensor.js" in index)
+check("sensor freezes gravity during impact", "GRAVITY_FREEZE_G" in sensor)
+check("sensor keeps very strong impacts", "STRONG_IMPACT_G" in sensor)
+check("bystander 'Not sure' is critical", "includes('Not sure')" in store)
+check("CSP meta present", "Content-Security-Policy" in index)
+check("no inline scripts in index.html", not re.search(r"<script(?![^>]*src=)[^>]*>", index))
+check("theme boot is external", "assets/js/theme-boot.js" in index)
+sw = read("sw.js")
+cfg_ver = re.search(r"version:\s*'([^']+)'", config)
+sw_ver = re.search(r"const VERSION = 'v([^']+)'", sw)
+check("service worker cache is versioned", bool(sw_ver) and bool(cfg_ver) and sw_ver.group(1) == cfg_ver.group(1),
+      f"{sw_ver.group(1) if sw_ver else 'missing'} vs {cfg_ver.group(1) if cfg_ver else 'missing'}")
+check("sensor regression script exists", (ROOT / "tests" / "sensor_test.py").exists())
+check("unified build script exists", (ROOT / "tools" / "build_all.py").exists())
+check("APK shipped", (ROOT / "dist" / "GoldenLink.apk").exists())
+check("EXE shipped", (ROOT / "dist" / "GoldenLink.exe").exists())
+
+# --- docs ------------------------------------------------------------------------
+check("supabase/README.md exists", (ROOT / "supabase" / "README.md").exists())
+readme = read("README.md")
+check("README documents phases 2-6", "Phase 2" in readme and "drill_logs" in readme)
+check("README keeps simulation disclaimer", "does not connect to real emergency services" in readme)
+for section in ("Theme and problem", "Solution overview", "How it works", "Setup and run",
+                "Data or components", "Results", "Demo and pitch links", "Team"):
+    check(f"README section: {section}", f"## {section}" in readme)
+
+print()
+if FAILURES:
+    print(f"{len(FAILURES)} check(s) FAILED")
+    sys.exit(1)
+print("all static checks passed")

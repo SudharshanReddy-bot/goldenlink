@@ -1,0 +1,211 @@
+# GoldenLink
+
+![IIT Madras Road Safety Hackathon 2027](https://img.shields.io/badge/IIT%20Madras-Road%20Safety%20Hackathon%202027-8a2be2)
+![Theme 3](https://img.shields.io/badge/Theme%203-Emergency%20Care%20that%20Saves%20Crash%20Victims-c0392b)
+![Prototype](https://img.shields.io/badge/status-hackathon%20prototype-f2c14e)
+![License](https://img.shields.io/badge/license-MIT-2ea44f)
+
+**IIT Madras Road Safety Hackathon 2027 - Theme 3: Emergency Care that Saves Crash Victims**
+
+- **2-minute demo video:** _[placeholder]_
+- **Pitch deck:** _[placeholder]_
+
+Emergency care that reaches crash victims sooner: a crash-to-care alert that carries the victim's location, medical card and injury level to the nearest trauma-ready hospital, even when the victim cannot speak.
+
+> **This is a hackathon prototype and a simulation.** It does not connect to real emergency services - not 112, PM RAHAT, hospitals or ambulances - and it never places a real call or dispatches help. In a real emergency, call **112**. Every hospital, person and drill in the app is **sample** data.
+
+## Theme and problem
+
+Road crashes in India kill and injure people in numbers that overwhelm the response chain. The "golden hour" after trauma is when care matters most, yet the handoff between a crash and a treating hospital is mostly manual: someone calls 112, describes a location, and the hospital learns about the patient only when the ambulance arrives.
+
+The project targets the coordination gap, not medical care: how to get the right hospital, the right blood group, allergies and the number of injured people to the right place faster, and how to keep going when the victim is unconscious and the caller is a stranger.
+
+Figures shown in the app come from MoRTH's *Road Accidents in India 2024*; the app labels them and they should be checked against the official report. They are population statistics, not results of this project.
+
+## Solution overview
+
+GoldenLink is one loop with a human at every dangerous step:
+
+1. **Detect** a crash from phone motion (impact + stop signature) or a bystander report.
+2. **Hold** a 20-second cancel window: the rider can stop a false alarm with one tap.
+3. **Alert** the nearest trauma-ready hospital with the medical card, GPS position and people count.
+4. **Handshake**: the hospital accepts or passes; a silent hospital is passed automatically after 20 seconds.
+5. **Respond**: ambulance en route, bay prepared, card opened before the doors open.
+6. **Learn**: every accepted run is logged for the Impact & evidence page (sample runs are kept separate).
+
+What it deliberately does not do: diagnose, treat, dispatch an ambulance or replace a clinician or 112. Those are stated in the app and on this page.
+
+## How it works
+
+```
+┌──────────────────────────── PHONE / BROWSER ────────────────────────────┐
+│  DeviceMotion ─► sensor.js            Bystander wizard ─┐                │
+│  (impact + stop signature,            Medical ID card ──┤                │
+│   GPS speed, cooldown)                                  ▼                │
+│                                            store.js scenario engine     │
+│  20s cancel window ◄────────────────────── (phases, auto-pass,          │
+│        │                                    ambulance, triage)          │
+│        ▼                                         │                      │
+│  views/demo.js  (field view)                     │                      │
+│        │ accept / pass / timeout                  │                      │
+│        ▼                                         ▼                      │
+│  views/hospital.js ───────────► views/triage.js   (pre-arrival notice)   │
+│        │                                                                │
+│        ▼                                                                │
+│  drill log ─► views/impact.js (metrics, CSV) ◄─ views/lab.js (recording) │
+└──────────────────────────────┬──────────────────────────────────────────┘
+                               │ optional: anon key + RLS, drill rows only
+                               ▼
+                  backend.js ─► Supabase (Postgres + Auth + RLS)
+                  hospitals · incidents · drill_logs · medical_profiles · cost_settings
+```
+
+**Crash sensor** (`assets/js/sensor.js`, phone accelerometer via `DeviceMotion`)
+- Tracks gravity, then looks at dynamic acceleration.
+- A run starts only on **impact + stop signature**: 900 ms of sustained quiet (1500 ms for moderate impacts without GPS), or a GPS speed drop (≥ 25 km/h before, then < 8 km/h or a 15 km/h drop).
+- A known walking speed (< 10 km/h) filters ordinary bumps, but a hit of about 6 g or more still gets through. The gravity estimate is frozen during an impact so the displayed threshold is the effective one.
+- Free-fall before impact is flagged as "possible dropped phone"; rotation rate is logged with the impact.
+- Detection runs only while the app is open.
+
+**Scenario engine** (`assets/js/store.js`) holds phases, the 20-second windows, auto-pass, ambulance progress, triage and persistence.
+
+**Hospital handshake** (`assets/js/views/hospital.js`) is the receiving desk: accept, decline, bays, pre-arrival notices.
+
+**Optional backend** (`assets/js/backend.js` + `supabase/`): a Supabase adapter for drill incidents, hospital directory, drill logs (`drill_logs`), cost settings and consent-gated medical-profile sync, with an offline outbox. Without configuration the app runs fully local. Backend Phase 2 (incident sync), Phase 3 (hospital acceptance), Phase 4 (drill logs), Phase 5 (profile sync) and Phase 6 (cost) are documented in `supabase/README.md`.
+
+**Offline/PWA**: installable manifest, icons and a versioned service-worker cache (`sw.js`). Same-origin GETs are cached network-first and served from cache when offline.
+
+**Data stays local by default**: `localStorage` keys `gl.profile.v1`, `gl.drills.v1`, `gl.stats.v1`, `gl.cost.v1`, `gl.theme.v1`, `gl.sensor.v1`, plus `gl.outbox.v1` for queued writes.
+
+## Setup and run
+
+**Hosted HTTPS link (recommended for phones)**
+1. Unzip `GoldenLink-webapp.zip` (deploy bundle) or use the project folder.
+2. Drag it onto <https://app.netlify.com/drop> (or any static host).
+3. Open the HTTPS URL on the phone. Install from the browser menu ("Install app" on Android, Share → Add to Home Screen on iPhone).
+   HTTPS is required for motion sensors, geolocation and PWA install.
+
+**Local server**
+```powershell
+py -m http.server 8765
+```
+Open <http://localhost:8765/index.html>. The browser test pages live under `/tests/` and also need the server.
+
+**Android APK**
+- `dist/GoldenLink.apk` (debug-signed, 3.9 MB): copy to the phone, tap it, allow "install unknown apps".
+- Package `app.goldenlink.demo`, minSdk 22, targetSdk 34.
+- Rebuild with `powershell -ExecutionPolicy Bypass -File tools/build_apk.ps1` (needs the toolchain described in `android-app/README.md`).
+
+**Windows EXE**
+- `dist/GoldenLink.exe`: double-click. It extracts the app to `%LOCALAPPDATA%\GoldenLink` and opens it in an Edge app window.
+- **SmartScreen note:** the EXE is unsigned, so Windows may show "Windows protected your PC". Choose **More info → Run anyway**.
+- Rebuild with `py tools/build_desktop.py` (needs `py -m pip install pyinstaller`).
+
+**Optional Supabase**
+1. Create a project at <https://supabase.com>.
+2. Run `supabase/schema.sql`, then `supabase/seed.sql` in the SQL editor.
+3. Paste the project URL and the public anon key into `assets/js/config.js`.
+4. Reload. See `supabase/README.md`. Never paste a `service_role` key into the browser bundle.
+
+**Tests**
+```powershell
+py tests/check_project.py                 # static security/structure checks
+py tests/sensor_test.py --replay tests/fixtures/synthetic_crash.csv
+# with the server running: tests/supabase-tests.html, tests/local-tests.html,
+# tests/sensor-tests.html, tests/supabase-ui.html
+```
+
+**One build for every package**
+```powershell
+py tools/build_all.py            # ZIPs, single-file HTML, EXE, APK + SHA-256
+py tools/build_all.py --skip-apk  # quick
+```
+Artifacts and `dist/SHA256SUMS.txt` land in `dist/`; the single-file HTML stays at the project root. Repository layout, artifact cleanup and push commands: [`docs/REPO-GUIDE.md`](docs/REPO-GUIDE.md).
+
+## Tech stack and models
+
+| Layer | Used |
+| --- | --- |
+| Frontend | Vanilla HTML, CSS and JavaScript (no framework), inline SVG maps and icon sprite, hash routing |
+| Phone APIs | `DeviceMotion` (accelerometer + rotation rate), `Geolocation` (position + speed), PWA manifest/service worker |
+| Backend (optional) | Supabase: Postgres, Auth, Row Level Security; REST via `fetch` |
+| Packaging | Capacitor 6 + Android SDK 34 (APK), PyInstaller (Windows EXE), Netlify/any static host (PWA) |
+| Tooling | Python standard library build/test scripts; `py-mini-racer` (V8) for the sensor regression |
+
+**AI/ML models: none.** The crash detector is a transparent rule set - impact
+threshold, stop signature or GPS speed drop, cooldown, free-fall flag - informed
+by published crash- and fall-detection work, not a trained model. The triage
+console is rule-based demo decision support. No model was trained on patient
+data, and none is claimed.
+
+## Responsible design, privacy and attributions
+
+- **Human in the loop**: a 20 s cancel window before anything is sent; a human at the hospital accepts or passes; the app never diagnoses or treats.
+- **Data minimisation**: the medical QR is an opaque card ID. Bystanders see critical fields only. Cloud profile sync is signed-in, consent-gated and owner-only (RLS). Anonymous backend access is limited to `is_drill = true` rows.
+- **No real data**: every hospital, person and drill is sample data; the app never connects to 112, PM RAHAT, hospitals or ambulances, and says so on every screen.
+- **User control**: consent toggles, "Delete all app data", local-first storage, exportable drill CSV.
+- **Security**: strict Content-Security-Policy, escaped user text, no secrets in the bundle. The short threat model is in the [Data or components](#data-or-components) section.
+- **Accessibility**: keyboard skip link, focus-visible outlines, reduced-motion support, `aria-live` updates, Lighthouse accessibility 100.
+
+**Open-source attributions**: QR Code Generator for JavaScript © 2009 Kazuhiko Arase (MIT, `assets/qrcode.js`); Capacitor © Ionic (MIT); PyInstaller (GPL-2.0 with the standard bundled-app exception); Supabase (Apache-2.0); py-mini-racer (MIT); Google Fonts - Inter, Instrument Serif, JetBrains Mono, Sora (SIL OFL). Icons are custom inline SVG. Road-safety figures belong to MoRTH, *Road Accidents in India 2024*; the sensor design is informed by the papers listed in the [Real crash sensor](#real-crash-sensor-optional-phone) section.
+
+## Data or components
+
+**Sample data (clearly labelled in the app)**
+- Hospitals, response times, bays, blood stock: **sample**, illustrative.
+- People and medical cards: **sample** people.
+- Seeded drill runs: tagged **sample** and shown separately from your real runs on the Impact page.
+- The Sensor lab's "sample recording" is a synthetic waveform, labelled `sample` in its CSV.
+
+**Components**
+- Frontend: vanilla HTML/CSS/JS, no framework, no runtime dependencies. QR library bundled (`assets/qrcode.js`). Google Fonts is the only external asset (falls back to system fonts offline).
+- Views: overview, live demo, hospital ops, medical ID, triage, sensor lab, impact & evidence.
+- Backend (optional): Supabase (Postgres + Auth + Row Level Security). SQL in `supabase/`.
+- Packaging: Capacitor 6 + Android SDK 34 for the APK; PyInstaller for the EXE.
+- Test tooling: `py-mini-racer` (V8) for `sensor_test.py`; browser suites need only a static server.
+- Health/medical content is demo decision-support, not validated clinical rules.
+
+### Threat model (short)
+
+Assets: the medical profile (blood group, allergies, medicines, conditions, contacts) and the drill log.
+
+- **Malicious input**: every user-entered value is escaped (`esc`) before it reaches `innerHTML`; the CSP forbids inline and third-party scripts. Remote rows (Supabase) are rendered through the same escaping.
+- **XSS / script injection**: Content-Security-Policy in `index.html` (`default-src 'self'`, no inline scripts; the single-file share build relaxes only `script-src` because its scripts are inlined by definition).
+- **Over-sharing**: the medical QR is an opaque card ID only. Cloud profile sync is owner-only (RLS), consent-gated and signed-in only. Bystanders see critical fields only.
+- **Unauthorised backend access**: RLS on every table; anonymous access only to `is_drill = true` rows; staff reads are hospital-scoped. Never real patient data in drill rows.
+- **Device theft / shared browser**: data is in `localStorage` (not encrypted). Medical ID has a **Delete all app data** button. A real deployment needs device encryption and re-authentication.
+- **Out of scope**: a compromised device or browser, a malicious hospital insider, and the actual emergency dispatch network (not integrated).
+
+## Results
+
+Verified in this repository (re-run before submitting):
+- Browser suites, all passing: Supabase backend **31/31**, local mode **8/8**, crash sensor **31/31**.
+- Static checks (`tests/check_project.py`): all passing (security, RLS, package contents).
+- Sensor regression (`tests/sensor_test.py`): **6/6 crash scenarios detected, 0 missed**, false alarms within the stated cap of 1 (the known case is a dropped phone, which is flagged as free fall and protected by the cancel window). CSV replay on the synthetic fixture triggers correctly.
+- All 7 UI views render without console errors on the mock backend.
+- Lighthouse (browser audit): **accessibility 100, best practices 100, SEO 100**. The available auditor does not produce a performance score.
+- Keyboard order starts with the skip link and every focused control has a visible outline.
+- Packages: Windows EXE and Android APK built from the same source tree.
+
+Honest limits:
+- No integration with 112, PM RAHAT or any hospital; no real ambulance.
+- Phone-based crash detection is heuristic and depends on phone placement; it is not a certified crash detector.
+- Clinical triage rules are demo rules, not validated.
+- Time and outcome figures are from the sandbox, not real emergency response.
+- Lighthouse performance and a real 320 px viewport check remain unverified (see `CHANGELOG.md`).
+
+## Demo and pitch links
+
+- Demo video: _[placeholder]_
+- Pitch deck: _[placeholder]_
+- Live demo: _[placeholder]_
+- 2-minute script and shot list: `PITCH-MATERIAL.md`
+
+## Team
+
+- _[Team name placeholder]_
+- _[Member 1 placeholder]_
+- _[Member 2 placeholder]_
+- _[Member 3 placeholder]_
+
+Built as a static prototype around the 112 & PM RAHAT ecosystem. Not affiliated with any government body or hospital.

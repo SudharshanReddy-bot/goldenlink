@@ -1,0 +1,7 @@
+# Normalise text to LF in the repository, native checkout.
+* text=auto
+*.png binary
+*.ico binary
+*.jar binary
+*.exe binary
+*.apk binary

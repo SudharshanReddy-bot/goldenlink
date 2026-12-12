@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoldenLink sensor tests</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0b1622; color: #e8eef4; margin: 0; padding: 28px; }
+  h1 { font-size: 18px; margin: 0 0 6px; }
+  p.lead { color: #8ba0b2; font-size: 12px; margin: 0 0 18px; max-width: 760px; line-height: 1.6; }
+  ol { list-style: none; padding: 0; margin: 0; max-width: 760px; display: grid; gap: 6px; }
+  li { padding: 8px 11px; border-radius: 8px; font: 12px/1.5 ui-monospace, monospace; border: 1px solid #24384a; }
+  li.pass { border-color: #2b6b4f; background: #0e211a; }
+  li.fail { border-color: #7a2b35; background: #261014; }
+  li b { margin-right: 8px; }
+  li.pass b { color: #4ad18a; }
+  li.fail b { color: #ff6b7a; }
+  li span { color: #8ba0b2; }
+  #summary { margin-top: 16px; font: 13px ui-monospace, monospace; }
+</style>
+</head>
+<body>
+<h1>GoldenLink crash-sensor tests</h1>
+<p class="lead">Stubbed DeviceMotion + GPS speed, running the real <code>assets/js/sensor.js</code> detection code. Open this page in a browser; no network or permissions are needed.</p>
+<ol id="out"></ol>
+<div id="summary"></div>
+
+<script>
+  /* ---- Environment stubs (must exist before sensor.js loads) -------- */
+  const G = 9.80665;
+  let geoCb = null;
+
+  window.GL = {
+    util: { storage: { get: () => null, set: () => {} } },
+    store: {
+      started: [],
+      busy: false,
+      isBusy() { return this.busy; },
+      start(trigger, opts) { this.started.push({ trigger, opts }); return true; }
+    },
+    modal: { open: false, isOpen() { return this.open; } },
+    requestRender: () => {}
+  };
+
+  try {
+    Object.defineProperty(window, 'DeviceMotionEvent', {
+      configurable: true,
+      value: function DeviceMotionEvent() {}
+    });
+  } catch (e) {}
+  try {
+    Object.defineProperty(window, 'isSecureContext', { configurable: true, value: true });
+  } catch (e) {}
+  try {
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: {
+        watchPosition(cb) { geoCb = cb; return 1; },
+        clearWatch() { geoCb = null; }
+      }
+    });
+  } catch (e) {}
+</script>
+<script src="../assets/js/sensor.js"></script>
+<script>
+  (async function () {
+    const results = [];
+    const assert = (name, cond, detail) => results.push({ name, pass: Boolean(cond), detail: detail == null ? '' : String(detail) });
+    const started = () => GL.store.started.length;
+    let t0 = 0;
+
+    const begin = async (threshold = 2.2) => {
+      GL.sensor.disable();
+      await GL.sensor.enable();
+      GL.sensor._reset();
+      GL.sensor.setThreshold(threshold);
+      GL.store.started = [];
+      t0 = Date.now();
+    };
+    const setSpeed = (kmh) => { if (geoCb) geoCb({ coords: { speed: kmh / 3.6, latitude: 12.9716, longitude: 77.5946, accuracy: 8 } }); };
+    const feed = (z, dt = 0) => GL.sensor._handleSample(0, 0, z, t0 + dt);
+    const baseline = (dt = 0) => { for (let i = 0; i < 5; i++) feed(G, dt + i * 16); };
+    const impact = (dt = 100, g = 4.6) => { for (let i = 0; i < 3; i++) feed(G * (1 + g), dt + i * 16); };
+    const quiet = (dt = 200, count = 90, step = 20) => { for (let i = 0; i < count; i++) feed(G, dt + i * step); };
+    const shake = (dt = 200, count = 120, step = 16) => { for (let i = 0; i < count; i++) feed(i % 2 ? G * 3.6 : G * 0.4, dt + i * step); };
+
+    // 1. Impact + the phone settling starts the run.
+    await begin();
+    baseline(); impact(); quiet();
+    assert('impact + stop starts a run', started() === 1, started() + ' run(s)');
+
+    // 2. Continued shaking must be rejected.
+    await begin();
+    baseline(); impact(); shake(200, 300);
+    assert('continued shaking is rejected', started() === 0, GL.sensor.status().reason);
+
+    // 3. A jerk below the threshold is ignored.
+    await begin(2.2);
+    baseline(); impact(100, 1.0); quiet();
+    assert('jerk below threshold is ignored', started() === 0, started() + ' run(s)');
+
+    // 4. A known walking speed at impact is ignored.
+    await begin();
+    setSpeed(5);
+    baseline(); impact(); quiet();
+    assert('impact at walking speed is ignored', started() === 0 && /walking speed/.test(GL.sensor.status().reason), GL.sensor.status().reason);
+
+    // 5. A GPS speed drop confirms even without a quiet window.
+    await begin();
+    setSpeed(60);
+    baseline(); impact();
+    setSpeed(6);
+    feed(G, 300);
+    assert('speed drop starts a run', started() === 1, started() + ' run(s)');
+
+    // 6. Quiet alone must not confirm while GPS still shows motion.
+    await begin();
+    setSpeed(60);
+    baseline(); impact(); quiet();
+    const steady = started();
+    setSpeed(10);
+    feed(G, 2000);
+    assert('quiet with steady speed does not confirm', steady === 0, steady + ' run(s)');
+    assert('speed drop afterwards confirms', started() === 1, started() + ' run(s)');
+
+    // 7. Cooldown blocks a second run inside 6 seconds.
+    await begin();
+    baseline(); impact(); quiet();
+    const first = started();
+    baseline(2000); impact(2100); quiet(2200);
+    const blocked = started();
+    baseline(8000); impact(8100); quiet(8200);
+    assert('cooldown blocks a second run', first === 1 && blocked === 1, blocked + ' run(s)');
+    assert('cooldown expires after 6s', started() === 2, started() + ' run(s)');
+
+    // 8. A later stop still confirms after a bout of shaking.
+    await begin();
+    baseline(); impact(); shake(200, 60); quiet(1200);
+    assert('stop after shaking starts a run', started() === 1, started() + ' run(s)');
+
+    // 9. A raised threshold is respected.
+    await begin(3.0);
+    baseline(); impact(100, 2.0); quiet();
+    assert('raised threshold is respected', started() === 0, started() + ' run(s)');
+
+    // 10. Pothole: a sharp spike while the vehicle keeps moving is rejected.
+    await begin();
+    baseline();
+    impact(100, 2.5);
+    for (let i = 0; i < 160; i++) feed(G * (1 + (i % 3 ? 0.6 : -0.35)), 200 + i * 16);
+    assert('pothole-like spike is rejected', started() === 0, GL.sensor.status().reason);
+
+    // 11. Hard braking (sustained ~0.5g, below threshold) is not a crash.
+    await begin();
+    baseline();
+    for (let i = 0; i < 120; i++) feed(G * 0.5, 100 + i * 16);
+    assert('hard braking is not a crash', started() === 0, started() + ' run(s)');
+
+    // 12. A dropped phone still opens the window, but the log flags the free fall.
+    await begin();
+    baseline();
+    for (let i = 0; i < 12; i++) feed(G * 0.15, 100 + i * 16);
+    impact(300, 5.0);
+    quiet(400);
+    const dropLog = GL.store.started[0]
+      ? GL.store.started[0].opts.firstLog + ' ' + GL.store.started[0].opts.extraLog
+      : '';
+    assert('phone drop is flagged as free fall', started() === 1 && /free fall/i.test(dropLog), dropLog);
+
+    // 13. Rotation rate is carried into the trigger log.
+    await begin();
+    baseline();
+    GL.sensor._handleRotation(0, 0, 350, t0 + 90);
+    impact(100);
+    quiet(200);
+    const rotLog = GL.store.started[0] ? GL.store.started[0].opts.firstLog : '';
+    assert('rotation is recorded in the log', started() === 1 && /rotation 350/.test(rotLog), rotLog);
+
+    // 14. A run already in progress is never interrupted.
+    await begin();
+    GL.store.busy = true;
+    baseline(); impact(); quiet();
+    assert('busy run blocks a new trigger', started() === 0, started() + ' run(s)');
+    GL.store.busy = false;
+
+    // 15. An open modal blocks a new trigger.
+    await begin();
+    GL.modal.open = true;
+    baseline(); impact(); quiet();
+    assert('open modal blocks a new trigger', started() === 0, started() + ' run(s)');
+    GL.modal.open = false;
+
+    // 16. Stale GPS speed falls back to the stop signature.
+    await begin();
+    setSpeed(60);
+    baseline(9000); impact(9100); quiet(9200);
+    assert('stale GPS speed falls back to stop signature', started() === 1, started() + ' run(s)');
+
+    // 17. A low-speed crash that stops still triggers.
+    await begin();
+    setSpeed(15);
+    baseline(); impact();
+    setSpeed(0);
+    feed(G, 300);
+    assert('low-speed stop still triggers', started() === 1, started() + ' run(s)');
+
+    // 18. A secondary impact does not derail confirmation.
+    await begin();
+    baseline(); impact(); impact(300, 4.0); quiet(400);
+    assert('secondary impact still confirms', started() === 1, started() + ' run(s)');
+
+    // 19. One very strong sample is enough to open a candidate.
+    await begin();
+    baseline();
+    feed(G * 5.5, 100);
+    quiet(120);
+    assert('one very strong sample is enough', started() === 1, started() + ' run(s)');
+
+    // 20. GPS coordinates ride along with the alert.
+    await begin();
+    setSpeed(60);
+    baseline(); impact();
+    setSpeed(6);
+    feed(G, 300);
+    const gpsLoc = GL.store.started[0] ? GL.store.started[0].opts.location : null;
+    assert('GPS coordinates ride along with the alert',
+      started() === 1 && Boolean(gpsLoc) &&
+      Math.abs(gpsLoc.lat - 12.9716) < 1e-6 && Math.abs(gpsLoc.lng - 77.5946) < 1e-6,
+      JSON.stringify(gpsLoc));
+
+    // 21. Hits just above the 2.2g threshold are detected (gravity frozen).
+    await begin();
+    baseline();
+    impact(100, 2.5);
+    quiet(120);
+    assert('2.5g impact at 2.2g threshold triggers', started() === 1, started() + ' run(s)');
+
+    await begin();
+    baseline();
+    impact(100, 2.3);
+    quiet(120);
+    assert('2.3g impact just above threshold triggers', started() === 1, started() + ' run(s)');
+
+    // 22. Moderate no-GPS impact needs the longer stillness.
+    await begin();
+    baseline();
+    impact(100, 2.5);
+    for (let i = 0; i < 50; i++) feed(G, 200 + i * 20);
+    const early = started();
+    for (let i = 50; i < 80; i++) feed(G, 200 + i * 20);
+    assert('moderate impact needs longer stillness', early === 0, early + ' run(s)');
+    assert('moderate impact confirms after 1.5s', started() === 1, started() + ' run(s)');
+
+    // 23. Speed-based stop confirms even while the phone jitters.
+    await begin();
+    setSpeed(60);
+    baseline(); impact();
+    setSpeed(5);
+    for (let i = 0; i < 20; i++) feed(G * (i % 2 ? 3.6 : 0.4), 300 + i * 16);
+    assert('speed stop confirms despite jitter', started() === 1, started() + ' run(s)');
+
+    // 24. A very strong hit at known walking speed still triggers.
+    await begin();
+    setSpeed(5);
+    baseline();
+    impact(100, 6.0);
+    quiet(120);
+    assert('very strong impact at walking speed triggers', started() === 1, started() + ' run(s)');
+
+    // 25. The synthetic helpers exercise the same path.
+    await begin();
+    assert('shake simulation is rejected', GL.sensor.simulateShake() === false);
+    GL.store.started = [];
+    GL.sensor._reset();
+    assert('jerk simulation starts a run', GL.sensor.simulateCrash(3.6) === true && started() === 1);
+
+    // 26. Disable stops listening.
+    GL.sensor.disable();
+    assert('disable stops listening', GL.sensor.status().listening === false);
+
+    const passed = results.filter((r) => r.pass).length;
+    document.getElementById('out').innerHTML = results.map((r) =>
+      '<li class="' + (r.pass ? 'pass' : 'fail') + '"><b>' + (r.pass ? 'PASS' : 'FAIL') + '</b>' + r.name +
+      (r.detail ? ' <span>(' + r.detail + ')</span>' : '') + '</li>'
+    ).join('');
+    document.getElementById('summary').textContent = passed + '/' + results.length + ' passed';
+    window.__TEST_RESULTS__ = { mode: 'sensor', summary: passed + '/' + results.length + ' passed', results };
+  })().catch((err) => {
+    document.getElementById('summary').textContent = 'Test harness error: ' + err.message;
+  });
+</script>
+</body>
+</html>
