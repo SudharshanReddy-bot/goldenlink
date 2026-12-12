@@ -23,7 +23,7 @@ Road crashes in India kill and injure people in numbers that overwhelm the respo
 
 The project targets the coordination gap, not medical care: how to get the right hospital, the right blood group, allergies and the number of injured people to the right place faster, and how to keep going when the victim is unconscious and the caller is a stranger.
 
-Figures shown in the app come from MoRTH's *Road Accidents in India 2024*; the app labels them and they should be checked against the official report. They are population statistics, not results of this project.
+Figures shown in the app come from MoRTH's *Road Accidents in India 2024* and were checked against the report (see [`docs/IDEA-WRITEUP.md`](docs/IDEA-WRITEUP.md)). They are population statistics, not results of this project.
 
 ## Solution overview
 

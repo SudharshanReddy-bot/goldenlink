@@ -55,19 +55,19 @@ exist. What this prototype adds:
 
 ## Sourced evidence
 
-Three figures were checked in MoRTH's *Annual Report 2024-25* (chapter VII,
-Road Safety, 7.3.3), whose latest *Road Accidents in India* data is calendar
-year 2022: **4,61,312 road accidents, 4,43,366 people injured and 1,68,491
-deaths**. In the same data, two-wheelers accounted for 44.5% of road deaths
-and pedestrians 19.5%, with accident severity at 36.5 deaths per 100
-accidents. The app's 2024 figures (1,77,175 deaths, 36.6% National Highway
-share) come from the later *Road Accidents in India 2024* release as cited
-in press and secondary summaries, and are labelled as MoRTH 2024 in the app.
+The headline figures were checked against MoRTH's *Road Accidents in India
+2024* (Transport Research Wing), the same release the app displays:
+**4,87,707 road accidents, 4,71,441 people injured and 1,77,175 deaths** in
+calendar year 2024. National Highways - 2.1% of road length - carried 31.0%
+of accidents and 36.6% of deaths; two-wheelers accounted for 46.2% of road
+deaths and pedestrians 20.6%. The 2022 edition of the same series, as
+summarised in MoRTH's Annual Report 2024-25, reported 4,61,312 accidents,
+4,43,366 injuries and 1,68,491 deaths.
 
 | Source | Used for | Link |
 | --- | --- | --- |
-| MoRTH, *Annual Report 2024-25* | accidents, injuries, deaths, two-wheeler and pedestrian share (calendar year 2022) | [TODO: me] |
-| MoRTH, *Road Accidents in India 2024* | 2024 figures displayed in the app | [TODO: me] |
+| MoRTH, *Road Accidents in India 2024* | accidents, injuries, deaths, National Highway, two-wheeler and pedestrian share | <https://morth.gov.in/backend/documents/uploaded/1781177676_V1gUW8tJWT.pdf> |
+| MoRTH, *Annual Report FY 2025-26* | latest ministry yearbook | <https://www.scribd.com/document/1042008657/MoRTH-Annual-Report-FY-2025-26> |
 | 112 / ERSS | the real emergency fallback | <https://112.gov.in/> |
 | PM RAHAT (MoRTH) | cashless road-accident treatment context | <https://morth.nic.in/> |
 | Shock-index literature | triage prompt (decision support only) | <https://pubmed.ncbi.nlm.nih.gov/?term=shock+index+trauma+review> |
