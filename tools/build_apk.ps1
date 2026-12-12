@@ -1,4 +1,4 @@
-# Build dist/GoldenLink.apk from the web app.
+# Build dist/Setu.apk from the web app.
 #
 # Toolchain: Node, JDK 17 and Android SDK 34. Either set NODE_HOME / JAVA_HOME /
 # ANDROID_HOME yourself, or use the portable install this project was built with
@@ -42,5 +42,5 @@ try {
 # 3. Publish the APK.
 $out = Join-Path $root 'dist'
 New-Item -ItemType Directory -Path $out -Force | Out-Null
-Copy-Item (Join-Path $root 'android-app\android\app\build\outputs\apk\debug\app-debug.apk') (Join-Path $out 'GoldenLink.apk') -Force
-Write-Host "built $out\GoldenLink.apk"
+Copy-Item (Join-Path $root 'android-app\android\app\build\outputs\apk\debug\app-debug.apk') (Join-Path $out 'Setu.apk') -Force
+Write-Host "built $out\Setu.apk"

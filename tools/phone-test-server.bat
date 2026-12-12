@@ -1,11 +1,11 @@
 @echo off
-REM GoldenLink phone test server.
+REM Setu phone test server.
 REM Double-click: serves this project on your Wi-Fi so a phone can open/scan it.
 REM Keep this window open while testing. Ctrl+C stops the server.
 setlocal
 cd /d "%~dp0.."
 echo.
-echo GoldenLink test server starting...
+echo Setu test server starting...
 echo Phone URL:  http://<your-WiFi-IP>:8765/index.html
 ipconfig | findstr /I "IPv4"
 echo.

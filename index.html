@@ -2,8 +2,8 @@
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
-<title>GoldenLink — Emergency care, connected</title>
-<meta name="description" content="GoldenLink is a crash-to-care emergency alert system. It carries a victim's location and medical card to the nearest trauma hospital, even when they cannot speak.">
+<title>Setu — Emergency care, connected</title>
+<meta name="description" content="Setu is a crash-to-care emergency alert system. It carries a victim's location and medical card to the nearest trauma hospital, even when they cannot speak.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; object-src 'none'; form-action 'self'">
 <meta name="theme-color" content="#060b11">
@@ -13,8 +13,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="GoldenLink">
-<meta name="application-name" content="GoldenLink">
+<meta name="apple-mobile-web-app-title" content="Setu">
+<meta name="application-name" content="Setu">
 <script src="assets/js/theme-boot.js"></script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b1622'/%3E%3Cpath d='M22 15v8m-4-4h8' stroke='%23f2c14e' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M15 44c7-8 10-9 15-4s9 4 19-5' fill='none' stroke='%23f2c14e' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='45' cy='22' r='5' fill='%23ff5566'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -28,6 +28,27 @@
 <link rel="stylesheet" href="assets/styles-impact.css">
 </head>
 <body>
+<div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Welcome to Setu">
+  <div class="intro__stage">
+    <svg class="intro__mark" viewBox="0 0 240 170" aria-hidden="true">
+      <defs>
+        <linearGradient id="setuGrad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#ff5566"/><stop offset=".55" stop-color="#f2c14e"/><stop offset="1" stop-color="#40d9ad"/>
+        </linearGradient>
+      </defs>
+      <circle class="intro-ring" cx="120" cy="86" r="72"/>
+      <path class="intro-arc" d="M30 114 C 72 40, 168 40, 210 114"/>
+      <path class="intro-deck" d="M52 114 H188"/>
+      <circle class="intro-node intro-node--a" cx="30" cy="114" r="6"/>
+      <circle class="intro-node intro-node--b" cx="210" cy="114" r="6"/>
+      <circle class="intro-pulse" cx="30" cy="114" r="4"/>
+    </svg>
+    <p class="intro__kicker">सेतु</p>
+    <h1 class="intro__title">SETU</h1>
+    <p class="intro__tagline">The bridge from crash to care</p>
+    <button class="intro__enter" id="intro-enter" type="button">Enter</button>
+  </div>
+</div>
 <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
   <symbol id="i-broadcast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 000 8.4M16.2 16.2a6 6 0 000-8.4M4.9 4.9a10 10 0 000 14.2M19.1 19.1a10 10 0 000-14.2"/></symbol>
@@ -81,9 +102,9 @@
 </svg>
 
 <div id="app">
-  <div class="boot-screen" role="status" aria-label="Loading GoldenLink">
+  <div class="boot-screen" role="status" aria-label="Loading Setu">
     <div class="boot-mark"><span></span><span></span><span></span></div>
-    <p>Connecting the golden link…</p>
+    <p>Bridging the gap…</p>
   </div>
 </div>
 <div id="modal-root"></div>
@@ -104,6 +125,7 @@
 <script src="assets/js/views/triage.js"></script>
 <script src="assets/js/views/impact.js"></script>
 <script src="assets/js/views/lab.js"></script>
+<script src="assets/js/intro.js"></script>
 <script src="assets/js/main.js"></script>
 </body>
 </html>

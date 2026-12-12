@@ -1,4 +1,4 @@
-/* GoldenLink — demo data
+/* Setu — demo data
    All hospitals, places, people and numbers below are illustrative.
    The evidence figures are from MoRTH, Road Accidents in India 2024. */
 (function (GL) {

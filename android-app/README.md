@@ -1,7 +1,7 @@
-# GoldenLink for Android (Capacitor)
+# Setu for Android (Capacitor)
 
 This folder wraps the static web app as an Android app. A signed debug APK is
-already built at **`dist/GoldenLink.apk`** (see `DEPLOY-PHONE.md` for installing
+already built at **`dist/Setu.apk`** (see `DEPLOY-PHONE.md` for installing
 it on a phone).
 
 ## Rebuild the APK
@@ -15,7 +15,7 @@ powershell -ExecutionPolicy Bypass -File tools/build_apk.ps1
 ```
 
 The script regenerates `www/` from the web app, syncs it into the Android
-project, runs Gradle and copies the result to `dist/GoldenLink.apk`.
+project, runs Gradle and copies the result to `dist/Setu.apk`.
 
 If you set up your own toolchain instead, set `NODE_HOME`, `JAVA_HOME` and
 `ANDROID_HOME` first. You can also build manually:

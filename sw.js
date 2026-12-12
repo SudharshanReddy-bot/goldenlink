@@ -1,11 +1,11 @@
-/* GoldenLink — offline shell (network-first, runtime cache)
+/* Setu — offline shell (network-first, runtime cache)
    Registered only over http(s) from main.js. Same-origin GET responses are
    cached after a successful network fetch; when the network fails the cached
    copy is served so the demo still opens offline. Writes (REST/Auth) are
    never intercepted — the app queues those in its outbox instead. */
 /* Bump together with GL_CONFIG.version (tools/build_all.py checks it).
    A new cache name makes activate() delete the previous shell. */
-const VERSION = 'v1.1.0';
+const VERSION = 'v2.0.0';
 const CACHE = 'goldenlink-' + VERSION;
 
 self.addEventListener('install', () => {

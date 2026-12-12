@@ -1,4 +1,4 @@
-# GoldenLink pitch material
+# Setu pitch material
 
 **2-minute demo script, shot list and a 10-slide deck.**
 Placeholders are marked `[ ]`. Nothing here claims a real 112/PM RAHAT integration.
@@ -8,7 +8,7 @@ Placeholders are marked `[ ]`. Nothing here claims a real 112/PM RAHAT integrati
 | Time | What to say | What is on screen |
 | --- | --- | --- |
 | 0:00-0:20 | "In India, a crash victim's biggest enemy is often the handoff. The victim cannot speak, the caller is a stranger, and the hospital learns about the patient when the ambulance arrives. 112 is the real safety net; we do not replace it. We shorten the coordination gap around it." | Title slide, then the crash-to-care map on the Overview page. |
-| 0:20-0:40 | "This is GoldenLink. A crash is detected on the phone: impact plus a stop signature, not one bump. The rider gets 20 seconds to cancel a false alarm." | APK on a phone (or the laptop sensor panel). Press **Simulate jerk** / shake a phone gently. Show the countdown. |
+| 0:20-0:40 | "This is Setu. A crash is detected on the phone: impact plus a stop signature, not one bump. The rider gets 20 seconds to cancel a false alarm." | APK on a phone (or the laptop sensor panel). Press **Simulate jerk** / shake a phone gently. Show the countdown. |
 | 0:40-1:00 | "If nobody cancels, the alert goes to the nearest trauma-ready hospital with the medical card, the number of people and the GPS position. The hospital accepts or passes; a silent hospital is passed automatically." | Laptop: Live demo → Hospital ops. Click **Accept & prepare**. Point at the GPS chip. |
 | 1:00-1:20 | "The bay is prepared, the blood group and allergies are already open, and the ambulance handoff is tracked. Bystanders can file the same report without registering, and unknown answers are treated as critical." | Ambulance strip, then the bystander wizard (one "Not sure" answer → RED). |
 | 1:20-1:40 | "Every run is logged, sample data is kept separate, and the sensor has a regression suite: six crash scenarios, zero misses, a capped false-alarm budget and CSV replay from a real recording." | Sensor lab + `sensor-test-results.md` + Impact page drill groups. |
@@ -31,7 +31,7 @@ Never film or stage a real crash. Use the app's simulation only.
 
 ## Deck: 10 slides
 
-1. **Title / novelty first** - "GoldenLink: the crash card reaches the hospital before the patient." One line: crash-to-care coordination, not another dialer.
+1. **Title / novelty first** - "Setu: the crash card reaches the hospital before the patient." One line: crash-to-care coordination, not another dialer.
 2. **Problem** - the golden hour, the unconscious victim, the stranger caller, the late hospital handoff. 112 stays the safety net.
 3. **Insight** - the missing link is not detection alone, it is the *handshake*: hospital choice, acceptance, medical context and fallback.
 4. **How it works** - detect → 20s cancel → alert with card + GPS → accept/pass/auto-pass → ambulance → triage → drill log.

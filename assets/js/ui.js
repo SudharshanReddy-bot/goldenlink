@@ -1,4 +1,4 @@
-/* GoldenLink — app shell and live DOM updates */
+/* Setu — app shell and live DOM updates */
 (function (GL) {
   'use strict';
 
@@ -31,13 +31,16 @@
     impact: { title: 'Impact & evidence', crumb: 'Evidence · outcomes' }
   };
 
+  /* Setu mark: two shores joined by a bridge of light. */
   const brandMark = `
     <span class="brand-mark" aria-hidden="true">
       <svg viewBox="0 0 40 40" fill="none">
         <rect x="1" y="1" width="38" height="38" rx="12" fill="url(#brandGrad)"/>
-        <path d="M11 25c4.5-7 7-7.5 10-3.5s6 4 9-3" stroke="#151005" stroke-width="2.4" stroke-linecap="round"/>
-        <path d="M27 9.5v5M24.5 12h5" stroke="#151005" stroke-width="2.4" stroke-linecap="round"/>
-        <circle cx="10.5" cy="14" r="3" stroke="#151005" stroke-width="2"/>
+        <path d="M9 27 C 14 16.5, 26 16.5, 31 27" stroke="#151005" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M13 27 H27" stroke="#151005" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="9" cy="27" r="2.6" fill="#151005"/>
+        <circle cx="31" cy="27" r="2.6" fill="#151005"/>
+        <circle cx="20" cy="21.6" r="1.7" fill="#151005"/>
         <defs>
           <linearGradient id="brandGrad" x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
             <stop stop-color="#ffdf90"/><stop offset="1" stop-color="#e8a91c"/>
@@ -127,10 +130,10 @@
            real destination (axe skip-link rule) without entering tab order. */ ''}
       <div class="route-anchors">${Object.keys(pageMeta).map((id) => `<span id="${id}" tabindex="-1"></span>`).join('')}</div>
       <aside class="sidebar" id="sidebar" aria-label="Main navigation">
-        <a href="#overview" class="brand" data-view="overview" aria-label="GoldenLink home">
+        <a href="#overview" class="brand" data-view="overview" aria-label="Setu home">
           ${brandMark}
           <span class="brand__text">
-            <b>Golden<span>Link</span></b>
+            <b>Setu</b>
             <small>Emergency response</small>
           </span>
         </a>
@@ -147,7 +150,7 @@
           </div>
           ${backendPillHTML()}
           <div class="sidebar__legal">
-            <span>GoldenLink · concept</span>
+            <span>Setu · concept</span>
             <span>IIT Madras · 2026</span>
           </div>
         </div>
@@ -159,7 +162,7 @@
             ${icon('menu')}
           </button>
           <div class="topbar__left">
-            <span class="topbar__mobile-brand">${icon('broadcast')}<span class="topbar__mobile-word">GoldenLink</span></span>
+            <span class="topbar__mobile-brand">${icon('broadcast')}<span class="topbar__mobile-word">Setu</span></span>
             <div class="breadcrumb">
               <span>Workspace</span>
               ${icon('chevron-down', 'breadcrumb__chev')}
@@ -186,7 +189,7 @@
         </header>
         <main class="page" id="view" tabindex="-1"></main>
         <footer class="app-footer">
-          <p><b>GoldenLink</b> is a concept demo. It does not connect to real emergency services. In an emergency, call <b>112</b>.</p>
+          <p><b>Setu</b> is a concept demo. It does not connect to real emergency services. In an emergency, call <b>112</b>.</p>
           <p>Built around the 112 &amp; PM RAHAT ecosystem · Sample data only · <span class="mono">v${esc((window.GL_CONFIG && window.GL_CONFIG.version) || 'dev')}</span></p>
         </footer>
       </div>
@@ -279,7 +282,7 @@
     if (typeof module.mounted === 'function') module.mounted();
     GL.observe(host);
     updateLive();
-    document.title = `GoldenLink — ${pageMeta[view].title}`;
+    document.title = `Setu — ${pageMeta[view].title}`;
     if (scroll) window.scrollTo({ top: 0, behavior: 'auto' });
     document.body.classList.remove('sidebar-open');
   };
@@ -322,7 +325,7 @@
         <div>
           <p class="eyebrow eyebrow--red">For a real, happening emergency</p>
           <h2 id="modal-title">Call 112 now.</h2>
-          <p>GoldenLink is a design demo. It cannot send ambulances or reach a hospital. In India, <b>112</b> connects you to emergency services.</p>
+          <p>Setu is a design demo. It cannot send ambulances or reach a hospital. In India, <b>112</b> connects you to emergency services.</p>
         </div>
       </div>
       <div class="modal-body">
@@ -432,7 +435,7 @@
   const judgeSteps = [
     {
       short: 'Crash', title: 'A crash is detected',
-      text: 'The rider goes down. GoldenLink opens a 20-second cancel window before anything leaves the phone.',
+      text: 'The rider goes down. Setu opens a 20-second cancel window before anything leaves the phone.',
       run: () => {
         GL.store.reset();
         const ok = GL.store.start('sensor', {

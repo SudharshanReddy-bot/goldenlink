@@ -1,4 +1,4 @@
-/* GoldenLink — bootstrap, routing and delegated events */
+/* Setu — bootstrap, routing and delegated events */
 (function (GL) {
   'use strict';
   const U = GL.util;
@@ -70,14 +70,14 @@
     const action = target.dataset.action;
     const fn = GL.actions && GL.actions[action];
     if (!fn) {
-      console.warn('GoldenLink: no action registered for', action);
+      console.warn('Setu: no action registered for', action);
       return;
     }
     event.preventDefault();
     try {
       fn(target.dataset, target, event);
     } catch (err) {
-      console.error('GoldenLink action failed:', action, err);
+      console.error('Setu action failed:', action, err);
       GL.toast('Something went sideways in the demo. Try again.', { type: 'error' });
     }
   };
@@ -210,11 +210,11 @@
         GL.ui.updateLive();
         if (GL.sensor) GL.sensor.updateHUD();
       } catch (err) {
-        console.error('GoldenLink tick failed:', err);
+        console.error('Setu tick failed:', err);
       }
     }, 250);
 
-    console.info('%cGoldenLink', 'font-weight:700;color:#f2c14e', '— sandbox ready. No real calls are made.');
+    console.info('%cSetu', 'font-weight:700;color:#f2c14e', '— sandbox ready. No real calls are made.');
   };
 
   if (document.readyState === 'loading') {

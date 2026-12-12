@@ -1,4 +1,4 @@
-/* GoldenLink — medical ID */
+/* Setu — medical ID */
 (function (GL) {
   'use strict';
   const U = GL.util;
@@ -20,7 +20,7 @@
         <div class="id-card__top">
           <span class="id-card__brand">
             <span class="id-card__mark">${GL.ui.brandMark}</span>
-            <span><b>GoldenLink</b><small>EMERGENCY MEDICAL ID</small></span>
+            <span><b>Setu</b><small>EMERGENCY MEDICAL ID</small></span>
           </span>
           <span class="id-card__chip" aria-hidden="true"><i></i><i></i><i></i></span>
         </div>
@@ -343,7 +343,7 @@
       const qr = window.qrcode(0, 'M');
       qr.addData(qrPayload(GL.store.state.profile));
       qr.make();
-      const svg = qr.createSvgTag({ cellSize: 7, margin: 28, scalable: true, alt: 'GoldenLink demo medical card QR', title: 'GoldenLink demo medical card' });
+      const svg = qr.createSvgTag({ cellSize: 7, margin: 28, scalable: true, alt: 'Setu demo medical card QR', title: 'Setu demo medical card' });
       U.downloadFile('goldenlink-medical-qr.svg', svg, 'image/svg+xml;charset=utf-8');
       GL.toast('QR downloaded as SVG.', { type: 'success' });
     } catch (e) {
@@ -359,8 +359,8 @@
     if (!GL.store.useProfilePassenger()) return;
     GL.navigate('demo');
     GL.store.start('profile', {
-      label: 'GoldenLink card scanned',
-      firstLog: 'GoldenLink tag scanned by a bystander. 20-second cancel window started.',
+      label: 'Setu card scanned',
+      firstLog: 'Setu tag scanned by a bystander. 20-second cancel window started.',
       extraLog: 'Card pulled with consent · blood group and allergies attached.'
     });
     GL.render();

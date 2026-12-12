@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">GoldenLink</string>
-    <string name="title_activity_main">GoldenLink</string>
+    <string name="app_name">Setu</string>
+    <string name="title_activity_main">Setu</string>
     <string name="package_name">app.goldenlink.demo</string>
     <string name="custom_url_scheme">app.goldenlink.demo</string>
 </resources>

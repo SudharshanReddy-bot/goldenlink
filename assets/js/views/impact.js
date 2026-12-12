@@ -1,4 +1,4 @@
-/* GoldenLink — impact, evidence and pilot */
+/* Setu — impact, evidence and pilot */
 (function (GL) {
   'use strict';
   const U = GL.util;
@@ -144,7 +144,7 @@
       </table>
     </div>`;
 
-  const FIELD_NOTES = `# GoldenLink field notes
+  const FIELD_NOTES = `# Setu field notes
 
 Role: [e.g. trauma nurse, ambulance driver, road-safety officer]
 Place: [city, hospital level]
@@ -394,7 +394,7 @@ Consent to share: [yes/no]
 
       <div class="fine-print">
         <span>${icon('info')} Evidence: ${esc(D.evidence.source)}. ${esc(D.evidence.sourceNote)}</span>
-        <span>GoldenLink is a design concept, not a medical device or emergency service.</span>
+        <span>Setu is a design concept, not a medical device or emergency service.</span>
       </div>
     </div>`;
   };

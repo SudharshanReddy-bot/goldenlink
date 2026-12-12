@@ -1,4 +1,4 @@
-/* GoldenLink — Sensor lab: record up to 60s, show peak + stop detection, export CSV */
+/* Setu — Sensor lab: record up to 60s, show peak + stop detection, export CSV */
 (function (GL) {
   'use strict';
   const U = GL.util;

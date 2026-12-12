@@ -1,4 +1,4 @@
-/* GoldenLink — triage console */
+/* Setu — triage console */
 (function (GL) {
   'use strict';
   const U = GL.util;

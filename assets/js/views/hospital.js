@@ -1,4 +1,4 @@
-/* GoldenLink — hospital operations */
+/* Setu — hospital operations */
 (function (GL) {
   'use strict';
   const U = GL.util;

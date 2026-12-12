@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate GoldenLink PWA icons (192, 512, maskable 512) as PNGs.
+"""Generate Setu PWA icons (192, 512, maskable 512) as PNGs.
 
 Pure-stdlib rasterizer: draws the same mark as the in-app brand SVG
 (gold gradient rounded square, dark ECG pulse, plus sign, red dot ring)

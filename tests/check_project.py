@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static checks for the GoldenLink project (no network, no Node needed).
+"""Static checks for the Setu project (no network, no Node needed).
 
     py tests/check_project.py
 
@@ -69,7 +69,7 @@ for token in ("hydrateRemoteIncident", "applyRemoteStatus", "mergeRemoteDrills",
     check(f"store.js contains {token}", token in store)
 
 # --- single-file build is fresh -----------------------------------------------
-single = read("GoldenLink-single-file.html")
+single = read("Setu-single-file.html")
 check("single-file inlines local scripts", '<script src="assets/' not in single)
 check("single-file inlines local stylesheets", '<link rel="stylesheet" href="assets/' not in single)
 check("single-file includes backend sync", "syncEnterHospital" in single and "gl.outbox.v1" in single)
@@ -78,7 +78,7 @@ check("single-file includes the crash sensor", "GL.sensor" in single)
 check("sensor test page exists", (ROOT / "tests" / "sensor-tests.html").exists())
 
 # --- share zip ------------------------------------------------------------------
-zip_path = ROOT / "GoldenLink-share.zip"
+zip_path = ROOT / "dist" / "Setu-share.zip"
 if zip_path.exists():
     names = zipfile.ZipFile(zip_path).namelist()
     needed = {"index.html", "assets/js/backend.js", "assets/js/config.js",
@@ -123,8 +123,8 @@ check("service worker cache is versioned", bool(sw_ver) and bool(cfg_ver) and sw
       f"{sw_ver.group(1) if sw_ver else 'missing'} vs {cfg_ver.group(1) if cfg_ver else 'missing'}")
 check("sensor regression script exists", (ROOT / "tests" / "sensor_test.py").exists())
 check("unified build script exists", (ROOT / "tools" / "build_all.py").exists())
-check("APK shipped", (ROOT / "dist" / "GoldenLink.apk").exists())
-check("EXE shipped", (ROOT / "dist" / "GoldenLink.exe").exists())
+check("APK shipped", (ROOT / "dist" / "Setu.apk").exists())
+check("EXE shipped", (ROOT / "dist" / "Setu.exe").exists())
 
 # --- docs ------------------------------------------------------------------------
 check("supabase/README.md exists", (ROOT / "supabase" / "README.md").exists())

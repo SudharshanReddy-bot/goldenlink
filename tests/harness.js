@@ -1,4 +1,4 @@
-/* GoldenLink tests — drives the real store + backend against the mock.
+/* Setu tests — drives the real store + backend against the mock.
    Supabase mode asserts REST traffic for Phases 2–6; local mode asserts the
    original offline behaviour with zero network calls. Results land in
    window.__TEST_RESULTS__ and the #out element. */
@@ -269,7 +269,7 @@
     const out = document.getElementById('out');
     if (out) {
       out.textContent =
-        'GoldenLink ' + mode + ' tests — ' + summary + '\n\n' +
+        'Setu ' + mode + ' tests — ' + summary + '\n\n' +
         results.map((r) => (r.pass ? 'PASS ' : 'FAIL ') + r.name + (r.detail ? '  [' + r.detail + ']' : '')).join('\n');
     }
     console.info('[goldenlink-tests]', summary);

@@ -1,4 +1,4 @@
-# GoldenLink
+# Setu
 
 ![IIT Madras Road Safety Hackathon 2027](https://img.shields.io/badge/IIT%20Madras-Road%20Safety%20Hackathon%202027-8a2be2)
 ![Theme 3](https://img.shields.io/badge/Theme%203-Emergency%20Care%20that%20Saves%20Crash%20Victims-c0392b)
@@ -27,7 +27,7 @@ Figures shown in the app come from MoRTH's *Road Accidents in India 2024*; the a
 
 ## Solution overview
 
-GoldenLink is one loop with a human at every dangerous step:
+Setu is one loop with a human at every dangerous step:
 
 1. **Detect** a crash from phone motion (impact + stop signature) or a bystander report.
 2. **Hold** a 20-second cancel window: the rider can stop a false alarm with one tap.
@@ -91,7 +91,7 @@ Captured from the running app. All people, hospitals and drills are sample data;
 ## Setup and run
 
 **Hosted HTTPS link (recommended for phones)**
-1. Unzip `GoldenLink-webapp.zip` (deploy bundle) or use the project folder.
+1. Unzip `Setu-webapp.zip` (deploy bundle) or use the project folder.
 2. Drag it onto <https://app.netlify.com/drop> (or any static host).
 3. Open the HTTPS URL on the phone. Install from the browser menu ("Install app" on Android, Share → Add to Home Screen on iPhone).
    HTTPS is required for motion sensors, geolocation and PWA install.
@@ -103,12 +103,12 @@ py -m http.server 8765
 Open <http://localhost:8765/index.html>. The browser test pages live under `/tests/` and also need the server.
 
 **Android APK**
-- `dist/GoldenLink.apk` (debug-signed, 3.9 MB): copy to the phone, tap it, allow "install unknown apps".
+- `dist/Setu.apk` (debug-signed, 3.9 MB): copy to the phone, tap it, allow "install unknown apps".
 - Package `app.goldenlink.demo`, minSdk 22, targetSdk 34.
 - Rebuild with `powershell -ExecutionPolicy Bypass -File tools/build_apk.ps1` (needs the toolchain described in `android-app/README.md`).
 
 **Windows EXE**
-- `dist/GoldenLink.exe`: double-click. It extracts the app to `%LOCALAPPDATA%\GoldenLink` and opens it in an Edge app window.
+- `dist/Setu.exe`: double-click. It extracts the app to `%LOCALAPPDATA%\Setu` and opens it in an Edge app window.
 - **SmartScreen note:** the EXE is unsigned, so Windows may show "Windows protected your PC". Choose **More info → Run anyway**.
 - Rebuild with `py tools/build_desktop.py` (needs `py -m pip install pyinstaller`).
 

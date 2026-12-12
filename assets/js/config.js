@@ -1,4 +1,4 @@
-/* GoldenLink — runtime configuration
+/* Setu — runtime configuration
    -------------------------------------------------------------------------
    The app works with no configuration: it uses the built-in sample hospitals
    and keeps everything in this browser.
@@ -22,7 +22,7 @@
    ------------------------------------------------------------------------- */
 window.GL_CONFIG = {
   /* Shown in the app footer. tools/build_all.py stamps the same value. */
-  version: '1.1.0',
+  version: '2.0.0',
 
   /* 'auto'     — use Supabase when both values below are filled in
      'local'    — always use the built-in sample data (offline demo)

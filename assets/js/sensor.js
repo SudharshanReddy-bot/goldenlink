@@ -1,4 +1,4 @@
-/* GoldenLink — real phone-motion crash sensor (DeviceMotion + optional speed)
+/* Setu — real phone-motion crash sensor (DeviceMotion + optional speed)
    -------------------------------------------------------------------------
    Listens to the phone's accelerometer (accelerationIncludingGravity).
    A slow gravity estimate is tracked per axis; the *dynamic* acceleration

@@ -1,6 +1,6 @@
-# GoldenLink backend (Supabase) — beginner setup
+# Setu backend (Supabase) — beginner setup
 
-GoldenLink runs fully offline by default. Adding a free Supabase project
+Setu runs fully offline by default. Adding a free Supabase project
 turns the demo into a working multi-device system: drill incidents,
 hospital accept/pass decisions, drill logs and pilot costs sync between
 browsers, and (only after sign-in + consent) your Medical ID card syncs

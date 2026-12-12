@@ -1,4 +1,4 @@
-/* GoldenLink — overview */
+/* Setu — overview */
 (function (GL) {
   'use strict';
   const U = GL.util;
@@ -8,7 +8,7 @@
   const heroVisual = () => `
     <div class="hero-map">
       <div class="hero-map__head">
-        <span class="hero-map__tag"><span class="dot dot--live"></span> GoldenLink handshake</span>
+        <span class="hero-map__tag"><span class="dot dot--live"></span> Setu handshake</span>
         <span class="mono hero-map__sim">SIMULATION</span>
       </div>
       <div class="hero-map__canvas">
@@ -184,7 +184,7 @@
         <div class="hero__copy">
           <p class="eyebrow"><span class="dot dot--live"></span> Emergency care, connected</p>
           <h1>After a crash,<br><em>every second has a link.</em></h1>
-          <p class="hero__lead">GoldenLink carries the location, the medical card and the number of people hurt to the nearest trauma-ready hospital — even when the victim cannot speak.</p>
+          <p class="hero__lead">Setu carries the location, the medical card and the number of people hurt to the nearest trauma-ready hospital — even when the victim cannot speak.</p>
           <div class="hero__actions">
             <a href="#demo" class="btn btn--primary btn--lg" data-view="demo">${icon('play')} Run a live crash <span class="btn__arrow">${icon('arrow-right')}</span></a>
             <a href="#medical" class="btn btn--ghost btn--lg" data-view="medical">${icon('id')} Open a medical card</a>
@@ -199,7 +199,7 @@
         <div class="hero__visual">${heroVisual()}</div>
       </section>
 
-      <section class="bento overview-bento" aria-label="GoldenLink at a glance">
+      <section class="bento overview-bento" aria-label="Setu at a glance">
         ${statCard({ value: 177175, label: 'road deaths recorded in India in 2024', sub: 'Behind every number, a household waiting.', iconName: 'heart', tag: 'MoRTH 2024' })}
         ${statCard({ value: 485, label: 'families face a road death every day', sub: 'Roughly 20 people every hour.', iconName: 'clock' })}
         ${statCard({ value: 46.2, decimals: 1, suffix: '%', label: 'of the dead were two-wheeler riders', sub: 'The largest single group by far.', iconName: 'bike' })}
@@ -273,7 +273,7 @@
           <div class="unknown-copy">
             <p class="eyebrow">Built for the unknown</p>
             <h2>No phone. No ID.<br>No one who knows them.</h2>
-            <p>A bystander answers four plain-language questions. GoldenLink creates an unregistered patient, marks blood as unknown and starts the O− protocol — no app install needed.</p>
+            <p>A bystander answers four plain-language questions. Setu creates an unregistered patient, marks blood as unknown and starts the O− protocol — no app install needed.</p>
             <ul class="check-list">
               <li>${icon('check')} QR tag on a helmet, bike or wallet</li>
               <li>${icon('check')} Bystander report in under 60 seconds</li>
@@ -292,7 +292,7 @@
             <span class="tag">PM RAHAT aware</span>
           </div>
           <div class="compare">
-            <div class="compare__head"><span></span><span>Manual call</span><span class="compare__gold">${icon('sparkle')} GoldenLink</span></div>
+            <div class="compare__head"><span></span><span>Manual call</span><span class="compare__gold">${icon('sparkle')} Setu</span></div>
             ${D.novelty.map((row) => `
               <div class="compare__row">
                 <span>${esc(row.label)}</span>

@@ -1,4 +1,4 @@
-/* GoldenLink — state, scenario engine and persistence */
+/* Setu — state, scenario engine and persistence */
 (function (GL) {
   'use strict';
 
@@ -365,7 +365,7 @@
       sc.deadline = now + COUNTDOWN_SECONDS * 1000;
       sc.deadlineTotal = COUNTDOWN_SECONDS;
       sc.trigger = trigger;
-      sc.triggerLabel = options.label || (trigger === 'profile' ? 'GoldenLink card scanned' : 'Crash sensor');
+      sc.triggerLabel = options.label || (trigger === 'profile' ? 'Setu card scanned' : 'Crash sensor');
       sc.queue = [];
       sc.declined = [];
       sc.activeHospital = null;

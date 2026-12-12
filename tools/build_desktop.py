@@ -1,8 +1,8 @@
-"""Build GoldenLink.exe (Windows one-click desktop app).
+"""Build Setu.exe (Windows one-click desktop app).
 
     py tools/build_desktop.py
 
-Produces dist/GoldenLink.exe. The EXE bundles the single-file web app and
+Produces dist/Setu.exe. The EXE bundles the single-file web app and
 opens it in an Edge app window (or the default browser). Intermediate
 PyInstaller files go to the system temp folder, so the project stays clean.
 """
@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 LAUNCHER = ROOT / "tools" / "desktop_launcher.py"
-WEBAPP = ROOT / "GoldenLink-single-file.html"
+WEBAPP = ROOT / "Setu-single-file.html"
 ICON_PNG = ROOT / "icons" / "icon-192.png"
 
 
@@ -30,15 +30,15 @@ def make_ico(dest: Path) -> Path:
 
 def main() -> int:
     if not WEBAPP.exists():
-        print("missing GoldenLink-single-file.html; run tools/build_single_file.py first")
+        print("missing Setu-single-file.html; run tools/build_single_file.py first")
         return 1
     work = Path(tempfile.mkdtemp(prefix="goldenlink-build-"))
-    ico = make_ico(work / "GoldenLink.ico")
+    ico = make_ico(work / "Setu.ico")
     cmd = [
         sys.executable, "-m", "PyInstaller",
         "--noconfirm", "--clean",
         "--onefile", "--windowed",
-        "--name", "GoldenLink",
+        "--name", "Setu",
         "--icon", str(ico),
         "--add-data", f"{WEBAPP};.",
         "--workpath", str(work / "build"),
@@ -50,7 +50,7 @@ def main() -> int:
     result = subprocess.run(cmd, cwd=ROOT)
     if result.returncode != 0:
         return result.returncode
-    exe = ROOT / "dist" / "GoldenLink.exe"
+    exe = ROOT / "dist" / "Setu.exe"
     print(f"\nbuilt {exe} ({exe.stat().st_size / 1_048_576:.1f} MB)")
     return 0
 

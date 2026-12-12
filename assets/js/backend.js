@@ -1,4 +1,4 @@
-/* GoldenLink — backend adapter (Phases 1–6)
+/* Setu — backend adapter (Phases 1–6)
    -------------------------------------------------------------------------
    Local-first by default: with no Supabase URL/anon key in config.js the app
    behaves exactly like the original static prototype (everything in
@@ -416,7 +416,7 @@
       notify();
       return row;
     } catch (err) {
-      console.warn('GoldenLink: incident create failed, queued for retry.', cleanError(err));
+      console.warn('Setu: incident create failed, queued for retry.', cleanError(err));
       enqueueOutbox('incident_create', { localRef, payload });
       return null;
     }
@@ -441,7 +441,7 @@
       status.lastSync = Date.now();
       return row;
     } catch (err) {
-      console.warn('GoldenLink: incident update failed, queued for retry.', cleanError(err));
+      console.warn('Setu: incident update failed, queued for retry.', cleanError(err));
       enqueueOutbox('incident_update', { localRef, payload: { patch } });
       return null;
     }
@@ -579,7 +579,7 @@
         status.lastSync = Date.now();
         return row;
       } catch (err) {
-        console.warn('GoldenLink: drill create failed, queued for retry.', cleanError(err));
+        console.warn('Setu: drill create failed, queued for retry.', cleanError(err));
         enqueueOutbox('drill_create', { localRef, clientRef: drill.id, payload });
         return null;
       }
@@ -657,7 +657,7 @@
       if (changed && typeof GL.requestRender === 'function') GL.requestRender();
       return { ok: true, changed };
     } catch (err) {
-      console.warn('GoldenLink: drill fetch failed.', cleanError(err));
+      console.warn('Setu: drill fetch failed.', cleanError(err));
       return { ok: false, changed: false, error: cleanError(err) };
     }
   };
@@ -666,7 +666,7 @@
     if (mode !== 'supabase') return Promise.resolve(null);
     return track(request('DELETE', 'drill_logs?meta->>is_drill=eq.true', null, { returning: false })
       .then(() => { status.drills = 0; return null; })
-      .catch((err) => { console.warn('GoldenLink: remote drill clear failed.', cleanError(err)); return null; }));
+      .catch((err) => { console.warn('Setu: remote drill clear failed.', cleanError(err)); return null; }));
   };
 
   /* ---- Cost settings ------------------------------------------------- */
@@ -686,7 +686,7 @@
       status.lastSync = Date.now();
       return rows;
     } catch (err) {
-      console.warn('GoldenLink: cost sync failed, queued for retry.', cleanError(err));
+      console.warn('Setu: cost sync failed, queued for retry.', cleanError(err));
       enqueueOutbox('cost_upsert', { payload: body });
       return null;
     }
@@ -784,7 +784,7 @@
       notify();
       return { ok: true, id: myProfileRowId };
     } catch (err) {
-      console.warn('GoldenLink: profile sync failed, queued for retry.', cleanError(err));
+      console.warn('Setu: profile sync failed, queued for retry.', cleanError(err));
       enqueueOutbox('profile_upsert', { payload });
       return { skipped: 'queued', error: cleanError(err) };
     }
@@ -884,7 +884,7 @@
           entry.nextTryAt = Date.now() + Math.min(30000, 1500 * Math.pow(2, Math.min(entry.attempts, 4)));
           entry.lastError = cleanError(err);
           if (entry.attempts >= 6) {
-            console.warn('GoldenLink: dropping outbox entry after repeated failures.', entry.kind, entry.lastError);
+            console.warn('Setu: dropping outbox entry after repeated failures.', entry.kind, entry.lastError);
             outbox = outbox.filter((e) => e.key !== entry.key);
           }
           persistOutbox();
@@ -945,7 +945,7 @@
       }
       return { ok: true, changed: false };
     } catch (err) {
-      console.warn('GoldenLink: remote incident sync failed.', cleanError(err));
+      console.warn('Setu: remote incident sync failed.', cleanError(err));
       return { ok: false, changed: false, error: cleanError(err) };
     }
   };
@@ -1083,13 +1083,13 @@
         status.state = 'stale';
         status.connected = false;
         status.source = 'Supabase · last known hospital data';
-        console.warn('GoldenLink backend refresh failed; keeping the last hospital data.', message);
+        console.warn('Setu backend refresh failed; keeping the last hospital data.', message);
       } else {
         status.state = 'offline';
         status.connected = false;
         status.source = 'Built-in sample hospitals (fallback)';
         status.hospitals = GL.data.hospitals.length;
-        console.warn('GoldenLink backend unavailable; using built-in demo hospitals.', message);
+        console.warn('Setu backend unavailable; using built-in demo hospitals.', message);
       }
       notify();
       return { ok: false, mode: 'supabase', changed: false, error: message };

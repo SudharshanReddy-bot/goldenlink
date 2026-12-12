@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated regression test for the GoldenLink crash sensor.
+"""Automated regression test for the Setu crash sensor.
 
 Runs the real assets/js/sensor.js in V8 (py-mini-racer) with stubbed
 DeviceMotion / geolocation / store, checks every crash scenario and the

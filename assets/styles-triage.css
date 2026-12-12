@@ -1,5 +1,5 @@
 /* ==========================================================================
-   GoldenLink — triage console
+   Setu — triage console
    ========================================================================== */
 .view--triage { display: flex; flex-direction: column; gap: 16px; }
 .triage-grid { display: grid; grid-template-columns: minmax(0, 1fr) 386px; gap: 18px; align-items: start; }

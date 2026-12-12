@@ -1,4 +1,4 @@
-/* GoldenLink — live crash simulation */
+/* Setu — live crash simulation */
 (function (GL) {
   'use strict';
   const U = GL.util;

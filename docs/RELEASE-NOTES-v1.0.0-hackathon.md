@@ -1,4 +1,4 @@
-# GoldenLink v1.0.0-hackathon
+# Setu v1.0.0-hackathon
 
 **IIT Madras Road Safety Hackathon 2027 - Theme 3: Emergency Care that Saves Crash Victims**
 
@@ -6,8 +6,8 @@ A crash-to-care coordination prototype. A phone detects a crash (impact plus a s
 
 ## Downloads
 
-- `GoldenLink.apk` - Android debug APK (sideload; allow installs from unknown apps)
-- `GoldenLink.exe` - Windows app (unsigned; on SmartScreen choose *More info -> Run anyway*)
+- `Setu.apk` - Android debug APK (sideload; allow installs from unknown apps)
+- `Setu.exe` - Windows app (unsigned; on SmartScreen choose *More info -> Run anyway*)
 - `SHA256SUMS.txt` - checksums
 
 ## In this build

@@ -1,6 +1,6 @@
 {
-  "name": "GoldenLink — Emergency care, connected",
-  "short_name": "GoldenLink",
+  "name": "Setu — Emergency care, connected",
+  "short_name": "Setu",
   "description": "Crash-to-care emergency alert demo: detects a crash, carries the medical card to the nearest trauma hospital, even when the victim cannot speak. Simulation only — in a real emergency call 112.",
   "lang": "en",
   "id": "./index.html",

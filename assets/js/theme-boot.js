@@ -8,7 +8,7 @@
     if (saved === 'light' || saved === 'dark') {
       document.documentElement.dataset.theme = saved;
       var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', saved === 'dark' ? '#060b11' : '#f2efe8');
+      if (meta) meta.setAttribute('content', saved === 'dark' ? '#060b11' : '#f8fafc');
     }
   } catch (e) {}
 })();

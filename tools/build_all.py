@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""One build for GoldenLink: web ZIPs, single-file HTML, EXE and APK.
+"""One build for Setu: web ZIPs, single-file HTML, EXE and APK.
 
     py tools/build_all.py                # everything
     py tools/build_all.py --skip-apk     # quick: no Android toolchain
@@ -19,7 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
-SINGLE = ROOT / "GoldenLink-single-file.html"
+SINGLE = ROOT / "Setu-single-file.html"
 CONFIG = ROOT / "assets" / "js" / "config.js"
 
 # Never packed into the source bundle.
@@ -110,7 +110,7 @@ def main() -> int:
 
     ver = version()
     DIST.mkdir(exist_ok=True)
-    print(f"GoldenLink build v{ver}")
+    print(f"Setu build v{ver}")
 
     sw = (ROOT / "sw.js").read_text(encoding="utf-8")
     sw_ver = re.search(r"const VERSION = '([^']+)';", sw)
@@ -123,11 +123,11 @@ def main() -> int:
         fail("single-file build is missing the crash sensor")
 
     # 2. Web ZIPs, both with supabase/ included.
-    webapp = make_zip(DIST / "GoldenLink-webapp.zip", WEBAPP)
-    share = make_zip(DIST / "GoldenLink-share.zip", source_entries())
+    webapp = make_zip(DIST / "Setu-webapp.zip", WEBAPP)
+    share = make_zip(DIST / "Setu-share.zip", source_entries())
 
     # 3. EXE.
-    exe = DIST / "GoldenLink.exe"
+    exe = DIST / "Setu.exe"
     if not args.skip_exe:
         run([sys.executable, "tools/build_desktop.py"])
         if not exe.is_file():
@@ -136,7 +136,7 @@ def main() -> int:
             fail("EXE is older than the single-file build it embeds")
 
     # 4. APK.
-    apk = DIST / "GoldenLink.apk"
+    apk = DIST / "Setu.apk"
     if not args.skip_apk:
         run(["powershell", "-ExecutionPolicy", "Bypass", "-File", "tools/build_apk.ps1"])
         if not apk.is_file():
@@ -156,7 +156,7 @@ def main() -> int:
 
     # 6. Version + checksums.
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    (DIST / "BUILD.txt").write_text(f"GoldenLink v{ver}\nbuilt {stamp}\n", encoding="utf-8")
+    (DIST / "BUILD.txt").write_text(f"Setu v{ver}\nbuilt {stamp}\n", encoding="utf-8")
     artifacts = [SINGLE] + sorted(
         p for p in DIST.iterdir()
         if p.suffix in {".zip", ".exe", ".apk"} and p.is_file()

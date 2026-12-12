@@ -1,9 +1,9 @@
-"""GoldenLink desktop launcher.
+"""Setu desktop launcher.
 
-Packaged into GoldenLink.exe with PyInstaller (see tools/build_desktop.py).
+Packaged into Setu.exe with PyInstaller (see tools/build_desktop.py).
 
 On launch it:
-  1. extracts the bundled single-file web app to %LOCALAPPDATA%\\GoldenLink\\
+  1. extracts the bundled single-file web app to %LOCALAPPDATA%\\Setu\\
   2. opens it in Microsoft Edge "app mode" (a clean window, no tabs or
      address bar), falling back to the default browser when Edge is absent.
 
@@ -16,13 +16,13 @@ import sys
 import webbrowser
 from pathlib import Path
 
-APP_NAME = "GoldenLink"
-HTML_NAME = "GoldenLink.html"
+APP_NAME = "Setu"
+HTML_NAME = "Setu.html"
 
 
 def bundled_html() -> Path:
     base = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
-    return base / "GoldenLink-single-file.html"
+    return base / "Setu-single-file.html"
 
 
 def target_path() -> Path:

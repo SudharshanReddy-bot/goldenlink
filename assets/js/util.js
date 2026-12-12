@@ -1,4 +1,4 @@
-/* GoldenLink — shared utilities */
+/* Setu — shared utilities */
 (function (GL) {
   'use strict';
 
@@ -330,7 +330,7 @@
       document.documentElement.dataset.theme = theme;
       storage.set('gl.theme.v1', theme);
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', theme === 'dark' ? '#060b11' : '#f2efe8');
+      if (meta) meta.setAttribute('content', theme === 'dark' ? '#060b11' : '#f8fafc');
       $$('[data-theme-toggle]').forEach((btn) => {
         btn.innerHTML = icon(theme === 'dark' ? 'sun' : 'moon');
         btn.setAttribute('aria-label', theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');

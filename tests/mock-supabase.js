@@ -1,4 +1,4 @@
-/* GoldenLink tests — in-memory mock of Supabase PostgREST + Auth.
+/* Setu tests — in-memory mock of Supabase PostgREST + Auth.
    Loaded by the test pages AFTER util.js/data.js/config.js override and
    BEFORE backend.js. window.fetch is replaced entirely; no network calls
    ever leave the page. Set __mock.fail = true to simulate being offline. */

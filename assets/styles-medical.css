@@ -1,5 +1,5 @@
 /* ==========================================================================
-   GoldenLink — medical ID
+   Setu — medical ID
    ========================================================================== */
 .view--medical { display: flex; flex-direction: column; gap: 16px; }
 .medical-grid { display: grid; grid-template-columns: minmax(0, 1fr) 396px; gap: 18px; align-items: start; }

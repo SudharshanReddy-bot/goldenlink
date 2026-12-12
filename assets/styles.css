@@ -1,5 +1,5 @@
 /* ==========================================================================
-   GoldenLink — design system, shell, overview
+   Setu — design system, shell, overview
    ========================================================================== */
 
 :root {
@@ -52,45 +52,49 @@
   color-scheme: dark;
 }
 
+/* Light theme: Clinical Red & White emergency palette.
+   Requested accents: red #DC2626, golden-hour amber #D97706, hospital
+   emerald #059669. Text shades are the AA-safe variants of those hues
+   (#B45309, #047857) so small mono labels stay readable on white. */
 :root[data-theme='light'] {
-  --bg: #f1eee7;
-  --bg-elev: #f7f4ee;
-  --panel: #fcfaf5;
-  --panel-2: #faf7f0;
-  --panel-3: #f1ece1;
-  --panel-4: #e8e2d4;
-  --sidebar: #0b141d;
-  --line: rgba(24, 38, 52, 0.09);
-  --line-strong: rgba(24, 38, 52, 0.17);
-  --ink: #17242f;
-  --ink-2: #374a59;
-  --muted: #647585;
-  --faint: #8998a4;
-  --micro: #5f6f7c;
-  --gold: #946600;
-  --gold-bright: #7a5300;
-  --gold-fill: #e9b63c;
-  --gold-contrast: #1b1303;
-  --gold-soft: rgba(166, 116, 8, 0.1);
-  --gold-softer: rgba(166, 116, 8, 0.05);
-  --red: #d8384b;
-  --red-bright: #b42537;
-  --red-soft: rgba(216, 56, 75, 0.08);
-  --green: #087d60;
-  --green-soft: rgba(8, 125, 96, 0.08);
-  --blue: #2368c4;
-  --blue-soft: rgba(35, 104, 196, 0.08);
-  --purple: #7148c8;
-  --purple-soft: rgba(113, 72, 200, 0.08);
-  --amber: #a86600;
-  --amber-soft: rgba(168, 102, 0, 0.09);
-  --grid-line: rgba(36, 53, 69, 0.038);
-  --glow-gold: rgba(201, 153, 32, 0.12);
-  --glow-blue: rgba(75, 127, 177, 0.08);
-  --shadow: 0 32px 80px -46px rgba(67, 52, 20, 0.4);
-  --shadow-soft: 0 16px 45px -34px rgba(67, 52, 20, 0.35);
+  --bg: #f8fafc;                 /* canvas */
+  --bg-elev: #ffffff;
+  --panel: #ffffff;             /* card surface */
+  --panel-2: #f1f5f9;           /* elevated pills / inputs */
+  --panel-3: #e2e8f0;
+  --panel-4: #cbd5e1;
+  --sidebar: #0b141d;           /* deliberately dark command rail */
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --ink: #0f172a;               /* primary text */
+  --ink-2: #334155;             /* secondary text */
+  --muted: #64748b;             /* muted micro-labels */
+  --faint: #94a3b8;
+  --micro: #64748b;
+  --gold: #b45309;              /* amber text on white (AA) */
+  --gold-bright: #92400e;
+  --gold-fill: #d97706;         /* golden-hour accent for fills */
+  --gold-contrast: #ffffff;
+  --gold-soft: #fffbeb;
+  --gold-softer: #fffdf5;
+  --red: #dc2626;               /* primary emergency red */
+  --red-bright: #b91c1c;
+  --red-soft: #fef2f2;
+  --green: #059669;             /* hospital-ready emerald */
+  --green-soft: #ecfdf5;
+  --blue: #2563eb;
+  --blue-soft: #eff6ff;
+  --purple: #7c3aed;
+  --purple-soft: #f5f3ff;
+  --amber: #d97706;
+  --amber-soft: #fffbeb;
+  --grid-line: rgba(15, 23, 42, 0.035);
+  --glow-gold: rgba(217, 119, 6, 0.07);
+  --glow-blue: rgba(37, 99, 235, 0.05);
+  --shadow: 0 24px 60px -36px rgba(15, 23, 42, 0.35);
+  --shadow-soft: 0 1px 3px rgba(15, 23, 42, 0.06);
   --map-bg: #0a1420;
-  --topbar-bg: rgba(241, 238, 231, 0.78);
+  --topbar-bg: rgba(248, 250, 252, 0.85);
   color-scheme: light;
 }
 
@@ -513,7 +517,8 @@ ul, ol { padding: 0; list-style: none; }
   color: #1a1305;
   box-shadow: 0 12px 28px -16px rgba(242, 193, 78, 0.75), inset 0 1px 0 rgba(255, 255, 255, 0.4);
 }
-[data-theme='light'] .btn--primary { background: linear-gradient(135deg, #ffdd8d, #e9b63c); color: #1a1305; }
+[data-theme='light'] .btn--primary { background: #dc2626; color: #ffffff; box-shadow: 0 10px 24px -16px rgba(220, 38, 38, 0.65); }
+[data-theme='light'] .btn--primary:hover { background: #b91c1c; filter: none; }
 [data-theme='light'] .drill-chart text[fill='#9fb3c4'] { fill: #5f6f7c; }
 [data-theme='light'] .drill-chart text[fill='#5f7487'] { fill: #7a8792; }
 [data-theme='light'] .drill-chart line[stroke='#8fa6b9'] { stroke: #1f2e3b; }
@@ -536,7 +541,26 @@ ul, ol { padding: 0; list-style: none; }
 .btn__arrow { display: inline-flex; margin-left: 2px; opacity: 0.65; }
 .btn__arrow .ic { width: 15px; height: 15px; }
 .btn-pulse { width: 7px; height: 7px; border-radius: 50%; background: #1a1305; animation: dotPulse 1.7s infinite; }
-[data-theme='light'] .btn-pulse { background: #1a1305; }
+[data-theme='light'] .btn-pulse { background: #ffffff; }
+
+/* ---- light theme: clinical red & white details --------------------- */
+[data-theme='light'] .card { background: #ffffff; border-color: #e2e8f0; box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06); }
+[data-theme='light'] .btn--danger { background: #dc2626; color: #fff; }
+[data-theme='light'] .btn--danger:hover { background: #b91c1c; color: #fff; }
+[data-theme='light'] .btn--success { background: #047857; color: #fff; }
+[data-theme='light'] .btn--success:hover { background: #065f46; filter: none; }
+[data-theme='light'] .emergency-chip { background: #dc2626; border-color: #dc2626; color: #fff; }
+[data-theme='light'] .emergency-chip:hover { background: #b91c1c; border-color: #b91c1c; }
+[data-theme='light'] .emergency-chip b,
+[data-theme='light'] .emergency-chip span { color: #fff; }
+[data-theme='light'] .emergency-chip__pulse { background: #fff; }
+[data-theme='light'] .trigger-bar--red { background: #fef2f2; border-color: rgba(220, 38, 38, 0.3); }
+[data-theme='light'] .trigger-bar--red::before { width: 4px; background: #dc2626; }
+[data-theme='light'] .tag--green, [data-theme='light'] .level-badge--green, [data-theme='light'] .eyebrow--green { color: #047857; }
+[data-theme='light'] .tag--red, [data-theme='light'] .level-badge--red { color: #b91c1c; }
+[data-theme='light'] .tag--amber, [data-theme='light'] .level-badge--amber, [data-theme='light'] .eyebrow--amber { color: #b45309; }
+[data-theme='light'] .tag--gold { color: #b45309; }
+[data-theme='light'] .brand__text b span { color: #f2c14e; } /* on the dark rail */
 .text-link { display: inline-flex; align-items: center; gap: 4px; color: var(--gold); font-size: 11px; font-weight: 500; white-space: nowrap; transition: gap 0.18s, color 0.18s; }
 .text-link .ic { width: 13px; height: 13px; }
 .text-link:hover { gap: 7px; color: var(--gold-bright); }
@@ -1085,3 +1109,77 @@ ul, ol { padding: 0; list-style: none; }
 
 /* Hash-router targets: present for accessibility, never shown or tabbed. */
 .route-anchors { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---- cinematic opening intro --------------------------------------- */
+body.intro-open { overflow: hidden; }
+.intro {
+  position: fixed; inset: 0; z-index: 500;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(ellipse 900px 600px at 50% 42%, rgba(242, 193, 78, 0.13), transparent 65%),
+    radial-gradient(ellipse 700px 500px at 18% 82%, rgba(255, 85, 102, 0.08), transparent 60%),
+    radial-gradient(ellipse 700px 500px at 82% 78%, rgba(64, 217, 173, 0.07), transparent 60%),
+    #04070c;
+  perspective: 900px;
+  overflow: hidden;
+}
+.intro::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at center, transparent 42%, rgba(2, 5, 9, 0.78) 100%);
+}
+.intro__stage {
+  position: relative; z-index: 1;
+  display: grid; justify-items: center; gap: 7px;
+  padding: 24px; text-align: center;
+  transform-style: preserve-3d;
+  transition: transform 0.35s ease;
+}
+.intro__mark { width: min(290px, 62vw); overflow: visible; filter: drop-shadow(0 0 24px rgba(242, 193, 78, 0.32)); }
+.intro-ring, .intro-arc, .intro-deck { fill: none; stroke-linecap: round; }
+.intro-ring { stroke: rgba(242, 193, 78, 0.22); stroke-width: 1; }
+.intro-arc { stroke: url(#setuGrad); stroke-width: 2.2; }
+.intro-deck { stroke: rgba(238, 244, 248, 0.45); stroke-width: 1.2; stroke-dasharray: 2 7; }
+.intro-node { transform-box: fill-box; transform-origin: center; }
+.intro-node--a { fill: #ff5566; }
+.intro-node--b { fill: #40d9ad; }
+.intro-pulse { fill: #fff; filter: drop-shadow(0 0 8px #f2c14e); }
+.intro__kicker { margin-top: 4px; font-size: 13px; letter-spacing: 0.3em; color: var(--gold); }
+.intro__title {
+  margin: 0; padding-left: 0.2em;
+  font-family: var(--font-display); font-weight: 800;
+  font-size: clamp(54px, 13vw, 132px); line-height: 1; letter-spacing: 0.2em;
+  background: linear-gradient(180deg, #ffffff 8%, #f2c14e 115%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.intro__tagline { color: var(--muted); font-size: clamp(10px, 2.4vw, 13px); letter-spacing: 0.18em; text-transform: uppercase; }
+.intro__enter {
+  margin-top: 20px; height: 44px; padding: 0 30px; border-radius: 999px;
+  border: 1px solid rgba(242, 193, 78, 0.4);
+  background: rgba(242, 193, 78, 0.1);
+  color: var(--gold);
+  font-family: var(--font-display); font-size: 12px; font-weight: 600;
+  letter-spacing: 0.18em; text-transform: uppercase; cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+}
+.intro__enter:hover { background: rgba(242, 193, 78, 0.18); border-color: var(--gold); transform: translateY(-1px); }
+.intro__enter:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.intro.is-leaving { animation: introOut 0.7s cubic-bezier(0.5, 0, 0.75, 0) forwards; }
+@keyframes introOut { to { opacity: 0; transform: scale(1.06); filter: blur(10px); } }
+@keyframes introDraw { to { stroke-dashoffset: 0; } }
+@keyframes introFade { to { opacity: 1; } }
+@keyframes introPop { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+@keyframes introRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.intro-ring { stroke-dasharray: 460; stroke-dashoffset: 460; animation: introDraw 1.2s 0.1s ease-out forwards; }
+.intro-arc { stroke-dasharray: 270; stroke-dashoffset: 270; animation: introDraw 1.4s 0.35s cubic-bezier(0.3, 0.7, 0.2, 1) forwards; }
+.intro-deck { opacity: 0; animation: introFade 0.8s 1s forwards; }
+.intro-node { opacity: 0; animation: introPop 0.5s 1.15s cubic-bezier(0.2, 1.6, 0.4, 1) forwards; }
+.intro-node--b { animation-delay: 1.3s; }
+.intro__kicker { opacity: 0; animation: introRise 0.8s 1s forwards; }
+.intro__title { opacity: 0; animation: introRise 1s 1.15s forwards; }
+.intro__tagline { opacity: 0; animation: introRise 0.8s 1.5s forwards; }
+.intro__enter { opacity: 0; animation: introRise 0.6s 1.9s forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .intro-ring, .intro-arc, .intro-deck, .intro-node, .intro__kicker, .intro__title, .intro__tagline, .intro__enter {
+    animation: none; opacity: 1; stroke-dashoffset: 0;
+  }
+}
