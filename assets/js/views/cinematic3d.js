@@ -30,6 +30,15 @@
 
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
   const shade = (c, k) => `rgb(${clamp(Math.round(c[0] * k), 0, 255)},${clamp(Math.round(c[1] * k), 0, 255)},${clamp(Math.round(c[2] * k), 0, 255)})`;
+  const FOG = [7, 16, 25];
+  /* Diffuse + specular + rim, then aerial-perspective fog toward the horizon. */
+  const shadeSpec = (c, k, spec, rim, fog) => {
+    const mix = (v, f) => Math.round(clamp(v + (f - v) * fog, 0, 255));
+    const r = c[0] * k + 150 * spec + 12 * rim;
+    const g = c[1] * k + 150 * spec + 20 * rim;
+    const b = c[2] * k + 150 * spec + 30 * rim;
+    return `rgb(${mix(r, FOG[0])},${mix(g, FOG[1])},${mix(b, FOG[2])})`;
+  };
 
   /* ---- safe DOM builder (no innerHTML) ------------------------------ */
   const h = (tag, props, children) => {
@@ -109,10 +118,41 @@
     box(m, 2.1 * s, 0.78 * s, 0.58 * s, 0.14 * s, 0.16 * s, 0.42 * s, [255, 244, 200], { emissive: true });
     box(m, -2.1 * s, 0.8 * s, -0.58 * s, 0.14 * s, 0.16 * s, 0.42 * s, [255, 40, 60], { emissive: true });
     box(m, -2.1 * s, 0.8 * s, 0.58 * s, 0.14 * s, 0.16 * s, 0.42 * s, [255, 40, 60], { emissive: true });
+    box(m, -0.35 * s, 1.52 * s, -0.78 * s, 1.7 * s, 0.3 * s, 0.02 * s, glass);   // side glass
+    box(m, -0.35 * s, 1.52 * s, 0.78 * s, 1.7 * s, 0.3 * s, 0.02 * s, glass);
+    box(m, 0.85 * s, 1.22 * s, -0.96 * s, 0.2 * s, 0.12 * s, 0.2 * s, dark);      // mirrors
+    box(m, 0.85 * s, 1.22 * s, 0.96 * s, 0.2 * s, 0.12 * s, 0.2 * s, dark);
+    box(m, -2.16 * s, 1.0 * s, 0, 0.1 * s, 0.1 * s, 1.3 * s, color);              // spoiler
+    box(m, 2.16 * s, 0.5 * s, 0, 0.05 * s, 0.18 * s, 0.9 * s, [200, 210, 220]);   // plate
     [[-1.35, -0.82], [1.35, -0.82], [-1.35, 0.82], [1.35, 0.82]].forEach((p) => {
       box(m, p[0] * s, 0, p[1] * s, 0.62 * s, 0.4 * s, 0.24 * s, dark);
       box(m, p[0] * s, 0.1 * s, p[1] * s, 0.3 * s, 0.2 * s, 0.26 * s, [120, 130, 140]);
     });
+    return m;
+  };
+
+  /* Layered low-poly tree: trunk plus staggered canopy. */
+  const makeTree = (variant) => {
+    const m = mesh();
+    box(m, 0, 0, 0, 0.28, 1.5, 0.28, [74, 53, 36]);
+    if (variant % 2 === 0) {
+      pyramid(m, 0, 1.5, 0, 2.0, 1.6, [28, 82, 56]);
+      pyramid(m, 0, 2.5, 0, 1.5, 1.3, [37, 106, 71]);
+      pyramid(m, 0, 3.4, 0, 1.0, 1.0, [52, 128, 87]);
+    } else {
+      box(m, 0, 1.5, 0, 1.8, 0.9, 1.8, [30, 86, 59]);
+      box(m, 0.1, 2.2, -0.1, 1.3, 0.8, 1.3, [40, 106, 72]);
+      box(m, -0.2, 2.8, 0.2, 0.9, 0.7, 0.9, [54, 130, 90]);
+    }
+    return m;
+  };
+
+  /* Street lamp: pole, arm and warm head. */
+  const makeLamp = () => {
+    const m = mesh();
+    box(m, 0, 0, 0, 0.16, 5.2, 0.16, [70, 82, 94]);
+    box(m, 0.7, 5.1, 0, 1.5, 0.12, 0.12, [70, 82, 94]);
+    box(m, 1.45, 4.95, 0, 0.5, 0.14, 0.28, [255, 242, 196], { emissive: true });
     return m;
   };
 
@@ -134,11 +174,32 @@
 
   const makeAmbulance = () => {
     const m = mesh();
-    box(m, 0, 0.34, 0, 4.6, 1.5, 2.1, PALETTE.ambulance);
-    box(m, -1.2, 1.84, 0, 1.4, 0.5, 1.8, [220, 38, 38], { emissive: true });
-    box(m, 1.6, 1.6, 0, 0.9, 0.6, 1.9, [180, 200, 220]);
-    [[-1.4, -0.9], [1.4, -0.9], [-1.4, 0.9], [1.4, 0.9]].forEach((p) => {
-      box(m, p[0], 0, p[1], 0.62, 0.36, 0.32, [20, 24, 30]);
+    const white = [240, 244, 248];
+    const red = [200, 32, 46];
+    box(m, 0, 0.18, 0, 4.8, 0.16, 2.0, [40, 48, 56]);                 // chassis
+    box(m, -0.4, 0.34, 0, 4.0, 1.34, 1.9, white);                     // box body
+    box(m, -0.4, 1.68, 0, 4.02, 0.16, 1.92, [226, 232, 238]);         // roof
+    box(m, 1.75, 0.34, 0, 1.2, 0.96, 1.86, white);                    // cab
+    box(m, 2.2, 0.62, 0, 0.24, 0.4, 1.7, [10, 40, 64]);               // windshield
+    box(m, 1.75, 0.72, 0.92, 0.7, 0.34, 0.04, [10, 40, 64]);          // side windows
+    box(m, 1.75, 0.72, -0.92, 0.7, 0.34, 0.04, [10, 40, 64]);
+    box(m, -0.4, 0.95, 0, 4.04, 0.16, 1.94, red);                     // stripe
+    for (const side of [0.96, -0.96]) {                               // crosses
+      box(m, -0.4, 0.55, side, 0.42, 0.44, 0.02, red);
+      box(m, -0.4, 0.68, side * 1.01, 0.16, 0.2, 0.02, white);
+    }
+    box(m, 1.1, 1.86, 0, 0.7, 0.16, 1.2, [220, 32, 46], { emissive: true });  // lightbar
+    box(m, 1.1, 1.86, 0.4, 0.3, 0.18, 0.3, [31, 58, 138], { emissive: true });
+    box(m, 2.32, 0.5, 0.55, 0.08, 0.2, 0.32, [255, 247, 204], { emissive: true });
+    box(m, 2.32, 0.5, -0.55, 0.08, 0.2, 0.32, [255, 247, 204], { emissive: true });
+    box(m, 2.3, 0.32, 0, 0.12, 0.12, 1.2, [60, 72, 84]);              // grille
+    box(m, 2.26, 0.18, 0, 0.2, 0.14, 1.9, [72, 82, 92]);              // bumper
+    box(m, -2.42, 0.5, 0.42, 0.06, 0.7, 0.34, [226, 232, 238]);       // rear doors
+    box(m, -2.42, 0.5, -0.42, 0.06, 0.7, 0.34, [226, 232, 238]);
+    box(m, -2.44, 0.95, 0, 0.04, 0.2, 0.9, [125, 211, 252], { emissive: true });
+    [[-1.5, -1.0], [-1.5, 1.0], [1.5, -1.0], [1.5, 1.0]].forEach((p) => {
+      box(m, p[0], 0, p[1], 0.7, 0.44, 0.3, [20, 24, 30]);
+      box(m, p[0], 0.1, p[1], 0.34, 0.24, 0.32, [128, 138, 148]);
     });
     return m;
   };
@@ -163,6 +224,63 @@
   function createEngine(root) {
     const canvas = root.querySelector('[data-c3d-canvas]');
     const ctx = canvas.getContext('2d');
+
+    /* Procedural material textures - real texture maps with no assets. */
+    const makeTexture = (paint, size = 256) => {
+      const c = document.createElement('canvas');
+      c.width = c.height = size;
+      paint(c.getContext('2d'), size);
+      return c;
+    };
+    const asphaltTexture = makeTexture((t, n) => {
+      t.fillStyle = '#1b2531';
+      t.fillRect(0, 0, n, n);
+      for (let i = 0; i < 7000; i += 1) {
+        const g = 18 + Math.random() * 46;
+        t.fillStyle = `rgba(${g},${g + 5},${g + 10},${0.12 + Math.random() * 0.4})`;
+        t.fillRect(Math.random() * n, Math.random() * n, 1 + Math.random() * 2, 1 + Math.random() * 2);
+      }
+      for (let i = 0; i < 12; i += 1) {
+        t.strokeStyle = 'rgba(6,9,13,0.55)';
+        t.lineWidth = 1;
+        t.beginPath();
+        let x = Math.random() * n, y = Math.random() * n;
+        t.moveTo(x, y);
+        for (let s = 0; s < 6; s += 1) {
+          x += Math.random() * 34 - 17;
+          y += Math.random() * 34 - 17;
+          t.lineTo(x, y);
+        }
+        t.stroke();
+      }
+    });
+    let asphaltPattern = ctx.createPattern(asphaltTexture, 'repeat');
+
+    /* Pre-rendered bloom sprite: much cheaper than per-face shadowBlur. */
+    const glowSprite = (() => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 64;
+      const g2 = c.getContext('2d');
+      const grad = g2.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, 'rgba(255,255,255,0.95)');
+      grad.addColorStop(0.4, 'rgba(255,255,255,0.35)');
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      g2.fillStyle = grad;
+      g2.fillRect(0, 0, 64, 64);
+      return c;
+    })();
+    /* A real photo asphalt (CC0, Poly Haven) replaces the procedural map
+       once decoded. Embedded as a data URI in assets/js/textures.js. */
+    if (window.SETU_TEXTURES && window.SETU_TEXTURES.asphalt) {
+      const photo = new Image();
+      photo.onload = () => {
+        const tile = document.createElement('canvas');
+        tile.width = tile.height = 256;
+        tile.getContext('2d').drawImage(photo, 0, 0, 256, 256);
+        asphaltPattern = ctx.createPattern(tile, 'repeat');
+      };
+      photo.src = window.SETU_TEXTURES.asphalt;
+    }
     const refs = {};
     root.querySelectorAll('[data-c3d-ref]').forEach((el) => { refs[el.dataset.c3dRef] = el; });
 
@@ -212,7 +330,8 @@
 
     /* -- resize -- */
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // 1.5 keeps the diorama crisp while cutting fill cost on high-DPI phones.
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       W = canvas.clientWidth || 800;
       H = canvas.clientHeight || 480;
       canvas.width = Math.round(W * dpr);
@@ -242,26 +361,61 @@
     };
 
     /* -- scene objects -- */
+    /* Convert a baked GLB mesh (Kenney, CC0) into the renderer's format. */
+    const fromModel = (key) => {
+      const data = window.SETU_MODELS && window.SETU_MODELS[key];
+      if (!data || !Array.isArray(data.v) || !Array.isArray(data.f)) return null;
+      const m = mesh();
+      for (let i = 0; i < data.v.length; i += 3) m.verts.push(v3(data.v[i], data.v[i + 1], data.v[i + 2]));
+      data.f.forEach((f) => m.faces.push({ idx: [f[0], f[1], f[2]], color: [f[3], f[4], f[5]], emissive: false }));
+      return m;
+    };
+
     const hospitalMesh = makeHospital();
-    const carMesh = makeCar(PALETTE.car, 1);
+    const carMesh = fromModel('sedan') || makeCar(PALETTE.car, 1);
     const altCarMesh = makeCar(PALETTE.carAlt, 0.9);
-    const ambulanceMesh = makeAmbulance();
+    const ambulanceMesh = fromModel('ambulance') || makeAmbulance();
+
+    /* roadside dressing: layered trees and street lamps */
+    const treeMeshes = [makeTree(0), makeTree(1), makeTree(2)];
+    const lampMesh = makeLamp();
+    const treeSpots = [];
+    const lampSpots = [];
+    let envSeed = 11;
+    const envRand = () => { envSeed = (envSeed * 16807) % 2147483647; return (envSeed - 1) / 2147483646; };
+    for (let i = 0; i < 12; i += 1) {
+      const side = i % 2 ? 1 : -1;
+      treeSpots.push({
+        mesh: treeMeshes[i % 3],
+        pos: v3(side * (11 + envRand() * 12), 0, -55 + envRand() * 110),
+        heading: envRand() * Math.PI
+      });
+    }
+    for (let i = 0; i < 8; i += 1) {
+      lampSpots.push({
+        mesh: lampMesh,
+        pos: v3(i % 2 ? -8.4 : 8.4, 0, -48 + i * 14),
+        heading: i % 2 ? 0 : Math.PI
+      });
+    }
 
     const objects = () => {
       const list = [];
       const heroPos = v3(0, state.bounce || 0, state.heroZ);
       // The car mesh is long along X and drives along +Z, so face -90deg.
-      list.push({ mesh: carMesh, pos: heroPos, heading: -Math.PI / 2 + (state.yaw || 0), pitch: state.pitch || 0, kind: 'hero' });
+      list.push({ mesh: carMesh, pos: heroPos, heading: -Math.PI / 2 + (state.yaw || 0), pitch: state.pitch || 0, kind: 'hero', shadow: 2.4 });
 
       if (!state.reduced) {
         const z1 = -70 + ((state.clock * 14) % 140);
-        list.push({ mesh: altCarMesh, pos: v3(-3.2, 0, z1), heading: -Math.PI / 2, kind: 'traffic' });
+        list.push({ mesh: altCarMesh, pos: v3(-3.2, 0, z1), heading: -Math.PI / 2, kind: 'traffic', shadow: 2.2 });
         const x1 = -70 + ((state.clock * 9 + 40) % 140);
-        list.push({ mesh: altCarMesh, pos: v3(x1, 0, 3.2), heading: 0, kind: 'traffic' });
+        list.push({ mesh: altCarMesh, pos: v3(x1, 0, 3.2), heading: 0, kind: 'traffic', shadow: 2.2 });
       }
       HOSPITALS.forEach((hp, i) => {
-        list.push({ mesh: hospitalMesh, pos: hp.pos, heading: 0, kind: i === 0 ? 'hospital' : 'hospital2' });
+        list.push({ mesh: hospitalMesh, pos: hp.pos, heading: 0, kind: i === 0 ? 'hospital' : 'hospital2', shadow: i === 0 ? 9 : 8 });
       });
+      treeSpots.forEach((spot) => list.push({ mesh: spot.mesh, pos: spot.pos, heading: spot.heading, kind: 'tree', shadow: 1.4 }));
+      lampSpots.forEach((spot) => list.push({ mesh: spot.mesh, pos: spot.pos, heading: spot.heading, kind: 'lamp', shadow: 0.5 }));
       if (state.stage >= 5) {
         const p = clamp(state.t / 6, 0, 1);
         const route = [HOSPITALS[0].pos, v3(40, 0, 0), v3(0, 0, 0)];
@@ -269,28 +423,39 @@
         const local = p < 0.6 ? p / 0.6 : (p - 0.6) / 0.4;
         const a = route[seg], b = route[seg + 1];
         // Segment 0 heads +Z, segment 1 heads -X.
-        list.push({ mesh: ambulanceMesh, pos: vlerp(a, b, local), heading: seg === 0 ? -Math.PI / 2 : Math.PI, kind: 'ambulance' });
+        list.push({ mesh: ambulanceMesh, pos: vlerp(a, b, local), heading: seg === 0 ? -Math.PI / 2 : Math.PI, kind: 'ambulance', shadow: 2.6 });
       }
       return list;
     };
 
     /* -- projection of one mesh -- */
-    const collectFaces = (basis, out) => {
+    const collectFaces = (basis, out, list) => {
       const light = vnorm(v3(-0.35, 0.85, 0.4));
-      objects().forEach((obj) => {
+      list.forEach((obj) => {
         const transformed = obj.mesh.verts.map((v) => vadd(obj.pos, rotX(rotY(v, obj.heading || 0), obj.pitch || 0)));
+        /* Project each shared vertex once, not once per face. */
+        const projected = transformed.map((p) => project(p, basis));
+        const glossy = obj.kind === 'hero' || obj.kind === 'ambulance' || obj.kind === 'hospital' || obj.kind === 'hospital2';
         obj.mesh.faces.forEach((face) => {
-          const world = face.idx.map((i) => transformed[i]);
-          const pts = world.map((p) => project(p, basis));
+          const pts = face.idx.map((i) => projected[i]);
           if (pts.some((p) => !p)) return;
-          const n = vnorm(vcross(vsub(world[1], world[0]), vsub(world[2], world[0])));
-          const lit = Math.abs(vdot(n, light));
-          const k = 0.38 + 0.72 * lit;
+          const w0 = transformed[face.idx[0]];
+          const w1 = transformed[face.idx[1]];
+          const w2 = transformed[face.idx[2]];
+          const n = vnorm(vcross(vsub(w1, w0), vsub(w2, w0)));
+          const viewDir = vnorm(vsub(cam.pos, w0));
+          const diff = Math.max(0, vdot(n, light));
+          const half = vnorm(vadd(light, viewDir));
+          const spec = Math.pow(Math.max(0, vdot(n, half)), 26) * (glossy ? 0.26 : 0.05);
+          const rim = Math.pow(1 - Math.max(0, vdot(n, viewDir)), 3) * 0.1;
+          const k = 0.3 + 0.7 * diff;
+          const depth = pts.reduce((s, p) => s + p.z, 0) / pts.length;
+          const fog = clamp((depth - 20) / 95, 0, 0.62);
           out.push({
             pts,
-            z: pts.reduce((s, p) => s + p.z, 0) / pts.length,
-            fill: face.emissive ? rgba(face.color, 0.95) : shade(face.color, k),
-            glow: face.emissive ? 12 : 0,
+            z: depth,
+            fill: face.emissive ? rgba(face.color, 0.95) : shadeSpec(face.color, k, spec, rim, fog),
+            glow: face.emissive ? 0.26 : 0,
             kind: obj.kind
           });
         });
@@ -298,6 +463,28 @@
     };
 
     /* -- canvas helpers -- */
+    /* Map a tiled texture onto a projected quad (affine approximation, clipped). */
+    const texturedQuad = (basis, world, pattern, ru, rv) => {
+      const pts = world.map((p) => project(p, basis));
+      if (pts.some((p) => !p)) return;
+      const p0 = pts[0], p1 = pts[1], p3 = pts[3];
+      const tw = 256 * ru, th = 256 * rv;
+      const a = (p1.x - p0.x) / tw, b = (p1.y - p0.y) / tw;
+      const c = (p3.x - p0.x) / th, e = (p3.y - p0.y) / th;
+      ctx.save();
+      ctx.beginPath();
+      pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+      ctx.closePath();
+      ctx.clip();
+      ctx.transform(a, b, c, e, p0.x, p0.y);
+      ctx.fillStyle = pattern;
+      ctx.fillRect(0, 0, tw, th);
+      /* night grade over the photo texture */
+      ctx.fillStyle = 'rgba(4,9,16,0.62)';
+      ctx.fillRect(0, 0, tw, th);
+      ctx.restore();
+    };
+
     const groundRing = (basis, center, radius, color, width, alpha) => {
       ctx.beginPath();
       let started = false;
@@ -356,6 +543,62 @@
       ctx.fillStyle = glow;
       ctx.beginPath();
       ctx.arc(top.x, top.y, 34 * clamp(top.scale, 0.4, 2) * intensity, 0, TAU);
+      ctx.fill();
+    };
+
+    /* Soft contact shadow on the ground. */
+    const blobShadow = (basis, pos, radius, alpha) => {
+      const p = project(v3(pos.x, 0.02, pos.z), basis);
+      if (!p) return;
+      const rx = Math.max(8, radius * p.scale);
+      const ry = rx * 0.38;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(1, ry / rx);
+      const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+      grad.addColorStop(0, `rgba(2,6,10,${alpha})`);
+      grad.addColorStop(1, 'rgba(2,6,10,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(0, 0, rx, 0, TAU);
+      ctx.fill();
+      ctx.restore();
+    };
+
+    /* Wet-asphalt reflection streak under a light source. */
+    const reflect = (basis, pos, color, length) => {
+      const p = project(v3(pos.x, 0.02, pos.z), basis);
+      if (!p) return;
+      const len = Math.min(H * 0.35, length * p.scale * 22);
+      const grad = ctx.createLinearGradient(p.x, p.y, p.x, p.y + len);
+      grad.addColorStop(0, rgba(color, 0.3));
+      grad.addColorStop(0.45, rgba(color, 0.09));
+      grad.addColorStop(1, rgba(color, 0));
+      ctx.fillStyle = grad;
+      const w = Math.max(3, 10 * p.scale);
+      ctx.fillRect(p.x - w / 2, p.y, w, len);
+    };
+
+    /* Headlight pool on the road ahead of the hero car. */
+    const headlights = (basis) => {
+      if (state.impacted) return;
+      const z0 = state.heroZ + 1.9;
+      const z1 = state.heroZ + 15;
+      const nearL = project(v3(-0.75, 0.06, z0), basis);
+      const nearR = project(v3(0.75, 0.06, z0), basis);
+      const farL = project(v3(-3.4, 0.06, z1), basis);
+      const farR = project(v3(3.4, 0.06, z1), basis);
+      if (!nearL || !nearR || !farL || !farR) return;
+      const grad = ctx.createLinearGradient(nearL.x, nearL.y, (farL.x + farR.x) / 2, (farL.y + farR.y) / 2);
+      grad.addColorStop(0, 'rgba(255,242,196,0.2)');
+      grad.addColorStop(1, 'rgba(255,242,196,0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(nearL.x, nearL.y);
+      ctx.lineTo(farL.x, farL.y);
+      ctx.lineTo(farR.x, farR.y);
+      ctx.lineTo(nearR.x, nearR.y);
+      ctx.closePath();
       ctx.fill();
     };
 
@@ -597,6 +840,18 @@
         ctx.arc(st.x * W, st.y * H, st.r, 0, TAU);
         ctx.fill();
       });
+
+      /* moon glow */
+      const moonX = W * 0.8, moonY = H * 0.14;
+      const moonGlow = ctx.createRadialGradient(moonX, moonY, 0, moonX, moonY, Math.max(W, H) * 0.14);
+      moonGlow.addColorStop(0, 'rgba(210,230,255,0.10)');
+      moonGlow.addColorStop(1, 'rgba(210,230,255,0)');
+      ctx.fillStyle = moonGlow;
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(226,238,255,0.38)';
+      ctx.beginPath();
+      ctx.arc(moonX, moonY, Math.min(W, H) * 0.022, 0, TAU);
+      ctx.fill();
       const horizon = ctx.createLinearGradient(0, H * 0.3, 0, H * 0.62);
       horizon.addColorStop(0, 'rgba(242,193,78,0)');
       horizon.addColorStop(0.5, 'rgba(242,193,78,0.09)');
@@ -625,46 +880,63 @@
         }
       }
 
-      /* roads */
-      const roadColor = [22, 36, 50];
-      polyline(basis, [v3(-7, 0.02, -60), v3(-7, 0.02, 60)], roadColor, 0, 0);
-      const roadFaces = [];
-      const addRoad = (a, b, c, d) => {
-        const m = mesh();
-        quad(m, a, b, c, d, roadColor);
-        m.faces.forEach((f) => roadFaces.push(f));
-        roadFaces.forEach((f) => {
-          const pts = f.idx.map((i) => project(m.verts[i], basis));
-          if (pts.some((p) => !p)) return;
-          ctx.beginPath();
-          pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
-          ctx.closePath();
-          ctx.fillStyle = 'rgb(22,36,50)';
-          ctx.fill();
-        });
-      };
-      addRoad(v3(-7, 0, -60), v3(7, 0, -60), v3(7, 0, 60), v3(-7, 0, 60));
-      addRoad(v3(-60, 0, -7), v3(60, 0, -7), v3(60, 0, 7), v3(-60, 0, 7));
-      /* lane dashes */
-      for (let z = -54; z <= 54; z += 8) {
-        polyline(basis, [v3(0, 0.03, z), v3(0, 0.03, z + 4)], [120, 140, 160], 1.2, 0.35);
+      /* roads: asphalt texture mapped onto the projected quads */
+      texturedQuad(basis, [v3(-7, 0, -60), v3(7, 0, -60), v3(7, 0, 60), v3(-7, 0, 60)], asphaltPattern, 4, 30);
+      texturedQuad(basis, [v3(-60, 0, -7), v3(60, 0, -7), v3(60, 0, 7), v3(-60, 0, 7)], asphaltPattern, 30, 4);
+      /* road markings: edges, centre lines, lane dashes, crosswalks */
+      const white = [226, 232, 238];
+      const amber = [242, 193, 78];
+      polyline(basis, [v3(-6.7, 0.04, -60), v3(-6.7, 0.04, 60)], white, 1.4, 0.5);
+      polyline(basis, [v3(6.7, 0.04, -60), v3(6.7, 0.04, 60)], white, 1.4, 0.5);
+      polyline(basis, [v3(-0.25, 0.04, -60), v3(-0.25, 0.04, 60)], amber, 1.2, 0.6);
+      polyline(basis, [v3(0.25, 0.04, -60), v3(0.25, 0.04, 60)], amber, 1.2, 0.6);
+      polyline(basis, [v3(-60, 0.04, -6.7), v3(60, 0.04, -6.7)], white, 1.4, 0.45);
+      polyline(basis, [v3(-60, 0.04, 6.7), v3(60, 0.04, 6.7)], white, 1.4, 0.45);
+      polyline(basis, [v3(-60, 0.04, 0), v3(60, 0.04, 0)], amber, 1.2, 0.5);
+      for (let z = -56; z <= 56; z += 8) {
+        polyline(basis, [v3(-3.6, 0.04, z), v3(-3.6, 0.04, z + 4)], white, 1, 0.35);
+        polyline(basis, [v3(3.6, 0.04, z), v3(3.6, 0.04, z + 4)], white, 1, 0.35);
       }
-      for (let x = -54; x <= 54; x += 8) {
-        polyline(basis, [v3(x, 0.03, 0), v3(x + 4, 0.03, 0)], [120, 140, 160], 1.2, 0.25);
+      for (let x = -56; x <= 56; x += 8) {
+        polyline(basis, [v3(x, 0.04, -3.6), v3(x + 4, 0.04, -3.6)], white, 1, 0.3);
+        polyline(basis, [v3(x, 0.04, 3.6), v3(x + 4, 0.04, 3.6)], white, 1, 0.3);
       }
+      for (let x = -6; x <= 6; x += 1.6) {
+        polyline(basis, [v3(x, 0.05, 7.4), v3(x, 0.05, 9.6)], white, 1.4, 0.55);
+        polyline(basis, [v3(x, 0.05, -7.4), v3(x, 0.05, -9.6)], white, 1.4, 0.55);
+      }
+      for (let z = -6; z <= 6; z += 1.6) {
+        polyline(basis, [v3(7.4, 0.05, z), v3(9.6, 0.05, z)], white, 1.4, 0.55);
+        polyline(basis, [v3(-7.4, 0.05, z), v3(-9.6, 0.05, z)], white, 1.4, 0.55);
+      }
+
+      /* wet-road reflections, contact shadows and headlights */
+      HOSPITALS.forEach((hp, i) => reflect(basis, hp.pos, i === 0 ? [64, 217, 173] : [104, 168, 255], 2.2));
+      lampSpots.forEach((spot) => reflect(basis, spot.pos, [255, 223, 144], 0.9));
+      const objList = objects();
+      objList.forEach((obj) => { if (obj.shadow) blobShadow(basis, obj.pos, obj.shadow, 0.42); });
+      headlights(basis);
 
       /* 3D faces, depth sorted */
       const faces = [];
-      collectFaces(basis, faces);
+      collectFaces(basis, faces, objList);
       faces.sort((a, b) => b.z - a.z);
       faces.forEach((f) => {
         ctx.beginPath();
         f.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
         ctx.closePath();
-        if (f.glow) { ctx.shadowColor = f.fill; ctx.shadowBlur = f.glow; }
         ctx.fillStyle = f.fill;
         ctx.fill();
-        ctx.shadowBlur = 0;
+        if (f.glow) {
+          const cx = (f.pts[0].x + f.pts[1].x + f.pts[2].x) / 3;
+          const cy = (f.pts[0].y + f.pts[1].y + f.pts[2].y) / 3;
+          const size = Math.min(52, Math.max(10, 9 * (f.pts[0].scale || 1)));
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = f.glow;
+          ctx.drawImage(glowSprite, cx - size / 2, cy - size / 2, size, size);
+          ctx.globalAlpha = 1;
+          ctx.globalCompositeOperation = 'source-over';
+        }
         ctx.strokeStyle = 'rgba(2,6,10,0.35)';
         ctx.lineWidth = 0.6;
         ctx.stroke();
@@ -811,6 +1083,15 @@
         });
       }
       ctx.restore();
+
+      /* cinematic grade: cool highlights, warm ground */
+      ctx.globalCompositeOperation = 'overlay';
+      const grade = ctx.createLinearGradient(0, 0, 0, H);
+      grade.addColorStop(0, 'rgba(40,90,150,0.08)');
+      grade.addColorStop(1, 'rgba(180,110,40,0.06)');
+      ctx.fillStyle = grade;
+      ctx.fillRect(0, 0, W, H);
+      ctx.globalCompositeOperation = 'source-over';
 
       /* vignette */
       const vig = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.85);
