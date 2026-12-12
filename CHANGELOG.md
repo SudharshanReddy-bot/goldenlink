@@ -3,6 +3,10 @@
 ## Submission polish - IIT Madras Road Safety Hackathon 2027
 
 ### Added
+- Picture-only bystander report: large tap tiles for victim count and for unconscious, heavy bleeding, breathing trouble and trapped - usable without reading; the hospital desk shows the answers.
+- One-page printable crash record (crash time, location, alert received, hospital accepted, number injured) labelled "Prototype record, not an official PM RAHAT or police document".
+- Voice-enabled four-step safety checklist (own safety, call 112, warn traffic, don't move the injured unless in danger), sourced to Indian Red Cross first-aid guidance with no other medical advice.
+- Capacity-aware multi-victim split suggestion across hospitals from sample free-bed data, labelled decision support and requiring a person to confirm it.
 - `tools/build_all.py`: one build for forward-slash ZIPs, single-file HTML, EXE and APK, with SHA-256 sums and a hard failure if any package lacks `sensor.js`. `supabase/` is now inside both ZIPs.
 - Version label in the footer (`GL_CONFIG.version`), versioned service-worker cache, and a build check that they match.
 - Sensor lab view: 60 s recording, peak + stop signature, CSV export (device or labelled sample).
