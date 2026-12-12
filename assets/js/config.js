@@ -22,7 +22,7 @@
    ------------------------------------------------------------------------- */
 window.GL_CONFIG = {
   /* Shown in the app footer. tools/build_all.py stamps the same value. */
-  version: '2.0.0',
+  version: '2.1.0',
 
   /* 'auto'     — use Supabase when both values below are filled in
      'local'    — always use the built-in sample data (offline demo)

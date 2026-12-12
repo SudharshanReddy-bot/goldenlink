@@ -5,6 +5,74 @@ nearest trauma-ready hospital with the victim's location, medical card and
 injury level before the ambulance moves. This is a prototype; the numbers
 below are targets, estimates or assumptions, each labelled.
 
+## Problem definition
+
+After a road crash, the delay that matters is not only ambulance travel - it
+is the **handoff**: figuring out *who* is hurt, *where*, *how badly*, *which
+hospital can take them*, and *what the crew needs to know before arrival*.
+When the victim is unconscious there is no one who knows their blood group,
+allergies or conditions; the caller is often a stranger who can only describe
+a road; and the hospital learns about the patient when the ambulance reaches
+its gate. The coordination gap is information and acceptance, and it is what
+Setu targets - not diagnosis or treatment.
+
+## Target road users and place
+
+- **People in the crash:** two-wheeler riders and pillions (the largest death
+  group in the MoRTH figures shown in the app), car occupants, pedestrians.
+- **People who are not in the crash but are first on scene:** bystanders and
+  other road users who must report without an account.
+- **The care side:** the hospital receiving desk, the trauma team and the
+  ambulance crew.
+- **Place:** Indian national/state highways and urban intersections. The app's
+  map spots (NH-48 etc.) are illustrative sample locations, not a real
+  corridor.
+
+## Solution
+
+One loop with a human at every dangerous step: **detect** (phone motion:
+impact + stop signature, or a bystander report) -> **hold** (20 s cancel) ->
+**alert** (nearest trauma-ready hospital, with the medical card, coordinates
+and people count) -> **handshake** (hospital accepts or passes; a silent
+desk is passed automatically) -> **respond** (ambulance, bay prepared) ->
+**learn** (drill log). The victim's card can travel before the patient, the
+bystander flow treats unknown answers as critical, and the triage console
+adds a two-stage severity prompt.
+
+## Novelty
+
+Not a new category: eCall-style automatic crash notification and 112 already
+exist. What this prototype adds:
+
+1. **The victim-authored card travels ahead of the patient**, consent-gated,
+   with an opaque QR ID rather than a name.
+2. **A hospital handshake with accept / pass / auto-pass** and bay
+   preparation, instead of one-way notification.
+3. **A no-account bystander flow** for the unknown patient (O- protocol,
+   "Not sure" treated as critical).
+4. **An evidence loop**: drill-only backend access, sample vs real runs kept
+   apart, a 10-drill protocol and a cost model.
+
+## Sourced evidence
+
+Figures are as displayed in the app; verify them against the official
+reports before quoting.
+
+| Source | Used for | Link |
+| --- | --- | --- |
+| MoRTH, *Road Accidents in India 2024* | road deaths, two-wheeler share, National Highway share | <https://morth.nic.in/> |
+| 112 / ERSS | the real emergency fallback | <https://112.gov.in/> |
+| PM RAHAT (MoRTH) | cashless road-accident treatment context | <https://morth.nic.in/> |
+| Shock-index literature | triage prompt (decision support only) | <https://pubmed.ncbi.nlm.nih.gov/?term=shock+index+trauma+review> |
+| Lahn, Peter & Braun, *Car crash detection on smartphones* (iWOAR 2015) | impact + location detection | DOI 10.1145/2790044.2790049 |
+| Sharma et al., *S-CarCrash* (ICCVE 2016) | real-time crash alert | IEEE ICCVE 2016 |
+| Bagala et al., *Evaluation of Accelerometer-Based Fall Detection Algorithms on Real-World Falls* (PLoS ONE 2012) | pre-impact / impact / post-impact stages | DOI 10.1371/journal.pone.0037062 |
+| Engelbrecht et al., *Survey of smartphone-based sensing in vehicles* (IET ITS 2015) | phone-in-vehicle context | DOI 10.1049/iet-its.2014.0248 |
+
+EU eCall has been mandatory in new cars since 2018; Setu is positioned as the
+handoff layer for contexts where that does not exist (two-wheelers, no
+in-vehicle unit) - not as a replacement for 112.
+
 ## Measurable outcome
 
 What a deployment should move, and how it is measured (see

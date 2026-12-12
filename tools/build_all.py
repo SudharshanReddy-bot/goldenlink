@@ -32,7 +32,7 @@ SKIP_PREFIXES = {"android-app/android/app/src/main/assets/public"}
 # Deploy bundle: everything a static host needs.
 WEBAPP = [
     "index.html", "sw.js", "manifest.webmanifest", "README.md", "DEPLOY-PHONE.md",
-    "phone-qr.html", "phone-test-qr.png", "assets", "icons", "supabase",
+    "phone-qr.html", "phone-test-qr.png", "assets", "labs", "icons", "supabase",
 ]
 
 FAILURES = []
@@ -81,6 +81,21 @@ def make_zip(dest: Path, entries):
     return dest
 
 
+def verify_build(webapp: Path):
+    """Fail if any file referenced by index.html is missing from a build."""
+    html = (ROOT / "index.html").read_text(encoding="utf-8")
+    refs = re.findall(r'(?:src|href)="((?:assets|labs)/[^"]+)"', html)
+    with zipfile.ZipFile(webapp) as zf:
+        names = set(zf.namelist())
+    missing = sorted({ref for ref in refs if ref not in names})
+    if missing:
+        fail(f"{webapp.name} is missing index.html references: " + ", ".join(missing))
+    single_text = SINGLE.read_text(encoding="utf-8")
+    for marker in ("GL.voice", "GL.haptics", "GL.wakeLock", "c3dScan"):
+        if marker not in single_text:
+            fail("single-file build is missing inlined labs content (" + marker + ")")
+
+
 def source_entries():
     out = []
     for path in ROOT.iterdir():
@@ -125,6 +140,7 @@ def main() -> int:
     # 2. Web ZIPs, both with supabase/ included.
     webapp = make_zip(DIST / "Setu-webapp.zip", WEBAPP)
     share = make_zip(DIST / "Setu-share.zip", source_entries())
+    verify_build(webapp)
 
     # 3. EXE.
     exe = DIST / "Setu.exe"

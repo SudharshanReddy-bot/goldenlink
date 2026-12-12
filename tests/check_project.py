@@ -27,7 +27,7 @@ def read(rel):
 
 # --- referenced assets exist -------------------------------------------------
 index = read("index.html")
-refs = re.findall(r'(?:src|href)="(assets/[^"]+)"', index)
+refs = re.findall(r'(?:src|href)="((?:assets|labs)/[^"]+)"', index)
 missing = [r for r in refs if not (ROOT / r).exists()]
 check("index.html asset references exist", not missing, ", ".join(missing))
 check("index.html loads config before backend",
@@ -81,6 +81,7 @@ check("single-file inlines local stylesheets", '<link rel="stylesheet" href="ass
 check("single-file includes backend sync", "syncEnterHospital" in single and "gl.outbox.v1" in single)
 check("index.html loads the crash sensor", "assets/js/sensor.js" in index)
 check("single-file includes the crash sensor", "GL.sensor" in single)
+check("single-file includes the labs modules", "GL.voice" in single and "GL.haptics" in single and "GL.wakeLock" in single)
 check("sensor test page exists", (ROOT / "tests" / "sensor-tests.html").exists())
 
 # --- share zip ------------------------------------------------------------------
@@ -88,7 +89,8 @@ zip_path = ROOT / "dist" / "Setu-share.zip"
 if zip_path.exists():
     names = zipfile.ZipFile(zip_path).namelist()
     needed = {"index.html", "assets/js/backend.js", "assets/js/config.js",
-              "assets/js/sensor.js", "supabase/schema.sql", "supabase/phase2.sql", "README.md"}
+              "assets/js/sensor.js", "labs/haptics.js", "supabase/schema.sql",
+              "supabase/phase2.sql", "README.md"}
     check("share zip contains current app + backend", needed.issubset(set(names)),
           "missing: " + ", ".join(sorted(needed - set(names))))
 else:
@@ -123,6 +125,13 @@ check("CSP meta present", "Content-Security-Policy" in index)
 check("no inline scripts in index.html", not re.search(r"<script(?![^>]*src=)[^>]*>", index))
 check("theme boot is external", "assets/js/theme-boot.js" in index)
 sw = read("sw.js")
+precache_block = re.search(r"const PRECACHE = \[(.*?)\];", sw, re.S)
+precached = re.findall(r"'\./([^']*)'", precache_block.group(1)) if precache_block else []
+missing_precache = [p for p in precached if p and not (ROOT / p).exists()]
+check("sw.js precaches the labs modules",
+      {"labs/cinema-ultra.css", "labs/haptics.js", "labs/voice-guidance.js", "labs/wake-lock.js"} <= set(precached),
+      ", ".join(precached))
+check("sw.js precache files exist", bool(precached) and not missing_precache, ", ".join(missing_precache))
 cfg_ver = re.search(r"version:\s*'([^']+)'", config)
 sw_ver = re.search(r"const VERSION = 'v([^']+)'", sw)
 check("service worker cache is versioned", bool(sw_ver) and bool(cfg_ver) and sw_ver.group(1) == cfg_ver.group(1),

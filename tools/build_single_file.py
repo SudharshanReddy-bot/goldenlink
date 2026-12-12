@@ -21,6 +21,10 @@ def inline(match, kind, base):
     if not path.exists():
         raise SystemExit(f"missing asset referenced by index.html: {rel}")
     content = path.read_text(encoding="utf-8")
+    if kind == "script":
+        # A literal </script> would end the inline tag early. Escaping it as
+        # <\/script> is equivalent inside strings and harmless in comments.
+        content = re.sub(r"</script", r"<\\/script", content, flags=re.I)
     if "</script" in content.lower():
         raise SystemExit(f"{rel} contains a closing script tag; cannot inline safely")
     if kind == "style":
@@ -30,19 +34,23 @@ def inline(match, kind, base):
 
 def main() -> int:
     html = INDEX.read_text(encoding="utf-8")
+    expected_css = len(re.findall(r'<link rel="stylesheet" href="(?:assets|labs)/[^"]+">', html))
+    expected_js = len(re.findall(r'<script src="(?:assets|labs)/[^"]+"></script>', html))
 
+    # Inline every local asset, including the opt-in labs/ modules.
     html, n_css = re.subn(
-        r'<link rel="stylesheet" href="(assets/[^"]+)">',
+        r'<link rel="stylesheet" href="((?:assets|labs)/[^"]+)">',
         lambda m: inline(m, "style", ROOT),
         html,
     )
     html, n_js = re.subn(
-        r'<script src="(assets/[^"]+)"></script>',
+        r'<script src="((?:assets|labs)/[^"]+)"></script>',
         lambda m: inline(m, "script", ROOT),
         html,
     )
-    if n_css == 0 or n_js == 0:
-        raise SystemExit("expected stylesheet/script tags to inline; check index.html")
+    if not expected_css or not expected_js or n_css != expected_css or n_js != expected_js:
+        raise SystemExit(
+            f"not every local tag was inlined ({n_css}/{expected_css} css, {n_js}/{expected_js} js); check index.html")
 
     # index.html deliberately forbids inline scripts. This build is made of
     # nothing but inline scripts, so relax exactly that directive (the CSP is
