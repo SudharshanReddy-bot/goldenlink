@@ -25,12 +25,12 @@
 - `tests/check_project.py`: all checks pass (75+).
 - Lighthouse: accessibility **100**, best practices **100**, SEO **100**.
 - Offline reload from the service-worker cache with the server stopped; the Supabase suite covers the offline outbox.
+- Supabase against a **live project** (2026-12-12): 4 hospitals read; anon drill incident insert -> accept -> read; drill_logs insert/delete; cost_settings read; a demo drill alert was accepted at the desk in ~12 s (`GL-47F899A5`).
 
 ### Still unverified
 - **Lighthouse performance** (the available auditor does not produce a performance score) and **horizontal overflow at a real 320 px viewport** (no viewport emulation here).
 - **Physical phone install** and the Capacitor bridge under the new CSP (the APK was built but not run on a handset in this session).
 - **Real CSV recordings** (only the synthetic fixture was replayed).
-- **Supabase against a live Postgres** (the suites use an in-memory mock; RLS is statically checked).
 - **EXE SmartScreen** and **APK sideload** prompts on a clean machine.
 - **Clinical validity** of the triage rules and any **real-world impact** (no user study, partner or hospital data).
 
