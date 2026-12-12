@@ -26,6 +26,7 @@
   const vnorm = (a) => { const l = vlen(a) || 1; return v3(a.x / l, a.y / l, a.z / l); };
   const vlerp = (a, b, t) => v3(lerp(a.x, b.x, t), lerp(a.y, b.y, t), lerp(a.z, b.z, t));
   const rotY = (p, a) => v3(p.x * Math.cos(a) + p.z * Math.sin(a), p.y, -p.x * Math.sin(a) + p.z * Math.cos(a));
+  const rotX = (p, a) => v3(p.x, p.y * Math.cos(a) - p.z * Math.sin(a), p.y * Math.sin(a) + p.z * Math.cos(a));
 
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
   const shade = (c, k) => `rgb(${clamp(Math.round(c[0] * k), 0, 255)},${clamp(Math.round(c[1] * k), 0, 255)},${clamp(Math.round(c[2] * k), 0, 255)})`;
@@ -96,11 +97,21 @@
   const makeCar = (color, scale) => {
     const m = mesh();
     const s = scale || 1;
-    box(m, 0, 0.32 * s, 0, 4.2 * s, 0.9 * s, 1.9 * s, color);
-    box(m, -0.3 * s, 1.2 * s, 0, 2.3 * s, 0.8 * s, 1.6 * s, [40, 52, 64]);
-    box(m, 0, 1.95 * s, 0, 1.6 * s, 0.18 * s, 0.5 * s, [255, 85, 102], { emissive: true });
-    [[-1.3, -0.8], [1.3, -0.8], [-1.3, 0.8], [1.3, 0.8]].forEach((p) => {
-      box(m, p[0] * s, 0, p[1] * s, 0.6 * s, 0.34 * s, 0.3 * s, [22, 28, 34]);
+    const glass = [22, 38, 52];
+    const dark = [16, 22, 28];
+    box(m, 0, 0.34 * s, 0, 4.2 * s, 0.62 * s, 1.9 * s, color);          // lower body
+    box(m, 0.15 * s, 0.96 * s, 0, 3.5 * s, 0.34 * s, 1.78 * s, color);    // shoulder line
+    box(m, -0.35 * s, 1.3 * s, 0, 2.0 * s, 0.5 * s, 1.55 * s, glass);     // cabin glass
+    box(m, -0.45 * s, 1.78 * s, 0, 1.6 * s, 0.1 * s, 1.5 * s, color);     // roof
+    box(m, 1.75 * s, 0.66 * s, 0, 0.5 * s, 0.22 * s, 1.7 * s, dark);      // front bumper
+    box(m, -1.75 * s, 0.66 * s, 0, 0.5 * s, 0.22 * s, 1.7 * s, dark);     // rear bumper
+    box(m, 2.1 * s, 0.78 * s, -0.58 * s, 0.14 * s, 0.16 * s, 0.42 * s, [255, 244, 200], { emissive: true });
+    box(m, 2.1 * s, 0.78 * s, 0.58 * s, 0.14 * s, 0.16 * s, 0.42 * s, [255, 244, 200], { emissive: true });
+    box(m, -2.1 * s, 0.8 * s, -0.58 * s, 0.14 * s, 0.16 * s, 0.42 * s, [255, 40, 60], { emissive: true });
+    box(m, -2.1 * s, 0.8 * s, 0.58 * s, 0.14 * s, 0.16 * s, 0.42 * s, [255, 40, 60], { emissive: true });
+    [[-1.35, -0.82], [1.35, -0.82], [-1.35, 0.82], [1.35, 0.82]].forEach((p) => {
+      box(m, p[0] * s, 0, p[1] * s, 0.62 * s, 0.4 * s, 0.24 * s, dark);
+      box(m, p[0] * s, 0.1 * s, p[1] * s, 0.3 * s, 0.2 * s, 0.26 * s, [120, 130, 140]);
     });
     return m;
   };
@@ -111,6 +122,11 @@
     box(m, 6, 0, 2, 5, 7, 6, PALETTE.hospitalWing);
     box(m, 0, 13, 0, 6, 3, 6, [40, 120, 110]);
     pyramid(m, 0, 16, 0, 6, 3, [64, 217, 173]);
+    for (let row = 0; row < 5; row += 1) {
+      for (let col = 0; col < 2; col += 1) {
+        box(m, -2 + col * 4, 2 + row * 2.2, 4.55, 1.4, 1.0, 0.1, [140, 200, 255], { emissive: true });
+      }
+    }
     box(m, 0, 7, 4.6, 2.6, 2.6, 0.2, [255, 255, 255], { emissive: true });
     box(m, 1.1, 7.9, 4.75, 0.4, 0.4, 0.1, [255, 85, 102], { emissive: true });
     return m;
@@ -167,6 +183,18 @@
       cancelled: false,
       marks: { impact: null, alert: null, accept: null, arrive: null },
       ribbon: new Array(48).fill(0),
+      shake: 0,
+      skidFrom: null,
+      v: 18.05,
+      decel: 0,
+      gPeak: 0,
+      impactV: 0,
+      bounce: 0,
+      bounceV: 0,
+      pitch: 0,
+      yaw: 0,
+      rain: [],
+      stars: null,
       announcement: ''
     };
 
@@ -221,8 +249,8 @@
 
     const objects = () => {
       const list = [];
-      const heroPos = v3(0, 0, state.heroZ);
-      list.push({ mesh: carMesh, pos: heroPos, heading: 0, kind: 'hero' });
+      const heroPos = v3(0, state.bounce || 0, state.heroZ);
+      list.push({ mesh: carMesh, pos: heroPos, heading: state.yaw || 0, pitch: state.pitch || 0, kind: 'hero' });
 
       if (!state.reduced) {
         const z1 = -70 + ((state.clock * 14) % 140);
@@ -248,7 +276,7 @@
     const collectFaces = (basis, out) => {
       const light = vnorm(v3(-0.35, 0.85, 0.4));
       objects().forEach((obj) => {
-        const transformed = obj.mesh.verts.map((v) => vadd(obj.pos, rotY(v, obj.heading || 0)));
+        const transformed = obj.mesh.verts.map((v) => vadd(obj.pos, rotX(rotY(v, obj.heading || 0), obj.pitch || 0)));
         obj.mesh.faces.forEach((face) => {
           const world = face.idx.map((i) => transformed[i]);
           const pts = world.map((p) => project(p, basis));
@@ -349,7 +377,16 @@
         state.impacted = false;
         state.heroZ = -50;
         state.g = 0;
-        state.speed = 62;
+        state.speed = 65;
+        state.v = 18.05;        // 65 km/h in m/s
+        state.decel = 0;
+        state.gPeak = 0;
+        state.impactV = 0;
+        state.bounce = 0;
+        state.bounceV = 0;
+        state.pitch = 0;
+        state.yaw = 0;
+        state.skidFrom = null;
         state.marks = { impact: null, alert: null, accept: null, arrive: null };
         state.hospitalIndex = 0;
       }
@@ -389,15 +426,18 @@
       set('sumCrash', crashToAlert == null ? 'not timed' : crashToAlert.toFixed(1) + 's');
       set('sumAccept', alertToAccept == null ? 'not timed' : alertToAccept.toFixed(1) + 's');
       set('sumTotal', total == null ? 'not timed' : total.toFixed(1) + 's');
-      set('sumTarget', crashToAlert != null && crashToAlert <= 60 && alertToAccept != null && alertToAccept <= 120 ? 'within design targets' : 'outside design targets');
+      set('sumTarget', crashToAlert == null || alertToAccept == null
+        ? 'not measured'
+        : (crashToAlert <= 60 && alertToAccept <= 120 ? 'within design targets' : 'outside design targets'));
     };
 
     /* -- CSV export -- */
     const exportCSV = () => {
       const rows = [
         ['metric', 'value', 'unit', 'source'],
-        ['g_peak', '4.6', 'g', 'sandbox'],
-        ['speed_before', '62', 'km/h', 'sandbox'],
+        ['g_peak', state.gPeak ? state.gPeak.toFixed(1) : '', 'g', 'sandbox'],
+        ['impact_speed', state.impactV ? (state.impactV * 3.6).toFixed(0) : '', 'km/h', 'sandbox'],
+        ['speed_before', '65', 'km/h', 'sandbox'],
         ['speed_after', '0', 'km/h', 'sandbox'],
         ['crash_to_alert', state.marks.impact == null || state.marks.alert == null ? '' : (state.marks.alert - state.marks.impact).toFixed(1), 's', 'sandbox'],
         ['alert_to_accept', state.marks.alert == null || state.marks.accept == null ? '' : (state.marks.accept - state.marks.alert).toFixed(1), 's', 'sandbox'],
@@ -408,6 +448,20 @@
       announce('Drill metrics exported as CSV.');
     };
 
+    /* The impact is shared by the physical crossing and the test trigger. */
+    const impactAt = () => {
+      if (state.impacted) return;
+      state.impacted = true;
+      state.impactT = state.t;
+      state.impactV = state.v;
+      state.gPeak = (state.impactV / 0.2) / 9.81; // 0.2 s crumple
+      state.bounceV = -1.6;
+      state.yaw = 0.05;
+      state.shake = 1;
+      state.marks.impact = state.clock;
+      announce(`Impact detected · ${state.gPeak.toFixed(1)}g · stop signature confirmed. Cancel window opening.`);
+    };
+
     /* -- per-frame update -- */
     const update = (dt) => {
       state.clock += dt;
@@ -415,17 +469,29 @@
 
       if (state.stage === 1) {
         if (!state.impacted) {
-          state.heroZ = Math.min(0, -50 + (state.t / 2.5) * 50);
-          if (state.t >= 2.5) {
-            state.impacted = true;
-            state.impactT = state.t;
-            state.marks.impact = state.clock;
-            announce('Impact detected. Stop signature confirmed. Cancel window opening.');
+          /* Real kinematics, 1 world unit = 1 m: cruise, then brake at
+             0.73g. The impact G is derived from the remaining speed and a
+             0.2 s crumple, not hardcoded. */
+          const brakeStart = 1.8;
+          state.decel = state.t < brakeStart ? 0 : 7.2;
+          state.v = Math.max(0, state.v - state.decel * dt);
+          state.heroZ = Math.min(0, state.heroZ + state.v * dt);
+          state.speed = state.v * 3.6;
+          state.g = state.decel / 9.81;
+          state.pitch = -state.decel * 0.01;
+          if (state.decel > 0 && state.skidFrom == null) state.skidFrom = state.heroZ;
+          if (state.heroZ >= 0) {
+            state.heroZ = 0;
+            impactAt();
           }
-        }
-        if (state.impacted) {
-          state.g = 4.6 * Math.exp(-(state.t - state.impactT) * 1.2);
-          state.speed = Math.max(0, 62 - (state.t - state.impactT) * 90);
+        } else {
+          const since = state.t - state.impactT;
+          state.g = state.gPeak * Math.exp(-since * 7);
+          state.speed = 0;
+          state.bounceV += (-state.bounce * 70 - state.bounceV * 9) * dt;
+          state.bounce += state.bounceV * dt;
+          state.pitch = state.bounce * 0.06;
+          state.yaw = 0.05 * Math.exp(-since * 1.5);
         }
         if (state.playing && state.t >= 6) advance();
       } else if (state.stage === 2) {
@@ -473,6 +539,23 @@
       state.ribbon.push(state.g);
       state.ribbon.shift();
 
+      /* impact aftermath: camera shake, skid growth, rain */
+      state.shake *= Math.pow(0.12, dt);
+      if (state.shake < 0.01) state.shake = 0;
+      if (!state.reduced) {
+        if (!state.rain.length) {
+          for (let i = 0; i < 90; i += 1) {
+            state.rain.push({ x: Math.random(), y: Math.random(), len: 0.5 + Math.random(), sp: 0.6 + Math.random() * 0.8 });
+          }
+        }
+        state.rain.forEach((drop) => {
+          drop.y += dt * drop.sp;
+          drop.x -= dt * 0.06 * drop.sp;
+          if (drop.y > 1.1) { drop.y = -0.1; drop.x = Math.random(); }
+          if (drop.x < -0.05) drop.x = 1.05;
+        });
+      }
+
       /* HUD */
       setText('g', state.g.toFixed(1) + 'g');
       setText('speed', Math.round(state.speed) + ' km/h');
@@ -498,6 +581,32 @@
       bg.addColorStop(1, '#050a10');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
+
+      /* night sky: stars and a warm horizon haze */
+      if (!state.stars) {
+        state.stars = [];
+        for (let i = 0; i < 80; i += 1) {
+          state.stars.push({ x: Math.random(), y: Math.random() * 0.42, r: 0.3 + Math.random() * 1.1, a: 0.12 + Math.random() * 0.45 });
+        }
+      }
+      state.stars.forEach((st) => {
+        ctx.fillStyle = `rgba(210,230,255,${st.a})`;
+        ctx.beginPath();
+        ctx.arc(st.x * W, st.y * H, st.r, 0, TAU);
+        ctx.fill();
+      });
+      const horizon = ctx.createLinearGradient(0, H * 0.3, 0, H * 0.62);
+      horizon.addColorStop(0, 'rgba(242,193,78,0)');
+      horizon.addColorStop(0.5, 'rgba(242,193,78,0.09)');
+      horizon.addColorStop(1, 'rgba(242,193,78,0)');
+      ctx.fillStyle = horizon;
+      ctx.fillRect(0, H * 0.3, W, H * 0.32);
+
+      /* impact camera shake: scene only, never the HUD */
+      const shakeX = state.shake ? (Math.random() - 0.5) * state.shake * 16 : 0;
+      const shakeY = state.shake ? (Math.random() - 0.5) * state.shake * 11 : 0;
+      ctx.save();
+      ctx.translate(shakeX, shakeY);
 
       /* wireframe terrain */
       ctx.lineWidth = 1;
@@ -678,6 +787,29 @@
         ctx.fillText('NH-48', nh.x, nh.y);
       }
 
+      /* skid marks from the real braking distance, plus foreground rain */
+      if (state.skidFrom != null) {
+        const from = state.skidFrom;
+        const to = state.heroZ - 1.6;
+        if (from > to) {
+          polyline(basis, [v3(-0.7, 0.03, from), v3(-0.7, 0.03, to)], [6, 8, 10], 3.2, 0.6);
+          polyline(basis, [v3(0.7, 0.03, from), v3(0.7, 0.03, to)], [6, 8, 10], 3.2, 0.6);
+        }
+      }
+      if (!state.reduced && state.rain.length) {
+        ctx.strokeStyle = 'rgba(160,200,230,0.16)';
+        ctx.lineWidth = 1;
+        state.rain.forEach((drop) => {
+          const x = drop.x * W;
+          const y = drop.y * H;
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(x - 6 * drop.sp, y + 26 * drop.len);
+          ctx.stroke();
+        });
+      }
+      ctx.restore();
+
       /* vignette */
       const vig = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.85);
       vig.addColorStop(0, 'rgba(0,0,0,0)');
@@ -789,6 +921,9 @@
         crash.addEventListener('click', () => {
           applyStage(1, { silent: true });
           state.t = 2.49;
+          state.heroZ = 0;
+          state.v = 8.6; // ~31 km/h at the moment of impact
+          impactAt();
         });
       }
       const cancel = root.querySelector('[data-c3d-cancel]');
@@ -861,7 +996,19 @@
       unbind();
     }
 
-    return { start, destroy };
+    /* Test hooks: deterministic stepping at 60 Hz for automated checks. */
+    const debugSim = (seconds) => {
+      const step = 1 / 60;
+      for (let s = 0; s < seconds; s += step) update(step);
+      draw();
+    };
+    const debugState = () => ({
+      t: state.t, v: state.v, speed: state.speed, g: state.g,
+      gPeak: state.gPeak, impacted: state.impacted, heroZ: state.heroZ,
+      stage: state.stage, pitch: state.pitch
+    });
+
+    return { start, destroy, debugSim, debugState };
   }
 
   /* ---- DOM for the view -------------------------------------------- */
