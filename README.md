@@ -38,6 +38,8 @@ Setu is one loop with a human at every dangerous step:
 
 What it deliberately does not do: diagnose, treat, dispatch an ambulance or replace a clinician or 112. Those are stated in the app and on this page.
 
+Before helping, the sandbox also offers a voice-enabled safety checklist - check your own safety, call 112, warn approaching traffic, and don't move the injured unless there is immediate danger - based on Indian Red Cross first-aid guidance, with no other medical advice.
+
 Deployment idea, measurable outcome, cost assumptions and privacy limits: [`docs/IDEA-WRITEUP.md`](docs/IDEA-WRITEUP.md).
 
 ## Screenshots

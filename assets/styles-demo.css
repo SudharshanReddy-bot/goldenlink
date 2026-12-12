@@ -1011,3 +1011,20 @@
   .print-record__grid dd { margin: 0; font-size: 13px; font-weight: 550; }
   .print-record__foot { border-top: 1px solid #999; padding-top: 8px; font-size: 9px; color: #555; }
 }
+
+/* ---- safety checklist --------------------------------------------- */
+.safety-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+.safety-item { display: flex; align-items: stretch; gap: 4px; border: 1px solid var(--line); border-radius: 11px; background: var(--panel-2); overflow: hidden; transition: border-color 0.18s, background 0.18s; }
+.safety-item__main { flex: 1; display: flex; align-items: center; gap: 10px; padding: 11px 12px; background: none; border: 0; text-align: left; color: var(--ink-2); cursor: pointer; }
+.safety-item__box { display: grid; place-items: center; width: 22px; height: 22px; flex: none; border: 1.5px solid var(--line-strong); border-radius: 6px; color: var(--green); }
+.safety-item__box .ic { width: 12px; height: 12px; }
+.safety-item__icon { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 8px; background: var(--panel-4); color: var(--muted); }
+.safety-item__icon .ic { width: 16px; height: 16px; }
+.safety-item__copy { display: flex; flex-direction: column; gap: 2px; }
+.safety-item__copy b { font-size: 11px; font-weight: 600; }
+.safety-item__copy small { font-size: 9.5px; color: var(--faint); line-height: 1.45; }
+.safety-item__voice { align-self: center; margin-right: 6px; }
+.safety-item.is-done { border-color: color-mix(in srgb, var(--green) 35%, transparent); background: var(--green-soft); }
+.safety-item.is-done .safety-item__box { border-color: var(--green); background: var(--green); color: #fff; }
+.safety-item.is-done .safety-item__icon { color: var(--green); }
+.safety-item.is-done .safety-item__copy b { color: var(--green); }

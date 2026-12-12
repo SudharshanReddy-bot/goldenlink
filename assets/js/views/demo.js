@@ -427,6 +427,62 @@
       </div>`;
   };
 
+  /* ---- Safety checklist (voice optional) --------------------------- */
+  const safetyState = { checked: [false, false, false, false] };
+  const safetyItems = [
+    { icon: 'eye', text: 'Check your own safety first', detail: 'Moving traffic, fire or anything else that could hurt you too.' },
+    { icon: 'phone', text: 'Call 112', detail: 'The national emergency number. Say where you are and what you see.' },
+    { icon: 'alert', text: 'Warn approaching traffic', detail: 'Hazard lights, a torch or a waved cloth - from a safe position.' },
+    { icon: 'person', text: 'Do not move the injured unless there is immediate danger', detail: 'Leave them where they are unless fire or traffic forces a move.' }
+  ];
+
+  const safetySpeak = (index, enable) => {
+    const item = safetyItems[index];
+    if (!item || !GL.voice) return;
+    if (!GL.voice.supported) {
+      GL.toast('This browser has no speech engine.', { type: 'info' });
+      return;
+    }
+    if (!GL.voice.isEnabled()) {
+      if (!enable) return;
+      GL.voice.enable();
+    }
+    GL.voice.speak(`${index + 1}. ${item.text}. ${item.detail}`, index === 1);
+  };
+
+  const safetyHTML = () => `
+    <div class="wizard-head">
+      <span class="wizard-head__icon">${icon('shield')}</span>
+      <div>
+        <p class="eyebrow">Before you help</p>
+        <h2 id="modal-title">Safety checklist</h2>
+        <p>Four checks before anything else. Tap an item to mark it done, or the speaker to hear it.</p>
+      </div>
+    </div>
+    <div class="wizard-body">
+      <ol class="safety-list">
+        ${safetyItems.map((item, i) => `
+          <li class="safety-item ${safetyState.checked[i] ? 'is-done' : ''}">
+            <button class="safety-item__main" type="button" data-action="safety-check" data-index="${i}" aria-pressed="${safetyState.checked[i]}">
+              <span class="safety-item__box">${safetyState.checked[i] ? icon('check') : ''}</span>
+              <span class="safety-item__icon">${icon(item.icon)}</span>
+              <span class="safety-item__copy"><b>${esc(item.text)}</b><small>${esc(item.detail)}</small></span>
+            </button>
+            <button class="icon-btn safety-item__voice" type="button" data-action="safety-speak" data-index="${i}" aria-label="Read item ${i + 1} aloud" title="Read aloud">${icon('wave')}</button>
+          </li>`).join('')}
+      </ol>
+      <div class="wizard-callout">
+        <span>${icon('phone')}</span>
+        <p><b>In a real emergency, call 112.</b> This checklist is a prototype aid, not medical advice.</p>
+      </div>
+      <p class="wizard-consent">${icon('info')} First-aid source: <a href="https://www.indianredcross.org/program/firstaid/" target="_blank" rel="noopener">Indian Red Cross Society - First Aid</a>. Only these four checks are given - no other medical advice.</p>
+    </div>
+    <div class="wizard-foot">
+      <button class="btn btn--ghost" type="button" data-close-modal>Close</button>
+      <span class="wizard-foot__hint">${icon('wave')} Voice is opt-in</span>
+      <button class="btn btn--primary" type="button" data-action="safety-read-all">${icon('wave')} Read all aloud</button>
+    </div>`;
+
   const timelineHTML = () => {
     const sc = GL.store.state.scenario;
     return `
@@ -521,6 +577,9 @@
           </button>
           <button class="btn btn--bystander" type="button" data-action="demo-open-bystander" ${busy ? 'disabled' : ''}>
             ${icon('qr')} Bystander report
+          </button>
+          <button class="btn btn--ghost" type="button" data-action="demo-open-safety">
+            ${icon('shield')} Safety checklist
           </button>
           <button class="btn btn--ghost btn--icon" type="button" data-action="demo-reset" title="Reset the demo run" aria-label="Reset the demo run">${icon('refresh')}</button>
         </div>
@@ -929,6 +988,26 @@
       GL.render();
     },
     'demo-open-bystander': () => openBystander(),
+    'demo-open-safety': () => {
+      safetyState.checked = safetyItems.map(() => false);
+      GL.modal.open(safetyHTML(), { label: 'Safety checklist', className: 'modal--wide modal--wizard' });
+    },
+    'safety-check': (data) => {
+      const i = Number(data.index) || 0;
+      safetyState.checked[i] = !safetyState.checked[i];
+      if (safetyState.checked[i]) safetySpeak(i, false);
+      GL.modal.set(safetyHTML());
+    },
+    'safety-speak': (data) => safetySpeak(Number(data.index) || 0, true),
+    'safety-read-all': () => {
+      if (!GL.voice) return;
+      if (!GL.voice.supported) {
+        GL.toast('This browser has no speech engine.', { type: 'info' });
+        return;
+      }
+      if (!GL.voice.isEnabled()) GL.voice.enable();
+      GL.voice.speak(safetyItems.map((item, i) => `${i + 1}. ${item.text}. ${item.detail}`).join(' '), false);
+    },
     'demo-preset': (data) => {
       if (GL.store.applyPreset(data.preset)) GL.render();
     },

@@ -137,6 +137,13 @@ check("printable record is print-only",
       'id="print-record"' in index and "@media print" in read("assets/styles-demo.css"))
 check("printable record carries the required fields",
       all(k in demo_js for k in ("Crash time", "Location", "Alert received", "Hospital accepted", "Number injured")))
+check("safety checklist has the four official steps",
+      all(s in demo_js for s in ("Check your own safety first", "Call 112", "Warn approaching traffic",
+                                 "Do not move the injured unless there is immediate danger")))
+check("safety checklist links its first-aid source",
+      "indianredcross.org/program/firstaid" in demo_js)
+check("safety checklist has voice controls",
+      "safety-speak" in demo_js and "GL.voice.speak" in demo_js)
 check("CSP meta present", "Content-Security-Policy" in index)
 check("no inline scripts in index.html", not re.search(r"<script(?![^>]*src=)[^>]*>", index))
 check("theme boot is external", "assets/js/theme-boot.js" in index)
