@@ -34,7 +34,7 @@ Setu is one loop with a human at every dangerous step:
 3. **Alert** the nearest trauma-ready hospital with the medical card, GPS position and people count.
 4. **Handshake**: the hospital accepts or passes; a silent hospital is passed automatically after 20 seconds.
 5. **Respond**: ambulance en route, bay prepared, card opened before the doors open.
-6. **Learn**: every accepted run is logged for the Impact & evidence page (sample runs are kept separate).
+6. **Learn**: every accepted run is logged for the Impact & evidence page (sample runs are kept separate), and the live run can be printed as a one-page crash record - labelled a prototype record, not an official PM RAHAT or police document.
 
 What it deliberately does not do: diagnose, treat, dispatch an ambulance or replace a clinician or 112. Those are stated in the app and on this page.
 

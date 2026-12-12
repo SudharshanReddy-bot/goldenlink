@@ -384,6 +384,49 @@
       </aside>`;
   };
 
+  /* ---- Printable record -------------------------------------------- */
+  const stamp = (ts) => {
+    if (!ts) return 'not recorded';
+    try {
+      return new Intl.DateTimeFormat('en-IN', {
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+      }).format(new Date(ts));
+    } catch (e) { return new Date(ts).toISOString(); }
+  };
+
+  const recordHTML = () => {
+    const sc = GL.store.state.scenario;
+    const spot = GL.store.spotFor(sc.spot);
+    const hospital = sc.activeHospital ? GL.store.hospitalFor(sc.activeHospital) : null;
+    const people = GL.store.checkedPassengers();
+    const gps = sc.location && Number.isFinite(Number(sc.location.lat))
+      ? ` · GPS ${Number(sc.location.lat).toFixed(5)}, ${Number(sc.location.lng).toFixed(5)}`
+      : '';
+    const rows = [
+      ['Crash time', stamp(sc.startAt)],
+      ['Location', `${spot.name} - ${spot.detail}${gps}`],
+      ['Alert received', stamp(sc.alertAt)],
+      ['Hospital accepted', sc.acceptAt ? `${stamp(sc.acceptAt)}${hospital ? ' · ' + hospital.name : ''}` : 'not accepted'],
+      ['Number injured', String(people.length)]
+    ];
+    return `
+      <div class="print-record__page">
+        <div class="print-record__head">
+          <div>
+            <p class="print-record__eyebrow">Setu · crash handoff record</p>
+            <h1>Crash record</h1>
+          </div>
+          <span class="print-record__ref mono">${esc(sc.incidentRef || 'unsynced drill')}</span>
+        </div>
+        <p class="print-record__warn">Prototype record, not an official PM RAHAT or police document</p>
+        <dl class="print-record__grid">
+          ${rows.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}
+        </dl>
+        <p class="print-record__foot">Sandbox drill · sample data only · trigger: ${esc(sc.triggerLabel || 'crash sensor')} · level: ${esc(sc.level || 'not triaged')} · printed ${stamp(Date.now())} · Setu v${esc((window.GL_CONFIG && window.GL_CONFIG.version) || 'dev')}</p>
+      </div>`;
+  };
+
   const timelineHTML = () => {
     const sc = GL.store.state.scenario;
     return `
@@ -410,6 +453,7 @@
         <div class="timeline-card__foot">
           <span>${icon('info')} Times are click-to-click in this sandbox.</span>
           ${sc.phase === 'failed' ? '<span class="tag tag--red">Fallback used</span>' : ''}
+          <button class="text-link text-link--button" type="button" data-action="demo-print-record" ${sc.startAt ? '' : 'disabled'}>${icon('printer')} Print record</button>
         </div>
       </section>`;
   };
@@ -993,6 +1037,12 @@
         if (GL.store.state.view === 'demo') GL.render();
         else GL.navigate('demo', { scroll: false });
       }
+    },
+    'demo-print-record': () => {
+      const el = document.getElementById('print-record');
+      if (!el) return;
+      el.innerHTML = recordHTML();
+      window.print();
     }
   };
 

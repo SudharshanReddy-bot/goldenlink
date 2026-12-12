@@ -131,6 +131,12 @@ check("store maps picture answers to victims and signs",
       "data.victims" in store and "signs.trapped" in store)
 check("hospital desk shows the bystander answers",
       "bystanderAnswers" in hospital_js and "scenario.bystander" in hospital_js)
+check("printable record has the exact disclaimer",
+      "Prototype record, not an official PM RAHAT or police document" in demo_js)
+check("printable record is print-only",
+      'id="print-record"' in index and "@media print" in read("assets/styles-demo.css"))
+check("printable record carries the required fields",
+      all(k in demo_js for k in ("Crash time", "Location", "Alert received", "Hospital accepted", "Number injured")))
 check("CSP meta present", "Content-Security-Policy" in index)
 check("no inline scripts in index.html", not re.search(r"<script(?![^>]*src=)[^>]*>", index))
 check("theme boot is external", "assets/js/theme-boot.js" in index)

@@ -989,3 +989,25 @@
 
 /* ---- bystander QR scan -------------------------------------------- */
 .wizard-scan { cursor: pointer; }
+
+/* ---- printable crash record --------------------------------------- */
+#print-record { display: none; }
+.text-link:disabled { opacity: 0.45; cursor: not-allowed; }
+.text-link:disabled:hover { gap: 4px; color: var(--gold); }
+
+@media print {
+  @page { size: A4; margin: 16mm; }
+  body > *:not(#print-record) { display: none !important; }
+  #print-record { display: block !important; }
+  body { background: #fff !important; color: #111 !important; }
+  .print-record__page { font-family: 'Inter', sans-serif; color: #111; }
+  .print-record__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; border-bottom: 2px solid #111; padding-bottom: 8px; }
+  .print-record__eyebrow { margin: 0 0 4px; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: #444; }
+  .print-record__head h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+  .print-record__ref { font-size: 11px; color: #333; }
+  .print-record__warn { margin: 10px 0 18px; padding: 8px 10px; border: 1px solid #111; font-size: 11px; font-weight: 600; }
+  .print-record__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 24px; margin: 0 0 22px; }
+  .print-record__grid dt { margin-bottom: 3px; font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: #555; }
+  .print-record__grid dd { margin: 0; font-size: 13px; font-weight: 550; }
+  .print-record__foot { border-top: 1px solid #999; padding-top: 8px; font-size: 9px; color: #555; }
+}
