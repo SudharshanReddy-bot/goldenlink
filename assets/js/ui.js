@@ -9,6 +9,7 @@
     { group: 'Command', items: [
       { id: 'overview', label: 'Overview', icon: 'grid', note: 'The mission at a glance' },
       { id: 'demo', label: 'Live demo', icon: 'broadcast', note: 'Run a crash, end to end', badge: 'Sandbox' },
+      { id: 'cinematic3d', label: 'Cinematic 3D', icon: 'target', note: 'Tactical diorama replay', badge: '3D' },
       { id: 'hospital', label: 'Hospital ops', icon: 'hospital', note: 'Handshake + pre-arrival' }
     ] },
     { group: 'Prepare', items: [
@@ -24,6 +25,7 @@
   const pageMeta = {
     overview: { title: 'Overview', crumb: 'Mission control' },
     demo: { title: 'Live demo', crumb: 'Command · simulation' },
+    cinematic3d: { title: 'Cinematic 3D', crumb: 'Command · diorama' },
     hospital: { title: 'Hospital operations', crumb: 'Command · receiving' },
     medical: { title: 'Medical ID', crumb: 'Prepare · your card' },
     triage: { title: 'Triage console', crumb: 'Prepare · severity' },
@@ -270,6 +272,7 @@
   };
 
   let lastRenderedView = null;
+  let lastModule = null;
 
   const renderCurrent = ({ scroll = false } = {}) => {
     const app = document.getElementById('app');
@@ -280,7 +283,18 @@
     app.innerHTML = shell(view);
     const host = document.getElementById('view');
     const module = GL.views[view];
-    host.innerHTML = module.render();
+    if (lastModule && lastModule !== module && typeof lastModule.destroy === 'function') {
+      try { lastModule.destroy(); } catch (e) {}
+    }
+    lastModule = module;
+    // Views may return an HTML string or a DOM node. DOM nodes let a view
+    // build itself with safe APIs instead of innerHTML.
+    const output = module.render();
+    if (output && typeof output === 'object' && typeof output.nodeType === 'number') {
+      host.replaceChildren(output);
+    } else {
+      host.innerHTML = output;
+    }
     // Cinematic entrance only when the view actually changes, never on
     // every re-render (a 20-second countdown must not flicker).
     if (view !== lastRenderedView) {

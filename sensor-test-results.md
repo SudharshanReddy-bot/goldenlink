@@ -1,6 +1,6 @@
 # Sensor regression results
 
-Generated 2026-12-12T05:21:38Z by `tests/sensor_test.py` (V8, real `assets/js/sensor.js`).
+Generated 2026-12-12T07:31:05Z by `tests/sensor_test.py` (V8, real `assets/js/sensor.js`).
 
 ## Summary
 

@@ -1,0 +1,160 @@
+/* ==========================================================================
+   Setu - cinematic 3D tactical diorama (v0.1.1)
+   Glassmorphic HUD over a Canvas 2D 3D pipeline. No inline styles.
+   ========================================================================== */
+
+.c3d { display: grid; gap: 14px; }
+
+.c3d-disclaimer {
+  display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  align-self: start;
+  padding: 6px 10px; border-radius: 7px;
+  border: 1px solid color-mix(in srgb, var(--red) 30%, transparent);
+  background: var(--red-soft);
+  font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.05em;
+  text-transform: uppercase; color: var(--muted);
+}
+.c3d-disclaimer b { color: var(--red); letter-spacing: 0.09em; }
+
+/* ---- stage frame -------------------------------------------------- */
+.c3d-frame {
+  position: relative;
+  min-height: 460px;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: #071019;
+  box-shadow: var(--shadow);
+  isolation: isolate;
+}
+.c3d-canvas {
+  display: block; width: 100%; height: 100%;
+  touch-action: none; cursor: grab;
+}
+.c3d-canvas:active { cursor: grabbing; }
+.c3d-canvas:focus-visible { outline: 2px solid var(--gold); outline-offset: -5px; }
+
+/* ---- HUD ---------------------------------------------------------- */
+.c3d-hud {
+  position: absolute; inset: 14px 14px auto;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+  pointer-events: none; flex-wrap: wrap;
+}
+.c3d-stageinfo, .c3d-readouts, .c3d-hospital, .c3d-tag {
+  background: rgba(7, 16, 25, 0.66);
+  border: 1px solid rgba(219, 235, 248, 0.14);
+  backdrop-filter: blur(16px) saturate(1.2);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  border-radius: 12px;
+}
+.c3d-stageinfo { display: flex; align-items: center; gap: 11px; padding: 9px 13px; }
+.c3d-stageinfo__num {
+  display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--red) 38%, transparent);
+  background: var(--red-soft); color: var(--red);
+  font-size: 11px; font-weight: 600;
+}
+.c3d-stageinfo b { display: block; font-family: var(--font-display); font-size: 13px; letter-spacing: -0.02em; color: var(--ink); }
+.c3d-stageinfo span:not(.c3d-stageinfo__num) { display: block; font-size: 9px; color: var(--muted); margin-top: 2px; }
+
+.c3d-readouts { display: flex; gap: 2px; padding: 4px; }
+.c3d-readouts > div { display: grid; gap: 2px; padding: 6px 12px; border-right: 1px solid rgba(219, 235, 248, 0.1); }
+.c3d-readouts > div:last-child { border-right: 0; }
+.c3d-readouts span { font-family: var(--font-mono); font-size: 7px; letter-spacing: 0.12em; color: var(--muted); }
+.c3d-readouts b { font-family: var(--font-mono); font-size: 12px; font-weight: 500; color: var(--ink); letter-spacing: -0.02em; }
+
+.c3d-hospital { display: grid; gap: 1px; padding: 7px 11px; }
+.c3d-hospital span { font-family: var(--font-mono); font-size: 7px; letter-spacing: 0.12em; color: var(--muted); }
+.c3d-hospital b { font-size: 10px; color: var(--green); font-weight: 500; }
+
+.c3d-tags {
+  position: absolute; left: 14px; bottom: 14px;
+  display: flex; gap: 6px; flex-wrap: wrap;
+}
+.c3d-tag {
+  display: grid; gap: 2px; padding: 6px 9px; border-radius: 9px;
+  border-color: color-mix(in srgb, var(--blue) 30%, transparent);
+}
+.c3d-tag i { font-family: var(--font-mono); font-style: normal; font-size: 6.5px; letter-spacing: 0.12em; color: var(--muted); }
+.c3d-tag b { font-family: var(--font-mono); font-size: 10px; color: var(--blue); font-weight: 500; }
+
+.c3d-live {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---- timeline ------------------------------------------------------ */
+.c3d-timeline { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.c3d-stage {
+  display: inline-flex; align-items: center; gap: 7px;
+  height: 34px; padding: 0 11px; border-radius: 9px;
+  border: 1px solid var(--line); background: var(--panel-2);
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.03em;
+  color: var(--ink-2); transition: border-color 0.2s, color 0.2s, background 0.2s;
+}
+.c3d-stage:hover { border-color: var(--line-strong); color: var(--ink); }
+.c3d-stage.is-active {
+  border-color: color-mix(in srgb, var(--red) 45%, transparent);
+  background: var(--red-soft); color: var(--ink);
+}
+.c3d-stage.is-active .c3d-stage__num { color: var(--red); }
+.c3d-stage__num { font-size: 8px; opacity: 0.8; }
+.c3d-stage__label { text-transform: uppercase; letter-spacing: 0.08em; }
+.c3d-play {
+  margin-left: auto; height: 34px; padding: 0 12px; border-radius: 9px;
+  border: 1px solid var(--line); background: transparent; color: var(--faint);
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.06em; text-transform: uppercase;
+  color: var(--muted);
+}
+.c3d-play.is-on { border-color: color-mix(in srgb, var(--green) 40%, transparent); color: var(--green); background: var(--green-soft); }
+
+/* ---- controls ------------------------------------------------------ */
+.c3d-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+[data-c3d-cancel], [data-c3d-continue], [data-c3d-accept], [data-c3d-pass] { display: none; }
+[data-stage="2"] [data-c3d-cancel], [data-stage="2"] [data-c3d-continue] { display: inline-flex; }
+[data-stage="4"] [data-c3d-accept], [data-stage="4"] [data-c3d-pass] { display: inline-flex; }
+.c3d-zoom {
+  width: 30px; height: 30px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--panel-2);
+  color: var(--ink-2); font-size: 14px; line-height: 1;
+}
+.c3d-zoom:hover { border-color: var(--line-strong); color: var(--ink); }
+.c3d-switch { display: inline-flex; align-items: center; gap: 7px; margin-left: 6px; font-size: 10px; color: var(--muted); cursor: pointer; }
+.c3d-switch input { accent-color: var(--gold); width: 14px; height: 14px; }
+
+/* ---- summary -------------------------------------------------------- */
+.c3d-summary {
+  display: grid; gap: 14px; padding: 18px;
+  border-radius: 16px; border: 1px solid var(--line);
+  background: linear-gradient(160deg, var(--panel-2), var(--panel));
+}
+.c3d-summary__head h2 { font-size: 22px; margin: 4px 0 6px; letter-spacing: -0.03em; }
+.c3d-summary__head p:not(.eyebrow) { font-size: 11px; color: var(--muted); }
+.c3d-summary__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
+.c3d-summary__grid > div { display: grid; gap: 4px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--panel-2); }
+.c3d-summary__grid span { font-size: 8.5px; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); }
+.c3d-summary__grid b { font-size: 14px; color: var(--ink); font-weight: 500; }
+.c3d-summary__actions { display: flex; gap: 7px; flex-wrap: wrap; }
+
+.c3d-foot { font-size: 9.5px; line-height: 1.6; color: var(--muted); max-width: 900px; }
+
+/* ---- responsive ------------------------------------------------------ */
+@media (max-width: 900px) {
+  .c3d-frame { aspect-ratio: 4 / 3; min-height: 380px; }
+  .c3d-readouts > div { padding: 5px 9px; }
+  .c3d-hospital { display: none; }
+}
+@media (max-width: 560px) {
+  .c3d-frame { aspect-ratio: 3 / 4; min-height: 360px; }
+  .c3d-hud { inset: 10px 10px auto; }
+  .c3d-readouts > div:nth-child(2) { display: none; }
+  .c3d-stage { height: 30px; padding: 0 8px; font-size: 8px; }
+  .c3d-stage__label { display: none; }
+  .c3d-play { margin-left: 0; }
+}
+
+/* ---- reduced motion ------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  .c3d-canvas { cursor: default; }
+}

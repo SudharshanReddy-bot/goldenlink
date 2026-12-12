@@ -526,7 +526,7 @@ ul, ol { padding: 0; list-style: none; }
 .btn--primary:hover { box-shadow: 0 16px 34px -14px rgba(242, 193, 78, 0.75); filter: brightness(1.035); }
 .btn--ghost { background: var(--panel-2); border-color: var(--line); color: var(--ink-2); }
 .btn--ghost:hover { border-color: var(--line-strong); color: var(--ink); background: var(--panel-3); }
-.btn--danger { background: var(--red); color: #fff; box-shadow: 0 12px 26px -18px rgba(255, 85, 102, 0.8); }
+.btn--danger { background: var(--red); color: #24060a; font-weight: 650; box-shadow: 0 12px 26px -18px rgba(255, 85, 102, 0.8); }
 .btn--danger:hover { background: var(--red-bright); color: #24060a; }
 .btn--success { background: var(--green); color: #04130f; box-shadow: 0 12px 26px -18px rgba(64, 217, 173, 0.7); }
 .btn--success:hover { filter: brightness(1.06); }
