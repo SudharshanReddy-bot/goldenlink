@@ -7,8 +7,11 @@
 
 **IIT Madras Road Safety Hackathon 2027 - Theme 3: Emergency Care that Saves Crash Victims**
 
-- **2-minute demo video:** _[placeholder]_
-- **Pitch deck:** _[placeholder]_
+- **2-minute demo video:** `[INSERT YOUTUBE/DRIVE LINK]`
+- **Pitch deck:** `[INSERT DECK LINK]`
+- **Live HTTPS demo:** `[INSERT NETLIFY/GITHUB PAGES URL]`
+- **Team name:** `[INSERT TEAM NAME]`
+- **Team members:** `[INSERT NAMES & ROLES]`
 
 Emergency care that reaches crash victims sooner: a crash-to-care alert that carries the victim's location, medical card and injury level to the nearest trauma-ready hospital, even when the victim cannot speak.
 
@@ -34,6 +37,14 @@ GoldenLink is one loop with a human at every dangerous step:
 6. **Learn**: every accepted run is logged for the Impact & evidence page (sample runs are kept separate).
 
 What it deliberately does not do: diagnose, treat, dispatch an ambulance or replace a clinician or 112. Those are stated in the app and on this page.
+
+## Screenshots
+
+| Crash alert | Hospital handshake | Triage console |
+| --- | --- | --- |
+| ![Crash alert with the 20-second cancel window and GPS chip](docs/screenshots/crash-alert.png) | ![Trauma desk accepting the incoming alert](docs/screenshots/hospital-handshake.png) | ![Two-stage triage console](docs/screenshots/triage.png) |
+
+Captured from the running app. All people, hospitals and drills are sample data; this is a simulation.
 
 ## How it works
 
@@ -196,16 +207,14 @@ Honest limits:
 
 ## Demo and pitch links
 
-- Demo video: _[placeholder]_
-- Pitch deck: _[placeholder]_
-- Live demo: _[placeholder]_
+- Demo video (2 min): `[INSERT YOUTUBE/DRIVE LINK]`
+- Pitch deck: `[INSERT DECK LINK]`
+- Live demo: `[INSERT NETLIFY/GITHUB PAGES URL]`
 - 2-minute script and shot list: `PITCH-MATERIAL.md`
 
 ## Team
 
-- _[Team name placeholder]_
-- _[Member 1 placeholder]_
-- _[Member 2 placeholder]_
-- _[Member 3 placeholder]_
+- Team name: `[INSERT TEAM NAME]`
+- Members: `[INSERT NAMES & ROLES]`
 
 Built as a static prototype around the 112 & PM RAHAT ecosystem. Not affiliated with any government body or hospital.

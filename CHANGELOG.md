@@ -1,5 +1,39 @@
 # Changelog
 
+## Submission polish - IIT Madras Road Safety Hackathon 2027
+
+### Added
+- `tools/build_all.py`: one build for forward-slash ZIPs, single-file HTML, EXE and APK, with SHA-256 sums and a hard failure if any package lacks `sensor.js`. `supabase/` is now inside both ZIPs.
+- Version label in the footer (`GL_CONFIG.version`), versioned service-worker cache, and a build check that they match.
+- Sensor lab view: 60 s recording, peak + stop signature, CSV export (device or labelled sample).
+- Judge mode: a five-step guided path (crash, alert, accept, ambulance, triage).
+- Evidence additions: linked sources, field-notes template, 10-drill manual-vs-app protocol CSV, method/conditions columns in the drill CSV.
+- `docs/screenshots/` (real app captures), `docs/REPO-GUIDE.md`, `docs/RELEASE-NOTES-v1.0.0-hackathon.md`, `PITCH-MATERIAL.md`, `CHANGELOG.md`.
+- Content-Security-Policy, delete-all-data button, opaque QR card ID, and a short threat model in the README.
+
+### Changed
+- Crash sensor: gravity frozen during impact (hits just above the threshold are no longer absorbed); very strong impacts (about 6 g+) bypass the walking-speed gate; moderate no-GPS impacts need 1500 ms of stillness; a known GPS speed decides the stop even while the phone jitters; GPS coordinates ride on the crash card and in the incident/drill payloads.
+- Hospital ops snaps to the hospital that received the alert (once per alert).
+- Impact page separates your runs from seeded sample runs.
+- Bystander "Not sure" answers are treated as RED.
+- Android manifest declares fine/coarse location; Capacitor requests the runtime permission and grants the WebView prompt.
+- README restructured with the requested sections; `android-app/README.md` updated; `webDir` slimmed to `android-app/www`.
+
+### Verified
+- Browser suites: Supabase **31/31**, local **8/8**, sensor **31/31** (70 assertions).
+- `tests/sensor_test.py`: **6/6 crash scenarios, 0 misses**, 1 false alarm (dropped phone, flagged as free fall; cap 1), CSV replay of the synthetic fixture triggers.
+- `tests/check_project.py`: all checks pass (75+).
+- Lighthouse: accessibility **100**, best practices **100**, SEO **100**.
+- Offline reload from the service-worker cache with the server stopped; the Supabase suite covers the offline outbox.
+
+### Still unverified
+- **Lighthouse performance** (the available auditor does not produce a performance score) and **horizontal overflow at a real 320 px viewport** (no viewport emulation here).
+- **Physical phone install** and the Capacitor bridge under the new CSP (the APK was built but not run on a handset in this session).
+- **Real CSV recordings** (only the synthetic fixture was replayed).
+- **Supabase against a live Postgres** (the suites use an in-memory mock; RLS is statically checked).
+- **EXE SmartScreen** and **APK sideload** prompts on a clean machine.
+- **Clinical validity** of the triage rules and any **real-world impact** (no user study, partner or hospital data).
+
 ## v1.1.0 - hackathon hardening pass
 
 ### Source of truth

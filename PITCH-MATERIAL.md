@@ -40,7 +40,7 @@ Never film or stage a real crash. Use the app's simulation only.
 7. **Evidence** - MoRTH 2024 headline figures (sample display in app; verify the official report), 112/PM RAHAT positioning (not integration), shock-index literature, drill protocol template.
 8. **Honest limits and safety** - simulation only, no dispatch, heuristic detection, demo triage rules, privacy/RLS, delete-all-data, opaque QR.
 9. **Feasibility and scale** - one road / one hospital / one crew pilot, 10 drills, cost calculator, PWA + APK + EXE, optional Supabase.
-10. **Team and ask** - `[team placeholders]`, ask for a pilot partner, and `[demo link]` / `[deck link]`.
+10. **Team and ask** - `[INSERT TEAM NAME]` / `[INSERT NAMES & ROLES]`, ask for a pilot partner, and `[INSERT YOUTUBE/DRIVE LINK]` / `[INSERT DECK LINK]`.
 
 ## Speaker notes
 
