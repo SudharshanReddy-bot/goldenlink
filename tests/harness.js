@@ -122,8 +122,9 @@
     assert('drill_log mirrors accepted handshake', okDrill,
       JSON.stringify(mock.db.drill_logs.map((d) => d.client_ref)));
     const drillRow = mock.db.drill_logs.find((d) => d.client_ref === drillId);
-    assert('drill meta carries the GPS position', Boolean(drillRow && drillRow.meta && drillRow.meta.location &&
-      Math.abs(Number(drillRow.meta.location.lat) - 12.9716) < 1e-6), JSON.stringify(drillRow && drillRow.meta));
+    assert('drill meta carries the rounded GPS position', Boolean(drillRow && drillRow.meta && drillRow.meta.location &&
+      Math.abs(Number(drillRow.meta.location.lat) - 12.97) < 1e-9 &&
+      Math.abs(Number(drillRow.meta.location.lng) - 77.59) < 1e-9), JSON.stringify(drillRow && drillRow.meta));
 
     GL.store.arrive();
     let okArrive = await waitFor(() => {

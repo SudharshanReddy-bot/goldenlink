@@ -578,7 +578,7 @@
       triggered_at: drill.triggeredAt || null,
       received_at: drill.receivedAt || null,
       accepted_at: drill.acceptedAt || null,
-      location: drill.location ? { lat: Number(drill.location.lat), lng: Number(drill.location.lng) } : null
+      location: drill.location ? { lat: roundCoord(drill.location.lat), lng: roundCoord(drill.location.lng) } : null
     }
   });
 
