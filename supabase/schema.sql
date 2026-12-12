@@ -357,3 +357,15 @@ comment on table public.drill_logs is
   'One row per drill outcome for the Impact & Evidence view.';
 comment on table public.audit_log is
   'Append-only access log for later phases. Never expose it to the anon key.';
+
+-- ----------------------------------------------------------------------------
+-- API roles. PostgREST connects as anon / authenticated / service_role.
+-- Older Supabase projects granted these by default; newer ones do not, and
+-- then the app fails with "permission denied for table hospitals" even
+-- though the RLS policies above are correct. RLS remains the real gate -
+-- these grants only make the policies reachable (audit_log and staff still
+-- have no anon policies, and medical_profiles has no anon policy at all).
+-- ----------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to anon, authenticated, service_role;
+grant all on all sequences in schema public to anon, authenticated, service_role;

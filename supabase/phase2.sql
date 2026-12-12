@@ -202,3 +202,13 @@ begin
 exception when others then
   null;
 end $$;
+
+-- ----------------------------------------------------------------------------
+-- API roles. Older Supabase projects granted these by default; newer ones do
+-- not, and the app then gets "permission denied for table hospitals" even
+-- with correct RLS policies. RLS is still the gate - audit_log and staff have
+-- no anon policies, and medical_profiles has none for anon at all.
+-- ----------------------------------------------------------------------------
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to anon, authenticated, service_role;
+grant all on all sequences in schema public to anon, authenticated, service_role;

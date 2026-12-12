@@ -30,10 +30,10 @@ window.GL_CONFIG = {
   mode: 'auto',
 
   /* Example: 'https://abcdefghijkl.supabase.co' (no /rest/v1 suffix) */
-  supabaseUrl: '',
+  supabaseUrl: 'https://voashjcrunrujjpbovug.supabase.co',
 
   /* The public anon key, not the service_role key. */
-  supabaseAnonKey: '',
+  supabaseAnonKey: 'sb_publishable_DaaWk1pojdPYURktLK5z_Q_M-HggbT8',
 
   /* How long to wait before falling back to the built-in demo data. */
   timeoutMs: 8000
