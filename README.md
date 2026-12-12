@@ -10,8 +10,8 @@
 - **2-minute demo video:** `[TODO: me - video link]`
 - **Pitch deck:** `[TODO: me - deck link]`
 - **Live HTTPS demo:** <https://sudharshanreddy-bot.github.io/goldenlink/>
-- **Team name:** `[TODO: me - team name]`
-- **Team members:** `[TODO: me - names & roles]`
+- **Team name:** Invictus
+- **Team members:** Sudharshan, Rohit, Aneesh, Ibrahim
 
 Emergency care that reaches crash victims sooner: a crash-to-care alert that carries the victim's location, medical card and injury level to the nearest trauma-ready hospital, even when the victim cannot speak.
 
@@ -221,7 +221,7 @@ Honest limits:
 
 ## Team
 
-- Team name: `[TODO: me - team name]`
-- Members: `[TODO: me - names & roles]`
+- Team name: Invictus
+- Members: Sudharshan, Rohit, Aneesh, Ibrahim
 
 Built as a static prototype around the 112 & PM RAHAT ecosystem. Not affiliated with any government body or hospital.
