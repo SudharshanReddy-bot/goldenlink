@@ -117,6 +117,7 @@ Open <http://localhost:8765/index.html>. The browser test pages live under `/tes
 2. Run `supabase/schema.sql`, then `supabase/seed.sql` in the SQL editor.
 3. Paste the project URL and the public anon key into `assets/js/config.js`.
 4. Reload. See `supabase/README.md`. Never paste a `service_role` key into the browser bundle.
+   Phone → laptop walkthrough (timestamps, RLS check, mobile data): [`docs/TWO-DEVICE.md`](docs/TWO-DEVICE.md).
 
 **Tests**
 ```powershell
@@ -131,7 +132,7 @@ py tests/sensor_test.py --replay tests/fixtures/synthetic_crash.csv
 py tools/build_all.py            # ZIPs, single-file HTML, EXE, APK + SHA-256
 py tools/build_all.py --skip-apk  # quick
 ```
-Artifacts and `dist/SHA256SUMS.txt` land in `dist/`; the single-file HTML stays at the project root. Repository layout, artifact cleanup and push commands: [`docs/REPO-GUIDE.md`](docs/REPO-GUIDE.md).
+Artifacts and `dist/SHA256SUMS.txt` land in `dist/`; the single-file HTML stays at the project root. The installables (APK/EXE/ZIPs) are generated and gitignored, so a fresh clone contains only the source. Repository layout, artifact cleanup and push commands: [`docs/REPO-GUIDE.md`](docs/REPO-GUIDE.md). A 10-drill manual-call-vs-Setu protocol is in [`docs/DRILL-PROTOCOL.md`](docs/DRILL-PROTOCOL.md).
 
 ## Tech stack and models
 
@@ -170,7 +171,7 @@ data, and none is claimed.
 
 **Components**
 - Frontend: vanilla HTML/CSS/JS, no framework, no runtime dependencies. QR library bundled (`assets/qrcode.js`). Google Fonts is the only external asset (falls back to system fonts offline).
-- Views: overview, live demo, hospital ops, medical ID, triage, sensor lab, impact & evidence.
+- Views: overview, live demo, cinematic 3D, hospital ops, medical ID, triage, sensor lab, impact & evidence.
 - Backend (optional): Supabase (Postgres + Auth + Row Level Security). SQL in `supabase/`.
 - Packaging: Capacitor 6 + Android SDK 34 for the APK; PyInstaller for the EXE.
 - Test tooling: `py-mini-racer` (V8) for `sensor_test.py`; browser suites need only a static server.
@@ -193,7 +194,7 @@ Verified in this repository (re-run before submitting):
 - Browser suites, all passing: Supabase backend **31/31**, local mode **8/8**, crash sensor **31/31**.
 - Static checks (`tests/check_project.py`): all passing (security, RLS, package contents).
 - Sensor regression (`tests/sensor_test.py`): **6/6 crash scenarios detected, 0 missed**, false alarms within the stated cap of 1 (the known case is a dropped phone, which is flagged as free fall and protected by the cancel window). CSV replay on the synthetic fixture triggers correctly.
-- All 7 UI views render without console errors on the mock backend.
+- All 8 views render without console errors (browser sweep).
 - Lighthouse (browser audit): **accessibility 100, best practices 100, SEO 100**. The available auditor does not produce a performance score.
 - Keyboard order starts with the skip link and every focused control has a visible outline.
 - Packages: Windows EXE and Android APK built from the same source tree.
