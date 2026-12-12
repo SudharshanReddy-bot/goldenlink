@@ -9,7 +9,7 @@
 
 - **2-minute demo video:** `[INSERT YOUTUBE/DRIVE LINK]`
 - **Pitch deck:** `[INSERT DECK LINK]`
-- **Live HTTPS demo:** `[INSERT NETLIFY/GITHUB PAGES URL]`
+- **Live HTTPS demo:** <https://sudharshanreddy-bot.github.io/goldenlink/>
 - **Team name:** `[INSERT TEAM NAME]`
 - **Team members:** `[INSERT NAMES & ROLES]`
 
@@ -209,7 +209,7 @@ Honest limits:
 
 - Demo video (2 min): `[INSERT YOUTUBE/DRIVE LINK]`
 - Pitch deck: `[INSERT DECK LINK]`
-- Live demo: `[INSERT NETLIFY/GITHUB PAGES URL]`
+- Live demo: <https://sudharshanreddy-bot.github.io/goldenlink/>
 - 2-minute script and shot list: `PITCH-MATERIAL.md`
 
 ## Team
