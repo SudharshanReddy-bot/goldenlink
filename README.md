@@ -29,7 +29,7 @@ Figures shown in the app come from MoRTH's *Road Accidents in India 2024*; the a
 
 Setu is one loop with a human at every dangerous step:
 
-1. **Detect** a crash from phone motion (impact + stop signature) or a bystander report.
+1. **Detect** a crash from phone motion (impact + stop signature) or a bystander report - the bystander flow is picture-first: big tap icons for people hurt, unconscious, heavy bleeding, breathing trouble and trapped, so it works without reading.
 2. **Hold** a 20-second cancel window: the rider can stop a false alarm with one tap.
 3. **Alert** the nearest trauma-ready hospital with the medical card, GPS position and people count.
 4. **Handshake**: the hospital accepts or passes; a silent hospital is passed automatically after 20 seconds.
@@ -193,7 +193,7 @@ Assets: the medical profile (blood group, allergies, medicines, conditions, cont
 ## Results
 
 Verified in this repository (re-run before submitting):
-- Browser suites, all passing: Supabase backend **31/31**, local mode **8/8**, crash sensor **31/31**.
+- Browser suites, all passing: Supabase backend **36/36**, local mode **8/8**, crash sensor **31/31**.
 - Static checks (`tests/check_project.py`): all passing (security, RLS, package contents).
 - Sensor regression (`tests/sensor_test.py`): **6/6 crash scenarios detected, 0 missed**, false alarms within the stated cap of 1 (the known case is a dropped phone, which is flagged as free fall and protected by the cancel window). CSV replay on the synthetic fixture triggers correctly.
 - All 8 views render without console errors (browser sweep).

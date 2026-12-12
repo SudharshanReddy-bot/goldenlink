@@ -35,6 +35,23 @@
       ${people.length > limit ? `<p class="incoming-more">+ ${people.length - limit} more arriving</p>` : ''}
     </div>`;
 
+  /* Picture-only bystander answers, exactly as the witness marked them. */
+  const bystanderAnswers = () => {
+    const b = GL.store.state.scenario.bystander;
+    if (!b) return '';
+    const signs = b.signs || {};
+    const any = Object.values(signs).some(Boolean);
+    return `
+      <div class="incoming-meta incoming-meta--bystander">
+        <span>${icon('users')} ${b.victims} ${b.victims === 1 ? 'victim' : 'victims'} · bystander</span>
+        ${signs.unconscious ? `<span>${icon('lying')} Unconscious</span>` : ''}
+        ${signs.bleeding ? `<span>${icon('droplet')} Heavy bleeding</span>` : ''}
+        ${signs.breathing ? `<span>${icon('lungs')} Breathing trouble</span>` : ''}
+        ${signs.trapped ? `<span>${icon('trapped')} Trapped</span>` : ''}
+        ${!any ? `<span>${icon(b.noSigns ? 'check-circle' : 'info')} ${b.noSigns ? 'No danger signs seen' : 'Signs not reported'}</span>` : ''}
+      </div>`;
+  };
+
   const incomingContent = (hospital) => {
     const sc = GL.store.state.scenario;
     const awaitingHere = sc.phase === 'awaiting' && sc.activeHospital === hospital.id;
@@ -75,6 +92,7 @@
             ${sc.incidentRef ? `<span>${icon('wifi')} Supabase ${esc(sc.incidentRef)} · drill</span>` : ''}
             ${level ? levelBadge(level) : '<span class="level-badge level-badge--none">crew to triage</span>'}
           </div>
+          ${bystanderAnswers()}
           ${patientList(people)}
           <div class="prep-row">
             <span>${icon('bed')} Trauma bay on hold</span>
@@ -106,6 +124,7 @@
             <span>${icon('users')} ${esc(hospital.team)}</span>
             ${level ? levelBadge(level) : '<span class="level-badge level-badge--none">crew to triage</span>'}
           </div>
+          ${bystanderAnswers()}
           ${!arrived ? `
           <div class="ambulance-strip ambulance-strip--hospital">
             <div class="ambulance-strip__head"><span>${icon('ambulance')} Ambulance en route</span><b data-ambulance-pct>0%</b></div>

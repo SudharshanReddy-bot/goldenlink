@@ -8,9 +8,9 @@
   const wizardState = {
     step: 1,
     ageGroup: 'Adult',
-    awake: 'Not sure',
-    breathing: 'Not sure',
-    bleeding: 'Not sure',
+    victims: 1,
+    signs: { unconscious: false, bleeding: false, breathing: false, trapped: false },
+    noSigns: false,
     spot: 'north',
     note: ''
   };
@@ -597,12 +597,24 @@
   };
 
   /* ---- Bystander wizard ------------------------------------------- */
+  const anySign = () => Object.values(wizardState.signs).some(Boolean);
+
+  const signSummary = () => {
+    const seen = [
+      wizardState.signs.unconscious && 'unconscious',
+      wizardState.signs.bleeding && 'heavy bleeding',
+      wizardState.signs.breathing && 'breathing trouble',
+      wizardState.signs.trapped && 'trapped'
+    ].filter(Boolean);
+    if (seen.length) return seen.join(' · ');
+    return wizardState.noSigns ? 'No danger signs seen' : 'Not reported';
+  };
+
   const severityPreview = () => {
-    // "Not sure" is treated as RED: an unknown airway/breathing state is
-    // more dangerous than a reassuring guess by an untrained bystander.
-    if ([wizardState.awake, wizardState.breathing, wizardState.bleeding].includes('Not sure')) return 'RED';
-    if (wizardState.awake === 'No' || wizardState.breathing === 'No' || wizardState.bleeding === 'Yes') return 'RED';
-    return 'AMBER';
+    // Never reassuring by default: unreported signs are treated as critical,
+    // exactly like an explicit "Not sure" answer.
+    if (anySign()) return 'RED';
+    return wizardState.noSigns ? 'AMBER' : 'RED';
   };
 
   const wizardStepNav = (step) => `
@@ -621,30 +633,53 @@
       </div>
     </div>`;
 
-  const choice = (field, value, current) => `
-    <button class="seg-btn ${current === value ? 'is-on' : ''}" type="button" data-action="bystander-set" data-field="${field}" data-value="${esc(value)}" aria-pressed="${current === value}">${esc(value)}</button>`;
+  const victimTiles = () => `
+    <div class="wizard-q">
+      <p><b>How many people are hurt?</b><span>Tap a number.</span></p>
+      <div class="pic-row">
+        ${[1, 2, 3, 4].map((n) => `
+          <button class="pic-tile pic-tile--count ${wizardState.victims === n ? 'is-on' : ''}" type="button"
+            data-action="bystander-victims" data-value="${n}" aria-pressed="${wizardState.victims === n}"
+            aria-label="${n === 4 ? '4 or more' : n} ${n === 1 ? 'person' : 'people'} hurt">
+            ${icon('users')}<b>${n === 4 ? '4+' : n}</b>
+          </button>`).join('')}
+      </div>
+    </div>`;
 
-  const wizardStep1 = () => `
+  const signTile = (key, iconName, label) => `
+    <button class="pic-tile ${wizardState.signs[key] ? 'is-on' : ''}" type="button"
+      data-action="bystander-sign" data-sign="${key}" aria-pressed="${wizardState.signs[key]}" aria-label="${esc(label)}">
+      ${icon(iconName)}<span>${esc(label)}</span>
+    </button>`;
+
+  const signTiles = () => `
+    <div class="wizard-q">
+      <p><b>What do you see?</b><span>Tap every picture that is true. Leave the rest.</span></p>
+      <div class="pic-grid">
+        ${signTile('unconscious', 'lying', 'Unconscious')}
+        ${signTile('bleeding', 'droplet', 'Heavy bleeding')}
+        ${signTile('breathing', 'lungs', 'Breathing trouble')}
+        ${signTile('trapped', 'trapped', 'Trapped')}
+      </div>
+      <button class="pic-tile pic-tile--ok ${wizardState.noSigns ? 'is-on' : ''}" type="button"
+        data-action="bystander-no-signs" aria-pressed="${wizardState.noSigns}">
+        ${icon('check-circle')}<span>No danger signs I can see</span>
+      </button>
+    </div>`;
+
+  const wizardStep1 = () => {
+    const level = severityPreview();
+    return `
     ${wizardHeader()}
     ${wizardStepNav(1)}
     <div class="wizard-body">
+      ${victimTiles()}
+      ${signTiles()}
       <div class="wizard-q">
         <p><b>Rough age</b><span>Optional, but helps the crew.</span></p>
         <div class="seg seg--4">
           ${D.bystanderAgeGroups.map((age) => `<button class="seg-btn ${wizardState.ageGroup === age ? 'is-on' : ''}" type="button" data-action="bystander-age" data-value="${age}" aria-pressed="${wizardState.ageGroup === age}">${age}</button>`).join('')}
         </div>
-      </div>
-      <div class="wizard-q">
-        <p><b>Are they awake or answering?</b><span>Tap “Not sure” if you cannot tell.</span></p>
-        <div class="seg seg--3">${['Yes', 'No', 'Not sure'].map((v) => choice('awake', v, wizardState.awake)).join('')}</div>
-      </div>
-      <div class="wizard-q">
-        <p><b>Are they breathing normally?</b><span>Look, listen, and watch the chest.</span></p>
-        <div class="seg seg--3">${['Yes', 'No', 'Not sure'].map((v) => choice('breathing', v, wizardState.breathing)).join('')}</div>
-      </div>
-      <div class="wizard-q">
-        <p><b>Is there heavy bleeding?</b><span>Blood that will not stop.</span></p>
-        <div class="seg seg--3">${['Yes', 'No', 'Not sure'].map((v) => choice('bleeding', v, wizardState.bleeding)).join('')}</div>
       </div>
       <div class="wizard-q">
         <p><b>Medical card QR</b><span>Optional - photograph the card to pull its ID.</span></p>
@@ -657,9 +692,11 @@
         <span>Anything else the crew should know? <small>optional</small></span>
         <input type="text" data-wizard-note placeholder="e.g. head injury, trapped leg" value="${esc(wizardState.note)}" maxlength="140">
       </label>
-      <div class="wizard-estimate wizard-estimate--${severityPreview().toLowerCase()}">
-        <span class="dot"></span> <b>${severityPreview()} estimate</b>
-        <span>${severityPreview() === 'RED' ? 'Critical signs reported. Alert + O− protocol will be flagged.' : 'No critical signs reported. Still treated as urgent.'}</span>
+      <div class="wizard-estimate wizard-estimate--${level.toLowerCase()}">
+        <span class="dot"></span> <b>${level} estimate</b>
+        <span>${level === 'RED'
+          ? (anySign() ? 'Danger signs marked. Alert + O− protocol will be flagged.' : 'Nothing marked yet - treated as critical until you mark “no danger signs”.')
+          : 'No danger signs marked. Still treated as urgent.'}</span>
       </div>
     </div>
     <div class="wizard-foot">
@@ -667,6 +704,7 @@
       <span class="wizard-foot__hint">${icon('lock')} No account needed</span>
       <button class="btn btn--primary" type="button" data-action="bystander-next">Where is it? ${icon('arrow-right')}</button>
     </div>`;
+  };
 
   const wizardStep2 = () => `
     ${wizardHeader()}
@@ -704,12 +742,12 @@
           <div><b>${level}</b><small>demo triage estimate</small></div>
         </div>
         <div class="report-summary__grid">
-          <div><span>Person</span><b>Unknown ${wizardState.ageGroup.toLowerCase()} pedestrian</b></div>
-          <div><span>Awake</span><b>${esc(wizardState.awake)}</b></div>
-          <div><span>Breathing</span><b>${esc(wizardState.breathing)}</b></div>
-          <div><span>Bleeding</span><b>${esc(wizardState.bleeding)}</b></div>
+          <div><span>People hurt</span><b>${wizardState.victims === 4 ? '4+' : wizardState.victims}</b></div>
+          <div><span>Age</span><b>Unknown ${wizardState.ageGroup.toLowerCase()}</b></div>
+          <div><span>What you saw</span><b>${esc(signSummary())}</b></div>
           <div><span>Location</span><b>${esc(spot.name)}</b></div>
           <div><span>Blood group</span><b class="is-unknown">Unknown → O− protocol</b></div>
+          <div><span>Estimate</span><b>${level} · demo triage</b></div>
         </div>
         ${wizardState.note ? `<p class="report-summary__note">“${esc(wizardState.note)}”</p>` : ''}
       </div>
@@ -793,9 +831,9 @@
     Object.assign(wizardState, {
       step: 1,
       ageGroup: 'Adult',
-      awake: 'Not sure',
-      breathing: 'Not sure',
-      bleeding: 'Not sure',
+      victims: 1,
+      signs: { unconscious: false, bleeding: false, breathing: false, trapped: false },
+      noSigns: false,
       spot: sc.spot || 'north',
       note: ''
     });
@@ -908,9 +946,24 @@
       wizardState.ageGroup = data.value;
       renderWizard();
     },
-    'bystander-set': (data) => {
+    'bystander-victims': (data) => {
       syncWizardNote();
-      wizardState[data.field] = data.value;
+      wizardState.victims = Math.max(1, Math.min(4, Number(data.value) || 1));
+      renderWizard();
+    },
+    'bystander-sign': (data) => {
+      syncWizardNote();
+      if (!(data.sign in wizardState.signs)) return;
+      wizardState.signs[data.sign] = !wizardState.signs[data.sign];
+      wizardState.noSigns = false;
+      renderWizard();
+    },
+    'bystander-no-signs': () => {
+      syncWizardNote();
+      wizardState.noSigns = !wizardState.noSigns;
+      if (wizardState.noSigns) {
+        wizardState.signs = { unconscious: false, bleeding: false, breathing: false, trapped: false };
+      }
       renderWizard();
     },
     'bystander-spot': (data) => {

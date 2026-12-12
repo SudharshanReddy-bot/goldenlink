@@ -534,31 +534,44 @@
       return true;
     },
 
-    /** A bystander report: creates an unregistered patient and alerts immediately. */
+    /** A bystander report: creates unregistered patients and alerts immediately. */
     startBystander(data) {
       if (isBusy()) {
         GL.toast('Finish or reset the current run first.', { type: 'warning' });
         return false;
       }
-      const awake = data.awake || 'Not sure';
-      const breathing = data.breathing || 'Not sure';
-      const bleeding = data.bleeding || 'Not sure';
+      const signs = data.signs || {};
+      const marked = ['unconscious', 'bleeding', 'breathing', 'trapped'].filter((k) => signs[k]);
+      const noSigns = Boolean(data.noSigns) && marked.length === 0;
+      const victims = Math.max(1, Math.min(4, Number(data.victims) || 1));
+      // Legacy direct answers are still accepted; otherwise the picture
+      // answers map onto the same fields. Unreported is treated as "Not sure".
+      const awake = data.awake || (signs.unconscious ? 'No' : (noSigns ? 'Yes' : 'Not sure'));
+      const breathing = data.breathing || (signs.breathing ? 'No' : (noSigns ? 'Yes' : 'Not sure'));
+      const bleeding = data.bleeding || (signs.bleeding ? 'Yes' : (noSigns ? 'No' : 'Not sure'));
       const ageGroup = data.ageGroup || 'Adult';
       // Unknown answers are treated as critical (RED), never as reassuring.
       const critical = [awake, breathing, bleeding].includes('Not sure') ||
         awake === 'No' || breathing === 'No' || bleeding === 'Yes';
       const level = critical ? 'RED' : 'AMBER';
+      const seen = [
+        signs.unconscious && 'unconscious',
+        signs.bleeding && 'heavy bleeding',
+        signs.breathing && 'breathing trouble',
+        signs.trapped && 'trapped'
+      ].filter(Boolean);
+      const seenText = seen.length ? seen.join(' · ') : (noSigns ? 'no danger signs seen' : 'signs not reported');
       const sc = state.scenario;
       sc.preset = 'bystander';
       sc.spot = data.spot || 'north';
-      sc.passengers = [{
+      sc.passengers = Array.from({ length: victims }, (_, i) => ({
         id: U.uid('pax'),
         name: `Unknown ${ageGroup.toLowerCase()} pedestrian`,
         bloodGroup: 'Unknown',
-        notes: `Awake: ${awake} · Breathing: ${breathing} · Bleeding: ${bleeding}${data.note ? ' · ' + data.note : ''}`,
+        notes: `Bystander · victim ${i + 1} of ${victims} · ${seenText}${data.note ? ' · ' + data.note : ''}`,
         travelling: true,
         triage: level
-      }];
+      }));
       sc.phase = 'idle';
       sc.startAt = Date.now();
       sc.log = [];
@@ -567,7 +580,11 @@
       sc.declined = [];
       sc.queue = [];
       sc.level = level;
-      sc.bystander = { awake, breathing, bleeding, ageGroup, note: data.note || '' };
+      sc.bystander = {
+        victims,
+        signs: { unconscious: Boolean(signs.unconscious), bleeding: Boolean(signs.bleeding), breathing: Boolean(signs.breathing), trapped: Boolean(signs.trapped) },
+        noSigns, awake, breathing, bleeding, ageGroup, note: data.note || ''
+      };
       sc.location = (GL.sensor && GL.sensor.status && GL.sensor.status().location) || null;
       sc.crashToAlert = null;
       sc.alertToAccept = null;
@@ -586,8 +603,8 @@
       sc.deadlineTotal = COUNTDOWN_SECONDS;
       state.stats.runs += 1;
       saveStats();
-      pushLog('Bystander report received · no registration required', 'trigger');
-      pushLog(`Bystander sees: ${awake === 'No' ? 'not awake' : 'awake'}, ${breathing === 'No' ? 'not breathing normally' : 'breathing'}, ${bleeding === 'Yes' ? 'heavy bleeding' : 'no heavy bleeding'}.`, 'muted');
+      pushLog(`Bystander report received · ${victims} ${victims === 1 ? 'person' : 'people'} · no registration required`, 'trigger');
+      pushLog(`Bystander sees: ${seenText}.`, 'muted');
       pushLog(sc.location
         ? 'GPS location attached · ' + sc.location.lat.toFixed(5) + ', ' + sc.location.lng.toFixed(5) + '. Blood group unknown → O− protocol.'
         : 'Location captured from the scanner. Blood group unknown → O− protocol.', 'muted');

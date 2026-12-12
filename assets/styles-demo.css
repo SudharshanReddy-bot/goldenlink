@@ -194,6 +194,51 @@
   font-weight: 600;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 15%, transparent);
 }
+
+/* Picture-only bystander questions: the icon carries the meaning. */
+.pic-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.pic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 7px; }
+.pic-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 64px;
+  padding: 10px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel-3);
+  color: var(--muted);
+  cursor: pointer;
+  transition: border-color 0.18s, background 0.18s, color 0.18s;
+}
+.pic-tile .ic { width: 26px; height: 26px; }
+.pic-tile span, .pic-tile b { font-size: 9.5px; font-weight: 550; line-height: 1.25; text-align: center; }
+.pic-tile:hover { border-color: var(--line-strong); color: var(--ink); }
+.pic-tile.is-on {
+  border-color: color-mix(in srgb, var(--red) 45%, transparent);
+  background: var(--red-soft);
+  color: var(--red);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--red) 12%, transparent);
+}
+.pic-tile--ok { width: 100%; flex-direction: row; min-height: 44px; gap: 8px; }
+.pic-tile--ok .ic { width: 18px; height: 18px; }
+.pic-tile--ok.is-on {
+  border-color: color-mix(in srgb, var(--green) 45%, transparent);
+  background: var(--green-soft);
+  color: var(--green);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--green) 12%, transparent);
+}
+.pic-tile--count { flex-direction: row; min-height: 52px; gap: 5px; }
+.pic-tile--count .ic { width: 17px; height: 17px; }
+.pic-tile--count b { font-family: var(--font-mono); font-size: 13px; }
+.pic-tile--count.is-on {
+  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+  background: var(--gold-soft);
+  color: var(--gold);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 15%, transparent);
+}
 .wizard-estimate {
   display: flex;
   align-items: flex-start;

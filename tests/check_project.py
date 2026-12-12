@@ -121,6 +121,16 @@ check("index.html loads the crash sensor", "assets/js/sensor.js" in index)
 check("sensor freezes gravity during impact", "GRAVITY_FREEZE_G" in sensor)
 check("sensor keeps very strong impacts", "STRONG_IMPACT_G" in sensor)
 check("bystander 'Not sure' is critical", "includes('Not sure')" in store)
+demo_js = read("assets/js/views/demo.js")
+hospital_js = read("assets/js/views/hospital.js")
+check("bystander wizard is picture-first",
+      'data-action="bystander-sign"' in demo_js and 'data-action="bystander-victims"' in demo_js)
+check("bystander picture icons exist",
+      all(f'id="i-{n}"' in index for n in ("lying", "lungs", "trapped")))
+check("store maps picture answers to victims and signs",
+      "data.victims" in store and "signs.trapped" in store)
+check("hospital desk shows the bystander answers",
+      "bystanderAnswers" in hospital_js and "scenario.bystander" in hospital_js)
 check("CSP meta present", "Content-Security-Policy" in index)
 check("no inline scripts in index.html", not re.search(r"<script(?![^>]*src=)[^>]*>", index))
 check("theme boot is external", "assets/js/theme-boot.js" in index)

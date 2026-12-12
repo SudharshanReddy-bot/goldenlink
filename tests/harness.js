@@ -153,6 +153,34 @@
     GL.store.arrive();
     await GL.backend.idle();
 
+    // Bystander picture report: victim count + sign tiles.
+    GL.store.reset();
+    GL.store.startBystander({
+      signs: { unconscious: true, bleeding: true, breathing: false, trapped: true },
+      victims: 2, ageGroup: 'Adult', spot: 'north', note: 'picture'
+    });
+    await GL.backend.idle();
+    assert('picture report is RED', sc().level === 'RED', sc().level);
+    assert('picture report creates one patient per victim', sc().passengers.length === 2,
+      sc().passengers.length + ' passengers');
+    assert('picture report stores the answers', Boolean(sc().bystander) &&
+      sc().bystander.victims === 2 && sc().bystander.signs.trapped === true,
+      JSON.stringify(sc().bystander));
+    assert('picture answers reach the patient notes',
+      /unconscious/.test(sc().passengers[0].notes) && /trapped/.test(sc().passengers[0].notes),
+      sc().passengers[0].notes);
+    GL.store.accept();
+    GL.store.arrive();
+    await GL.backend.idle();
+
+    GL.store.reset();
+    GL.store.startBystander({ signs: {}, noSigns: true, victims: 1, spot: 'north' });
+    assert('"no danger signs" report is AMBER', sc().level === 'AMBER', sc().level);
+    GL.store.accept();
+    GL.store.arrive();
+    await GL.backend.idle();
+    GL.store.reset();
+
     // Offline: failed create queues, then flushes on reconnect.
     GL.store.reset();
     const incidentsBefore = mock.db.incidents.length;
