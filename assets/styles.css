@@ -797,7 +797,7 @@ ul, ol { padding: 0; list-style: none; }
   backdrop-filter: blur(12px);
 }
 .hero-chip__icon { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; flex: none; }
-.hero-chip__icon .ic { width: 14px; height: 14px; }
+.hero-chip__icon .ic { width: 14px; height: 14px; position: static; }
 .hero-chip__icon--red { background: rgba(255, 85, 102, 0.14); color: #ff7f8c; }
 .hero-chip__icon--green { background: rgba(64, 217, 173, 0.13); color: #58e2b9; }
 .hero-chip__icon--gold { background: rgba(242, 193, 78, 0.13); color: #f2c14e; }
