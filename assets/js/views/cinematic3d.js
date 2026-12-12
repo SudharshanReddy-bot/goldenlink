@@ -250,13 +250,14 @@
     const objects = () => {
       const list = [];
       const heroPos = v3(0, state.bounce || 0, state.heroZ);
-      list.push({ mesh: carMesh, pos: heroPos, heading: state.yaw || 0, pitch: state.pitch || 0, kind: 'hero' });
+      // The car mesh is long along X and drives along +Z, so face -90deg.
+      list.push({ mesh: carMesh, pos: heroPos, heading: -Math.PI / 2 + (state.yaw || 0), pitch: state.pitch || 0, kind: 'hero' });
 
       if (!state.reduced) {
         const z1 = -70 + ((state.clock * 14) % 140);
-        list.push({ mesh: altCarMesh, pos: v3(-3.2, 0, z1), heading: Math.PI, kind: 'traffic' });
+        list.push({ mesh: altCarMesh, pos: v3(-3.2, 0, z1), heading: -Math.PI / 2, kind: 'traffic' });
         const x1 = -70 + ((state.clock * 9 + 40) % 140);
-        list.push({ mesh: altCarMesh, pos: v3(x1, 0, 3.2), heading: -Math.PI / 2, kind: 'traffic' });
+        list.push({ mesh: altCarMesh, pos: v3(x1, 0, 3.2), heading: 0, kind: 'traffic' });
       }
       HOSPITALS.forEach((hp, i) => {
         list.push({ mesh: hospitalMesh, pos: hp.pos, heading: 0, kind: i === 0 ? 'hospital' : 'hospital2' });
@@ -267,7 +268,8 @@
         const seg = p < 0.6 ? 0 : 1;
         const local = p < 0.6 ? p / 0.6 : (p - 0.6) / 0.4;
         const a = route[seg], b = route[seg + 1];
-        list.push({ mesh: ambulanceMesh, pos: vlerp(a, b, local), heading: seg === 0 ? Math.PI : -Math.PI / 2, kind: 'ambulance' });
+        // Segment 0 heads +Z, segment 1 heads -X.
+        list.push({ mesh: ambulanceMesh, pos: vlerp(a, b, local), heading: seg === 0 ? -Math.PI / 2 : Math.PI, kind: 'ambulance' });
       }
       return list;
     };
