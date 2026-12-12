@@ -390,6 +390,17 @@
           name: clip(p.name, 120), bloodGroup: p.bloodGroup || 'Unknown',
           notes: clip(p.notes, 300), triage: p.triage || ''
         })),
+        bystander: sc.bystander ? {
+          victims: Math.max(1, Math.min(4, Number(sc.bystander.victims) || 1)),
+          signs: {
+            unconscious: Boolean(sc.bystander.signs && sc.bystander.signs.unconscious),
+            bleeding: Boolean(sc.bystander.signs && sc.bystander.signs.bleeding),
+            breathing: Boolean(sc.bystander.signs && sc.bystander.signs.breathing),
+            trapped: Boolean(sc.bystander.signs && sc.bystander.signs.trapped)
+          },
+          noSigns: Boolean(sc.bystander.noSigns),
+          ageGroup: clip(sc.bystander.ageGroup || 'Adult', 20)
+        } : null,
         timings: { crash_to_alert: sc.crashToAlert }
       },
       place: clip(spot.name, 200),

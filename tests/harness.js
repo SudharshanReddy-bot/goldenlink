@@ -302,6 +302,31 @@
     GL.store.arrive();
     await GL.backend.idle();
 
+    // Two clients: A files a picture report, B restores it from the shared row.
+    GL.store.reset();
+    GL.store.startBystander({
+      victims: 3,
+      signs: { unconscious: true, bleeding: false, breathing: true, trapped: true },
+      noSigns: false, ageGroup: 'Teen', spot: 'north', note: 'two-client'
+    });
+    await GL.backend.idle();
+    const sharedRow = lastIncident();
+    const sharedBy = sharedRow && sharedRow.location && sharedRow.location.bystander;
+    assert('picture report reaches the shared row', Boolean(sharedBy) &&
+      sharedBy.victims === 3 && sharedBy.signs.trapped === true && sharedBy.ageGroup === 'Teen',
+      JSON.stringify(sharedBy));
+    GL.store.reset();
+    await GL.backend.syncRemoteIncidents();
+    assert('second client restores the picture tags', Boolean(sc().bystander) &&
+      sc().preset === 'bystander' && sc().bystander.victims === 3 &&
+      sc().bystander.signs.breathing === true && sc().bystander.noSigns === false &&
+      sc().bystander.ageGroup === 'Teen', JSON.stringify(sc().bystander));
+    assert('second client restores the victim split', sc().passengers.length === 3,
+      sc().passengers.length + ' passengers');
+    GL.store.accept();
+    GL.store.arrive();
+    await GL.backend.idle();
+
     finish();
   };
 

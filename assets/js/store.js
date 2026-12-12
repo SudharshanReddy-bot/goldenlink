@@ -1043,6 +1043,24 @@
       const fresh = freshScenario('profile');
       fresh.phase = acceptedStatus ? 'accepted' : 'awaiting';
       fresh.preset = row.source === 'bystander' ? 'bystander' : 'profile';
+      const rawBystander = loc.bystander && typeof loc.bystander === 'object' ? loc.bystander : null;
+      const bySigns = rawBystander && rawBystander.signs && typeof rawBystander.signs === 'object' ? rawBystander.signs : {};
+      const byNoSigns = Boolean(rawBystander && rawBystander.noSigns);
+      fresh.bystander = rawBystander ? {
+        victims: Math.max(1, Math.min(4, Number(rawBystander.victims) || passengers.length || 1)),
+        signs: {
+          unconscious: Boolean(bySigns.unconscious),
+          bleeding: Boolean(bySigns.bleeding),
+          breathing: Boolean(bySigns.breathing),
+          trapped: Boolean(bySigns.trapped)
+        },
+        noSigns: byNoSigns,
+        ageGroup: String(rawBystander.ageGroup || 'Adult').slice(0, 20),
+        awake: bySigns.unconscious ? 'No' : (byNoSigns ? 'Yes' : 'Not sure'),
+        breathing: bySigns.breathing ? 'No' : (byNoSigns ? 'Yes' : 'Not sure'),
+        bleeding: bySigns.bleeding ? 'Yes' : (byNoSigns ? 'No' : 'Not sure'),
+        note: ''
+      } : null;
       fresh.spot = spotId;
       fresh.location = loc.position && typeof loc.position === 'object' &&
         Number.isFinite(Number(loc.position.lat)) && Number.isFinite(Number(loc.position.lng))
