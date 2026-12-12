@@ -27,8 +27,8 @@ android-app/android/app/src/main/assets/public/
 *.jks
 
 # --- Generated web artifacts ----------------------------------------
-GoldenLink-single-file.html
-GoldenLink-*.zip
+Setu-single-file.html
+Setu-*.zip
 SHA256SUMS.txt
 BUILD.txt
 
