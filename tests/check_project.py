@@ -62,6 +62,12 @@ for token in ("syncEnterHospital", "syncIncidentStatus", "syncDrillCreated",
     check(f"backend.js contains {token}", token in backend)
 check("backend never references service_role key usage",
       "service_role" not in backend or "never" in backend.lower())
+check("incident payload sends placeholders, not medical details",
+      "DRILL_NOTES" in backend and "roundCoord(sc.location.lat)" in backend and
+      "patient_name: 'Drill patient'" in backend)
+check("no anon delete policy on drill_logs",
+      all('create policy "drills_anon_delete"' not in read(f)
+          for f in ("supabase/schema.sql", "supabase/phase2.sql")))
 
 store = read("assets/js/store.js")
 for token in ("hydrateRemoteIncident", "applyRemoteStatus", "mergeRemoteDrills",

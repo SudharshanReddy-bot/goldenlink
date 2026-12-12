@@ -96,10 +96,19 @@
       lastIncident().location.passengers.length >= 1 &&
       lastIncident().public_ref));
     assert('scenario learned its public ref', Boolean(sc().incidentRef), sc().incidentRef);
-    assert('incident carries the GPS position', Boolean(lastIncident() && lastIncident().location &&
+    assert('incident GPS is rounded to about a kilometre', Boolean(lastIncident() && lastIncident().location &&
       lastIncident().location.position &&
-      Math.abs(Number(lastIncident().location.position.lat) - 12.9716) < 1e-6),
+      Math.abs(Number(lastIncident().location.position.lat) - 12.97) < 1e-9 &&
+      Math.abs(Number(lastIncident().location.position.lng) - 77.59) < 1e-9 &&
+      lastIncident().location.position.accuracy === null),
       JSON.stringify(lastIncident() && lastIncident().location));
+    assert('incident carries no real medical details', Boolean(lastIncident()) &&
+      lastIncident().patient_name === 'Drill patient' &&
+      lastIncident().blood_group === null &&
+      lastIncident().patient_age === null &&
+      !/Penicillin|Ravi/i.test(JSON.stringify(lastIncident().location.passengers)) &&
+      lastIncident().location.passengers.every((p) => p.bloodGroup === 'Unknown'),
+      JSON.stringify(lastIncident() && lastIncident().location.passengers));
 
     GL.store.accept();
     const drillId = sc().savedDrillId;

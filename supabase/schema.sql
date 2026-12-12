@@ -301,9 +301,8 @@ on public.drill_logs for update to anon
 using (meta ->> 'is_drill' = 'true') with check (meta ->> 'is_drill' = 'true');
 
 drop policy if exists "drills_anon_delete" on public.drill_logs;
-create policy "drills_anon_delete"
-on public.drill_logs for delete to anon
-using (meta ->> 'is_drill' = 'true');
+-- Anon may NOT delete drill logs: the key is public, so that let anyone wipe
+-- every drill row. Cleanup is a service-role / dashboard action.
 
 drop policy if exists "drills_auth_insert" on public.drill_logs;
 create policy "drills_auth_insert"

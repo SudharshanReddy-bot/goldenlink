@@ -94,7 +94,7 @@ Policies in `supabase/schema.sql`:
 | --- | --- | --- |
 | `hospitals` | select active rows | select active rows |
 | `incidents` | insert/select/update only `is_drill = true` rows; insert restricted to status `alerted`, `awaiting`, `arming` | staff of the hospital (or admin) can select/update |
-| `drill_logs` | select/insert/update/delete only `meta->>'is_drill' = 'true'` | insert drills; select drills |
+| `drill_logs` | select/insert/update only `meta->>'is_drill' = 'true'` (no delete) | insert drills; select drills |
 | `medical_profiles` | **no policy** (no access) | owner-only, plus narrow hospital-staff read |
 | `cost_settings` | select/update/insert the `pilot` row | same |
 | `staff` | no access | read own row |

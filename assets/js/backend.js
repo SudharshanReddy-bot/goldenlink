@@ -363,11 +363,16 @@
 
   const scenario = () => (GL.store && GL.store.state ? GL.store.state.scenario : null);
 
+  /* Incident rows are readable with the public anon key, so they must never
+     carry real medical details. Identity fields become drill placeholders;
+     only counts, triage levels and a coarse location go through. */
+  const DRILL_NOTES = 'Drill · sample details only';
+  const roundCoord = (value) => Math.round(Number(value) * 100) / 100; // ~1 km
+
   const buildIncidentPayload = () => {
     const sc = scenario();
     if (!sc) return null;
     const spot = GL.store.spotFor(sc.spot);
-    const first = (GL.store.checkedPassengers && GL.store.checkedPassengers()[0]) || {};
     const level = GL.store.highestLevel ? GL.store.highestLevel() : '';
     const source = ['sensor', 'bystander', 'manual', 'profile'].includes(sc.trigger)
       ? sc.trigger : 'manual';
@@ -381,14 +386,16 @@
         spot_id: sc.spot,
         spot: { name: spot.name, detail: spot.detail, context: spot.context, x: spot.x, y: spot.y },
         position: sc.location ? {
-          lat: Number(sc.location.lat),
-          lng: Number(sc.location.lng),
-          accuracy: sc.location.accuracy == null ? null : Math.round(Number(sc.location.accuracy)),
+          lat: roundCoord(sc.location.lat),
+          lng: roundCoord(sc.location.lng),
+          accuracy: null,
           at: sc.location.at || null
         } : null,
-        passengers: GL.store.checkedPassengers().map((p) => ({
-          name: clip(p.name, 120), bloodGroup: p.bloodGroup || 'Unknown',
-          notes: clip(p.notes, 300), triage: p.triage || ''
+        passengers: GL.store.checkedPassengers().map((p, i) => ({
+          name: 'Drill patient ' + (i + 1),
+          bloodGroup: 'Unknown',
+          notes: DRILL_NOTES,
+          triage: p.triage || ''
         })),
         bystander: sc.bystander ? {
           victims: Math.max(1, Math.min(4, Number(sc.bystander.victims) || 1)),
@@ -406,10 +413,10 @@
       place: clip(spot.name, 200),
       hospital_id: sc.activeHospital,
       profile_id: myProfileRowId || null,
-      patient_name: clip(first.name, 160) || null,
-      patient_age: U.parseAge(first.name),
-      blood_group: first.bloodGroup && first.bloodGroup !== 'Unknown' ? first.bloodGroup : null,
-      notes: clip(first.notes, 500) || null,
+      patient_name: 'Drill patient',
+      patient_age: null,
+      blood_group: null,
+      notes: DRILL_NOTES,
       is_drill: true,
       timeline: timelineFor(sc.incidentLocalRef).slice()
     };

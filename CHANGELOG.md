@@ -24,7 +24,7 @@
 - README restructured with the requested sections; `android-app/README.md` updated; `webDir` slimmed to `android-app/www`.
 
 ### Verified
-- Browser suites: Supabase **43/43**, local **9/9**, sensor **31/31** (70 assertions).
+- Browser suites: Supabase **44/44**, local **9/9**, sensor **31/31** (70 assertions).
 - `tests/sensor_test.py`: **6/6 crash scenarios, 0 misses**, 1 false alarm (dropped phone, flagged as free fall; cap 1), CSV replay of the synthetic fixture triggers.
 - `tests/check_project.py`: all checks pass (75+).
 - Lighthouse: accessibility **100**, best practices **100**, SEO **100**.

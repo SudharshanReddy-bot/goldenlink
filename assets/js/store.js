@@ -893,7 +893,9 @@
         try { GL.backend.clearRemoteDrills(); } catch (e) {}
       }
       GL.render();
-      GL.toast('Drill history cleared.', { type: 'info' });
+      GL.toast(GL.backend && GL.backend.mode === 'supabase'
+        ? 'Local drill history cleared. Shared demo rows stay in the database.'
+        : 'Drill history cleared.', { type: 'info' });
     },
 
     seedDrills() {
