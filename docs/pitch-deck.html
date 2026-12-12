@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setu - IIT Madras Road Safety Hackathon 2027 pitch deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0B1120;
+    --panel: #111a2e;
+    --ink: #F8FAFC;
+    --body: #94A3B8;
+    --faint: #64748b;
+    --line: rgba(148, 163, 184, 0.16);
+    --line-strong: rgba(148, 163, 184, 0.3);
+    --red: #EF4444;
+    --red-soft: rgba(239, 68, 68, 0.12);
+    --green: #10B981;
+    --green-soft: rgba(16, 185, 129, 0.12);
+    --amber: #F59E0B;
+    --mono: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+    --sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+    --display: 'Sora', 'Inter', 'Segoe UI', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  html, body { background: #05080f; color: var(--body); font-family: var(--sans); }
+  .deck { display: flex; flex-direction: column; align-items: center; gap: 30px; padding: 30px 0; counter-reset: slide; }
+
+  /* ---- the slide --------------------------------------------------- */
+  .slide {
+    position: relative;
+    width: min(100%, 1920px);
+    aspect-ratio: 16 / 9;
+    font-size: min(1vw, 19.2px);
+    background:
+      radial-gradient(60em 34em at 100% 0%, rgba(239, 68, 68, 0.13), transparent 55%),
+      radial-gradient(52em 32em at 0% 100%, rgba(16, 185, 129, 0.11), transparent 55%),
+      radial-gradient(120em 80em at 50% 45%, #0e1729 0%, var(--bg) 60%, #080e1a 100%);
+    color: var(--body);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    padding: 3em 3.6em 2.1em;
+    border: 1px solid rgba(148, 163, 184, 0.08);
+    counter-increment: slide;
+  }
+  .slide::before {
+    content: '';
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+    background-size: 3.4em 3.4em, 3.4em 3.4em;
+    mask-image: radial-gradient(85% 85% at 50% 45%, #000 30%, transparent 100%);
+    pointer-events: none;
+  }
+  .slide::after {
+    content: '0' counter(slide);
+    position: absolute; right: 0.12em; bottom: -0.22em;
+    font-family: var(--display); font-size: 15em; font-weight: 800; line-height: 1;
+    color: transparent; -webkit-text-stroke: 1px rgba(148, 163, 184, 0.10);
+    pointer-events: none; letter-spacing: -0.04em;
+  }
+  .slide--title::after { display: none; }
+  .slide > * { position: relative; z-index: 1; }
+
+  /* ---- shared type ------------------------------------------------- */
+  .kicker {
+    display: inline-flex; align-items: center; gap: 0.7em;
+    font-family: var(--mono); font-size: 0.7em; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--red); font-weight: 500;
+  }
+  .kicker::before { content: ''; width: 2.4em; height: 1px; background: currentColor; opacity: 0.7; }
+  .kicker i { width: 0.5em; height: 0.5em; border-radius: 50%; background: currentColor; display: inline-block; box-shadow: 0 0 0 0.3em rgba(239, 68, 68, 0.12); }
+  .slide h2 {
+    font-family: var(--display); font-size: 2.55em; line-height: 1.05;
+    color: var(--ink); font-weight: 700; letter-spacing: -0.03em;
+    margin-top: 0.28em; max-width: 20em;
+  }
+  .slide h2 em {
+    font-style: normal; color: var(--red);
+    text-shadow: 0 0 0.5em rgba(239, 68, 68, 0.25);
+  }
+  .lede { font-size: 1em; line-height: 1.5; color: var(--body); max-width: 46em; margin-top: 0.5em; }
+  .head { flex: none; }
+  .body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.05em; margin-top: 1.15em; }
+  .foot {
+    flex: none; display: flex; justify-content: space-between; align-items: center;
+    margin-top: 1em; padding-top: 0.85em;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 0.62em; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--faint);
+  }
+  .foot b { color: var(--body); font-weight: 500; }
+  .foot .num { color: var(--ink); display: flex; align-items: center; gap: 0.7em; }
+  .foot .num::before { content: ''; width: 2.6em; height: 2px; background: linear-gradient(90deg, var(--red), var(--green)); }
+
+  /* ---- primitives -------------------------------------------------- */
+  .panel {
+    position: relative;
+    background: linear-gradient(155deg, rgba(148, 163, 184, 0.075), rgba(148, 163, 184, 0.015) 55%), var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 0.75em;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 14px 34px -26px rgba(0, 0, 0, 0.9);
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 0.45em;
+    padding: 0.3em 0.66em; border-radius: 99em;
+    border: 1px solid var(--line-strong); background: rgba(148, 163, 184, 0.06);
+    font-family: var(--mono); font-size: 0.6em; letter-spacing: 0.04em;
+    color: var(--body); white-space: nowrap;
+  }
+  .chip .ic { width: 0.95em; height: 0.95em; }
+  .chip--red { border-color: rgba(239, 68, 68, 0.42); background: var(--red-soft); color: #fca5a5; }
+  .chip--green { border-color: rgba(16, 185, 129, 0.42); background: var(--green-soft); color: #6ee7b7; }
+  .dot { width: 0.45em; height: 0.45em; border-radius: 50%; background: currentColor; flex: none; }
+  .ic { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .icon-tile {
+    display: grid; place-items: center; width: 2.7em; height: 2.7em; border-radius: 0.6em;
+    background: rgba(148, 163, 184, 0.09); color: var(--ink); flex: none;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+  }
+  .icon-tile .ic { width: 1.4em; height: 1.4em; }
+  .icon-tile--red { background: var(--red-soft); color: #fca5a5; border-color: rgba(239, 68, 68, 0.3); }
+  .icon-tile--green { background: var(--green-soft); color: #6ee7b7; border-color: rgba(16, 185, 129, 0.3); }
+  .icon-tile--amber { background: rgba(245, 158, 11, 0.12); color: #fcd34d; border-color: rgba(245, 158, 11, 0.3); }
+
+  /* ---- slide 1: title ---------------------------------------------- */
+  .slide--title { align-items: center; justify-content: center; text-align: center; padding: 3em; }
+  .slide--title::before {
+    mask-image: none;
+    background:
+      radial-gradient(46em 30em at 50% 42%, rgba(239, 68, 68, 0.10), transparent 60%),
+      linear-gradient(rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+    background-size: auto, 4em 4em, 4em 4em;
+  }
+  .title-ring {
+    position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+    width: 34em; height: 34em; border-radius: 50%;
+    border: 1px solid rgba(239, 68, 68, 0.16);
+    box-shadow: 0 0 0 3.2em rgba(239, 68, 68, 0.035), 0 0 0 6.4em rgba(239, 68, 68, 0.02);
+    pointer-events: none;
+  }
+  .title-ring::after {
+    content: ''; position: absolute; inset: 24%;
+    border-radius: 50%; border: 1px dashed rgba(16, 185, 129, 0.18);
+  }
+  .title-inner { display: flex; flex-direction: column; align-items: center; gap: 1.25em; max-width: 46em; }
+  .title-badge {
+    display: inline-flex; align-items: center; gap: 0.7em; padding: 0.5em 1.1em; border-radius: 99em;
+    border: 1px solid rgba(239, 68, 68, 0.42); background: rgba(239, 68, 68, 0.1);
+    font-family: var(--mono); font-size: 0.68em; letter-spacing: 0.1em; color: #fca5a5;
+  }
+  .title-badge .dot { box-shadow: 0 0 0 0.3em rgba(239, 68, 68, 0.15); animation: none; }
+  .title-logo {
+    font-family: var(--display); font-size: 10.5em; line-height: 0.86; font-weight: 800;
+    letter-spacing: 0.06em; color: var(--ink);
+    text-shadow: 0 0.05em 0.4em rgba(239, 68, 68, 0.22), 0 0 0.02em rgba(248, 250, 252, 0.4);
+  }
+  .title-logo span { color: var(--red); }
+  .title-tag { font-size: 1.12em; line-height: 1.55; color: var(--body); max-width: 32em; }
+  .title-tag b { color: var(--ink); font-weight: 600; }
+  .title-meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6em; margin-top: 0.4em; }
+  .title-url { font-family: var(--mono); font-size: 0.9em; color: var(--green); }
+  .title-route { position: absolute; inset: 0; pointer-events: none; opacity: 0.75; }
+  .title-route svg { width: 100%; height: 100%; }
+  .title-foot {
+    position: absolute; left: 3.6em; right: 3.6em; bottom: 2.2em;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 0.62em; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--faint);
+  }
+
+  /* ---- slide 2: novelty ------------------------------------------- */
+  .gap-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9em; }
+  .gap-card { padding: 0.9em 1.2em; display: flex; gap: 1em; align-items: center; overflow: hidden; }
+  .gap-card h3 { font-family: var(--display); font-size: 0.8em; letter-spacing: 0.1em; text-transform: uppercase; color: var(--body); font-weight: 600; margin-bottom: 0.25em; }
+  .gap-card p { font-size: 0.82em; line-height: 1.45; color: var(--body); }
+  .gap-card--now { border-color: rgba(148, 163, 184, 0.24); }
+  .gap-card--setu {
+    border-color: rgba(16, 185, 129, 0.38);
+    background: linear-gradient(120deg, rgba(16, 185, 129, 0.14), transparent 70%), var(--panel);
+  }
+  .gap-card--setu h3 { color: var(--green); }
+  .novelty-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9em; flex: 1; min-height: 0; }
+  .novelty { padding: 1.15em 1.2em 1em; display: flex; flex-direction: column; gap: 0.65em; overflow: hidden; }
+  .novelty::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, var(--red), rgba(239, 68, 68, 0));
+  }
+  .novelty:nth-child(2)::before { background: linear-gradient(90deg, var(--amber), rgba(245, 158, 11, 0)); }
+  .novelty:nth-child(3)::before { background: linear-gradient(90deg, var(--green), rgba(16, 185, 129, 0)); }
+  .novelty__num { font-family: var(--mono); font-size: 0.64em; color: var(--faint); letter-spacing: 0.14em; }
+  .novelty h3 { font-family: var(--display); font-size: 1.05em; color: var(--ink); font-weight: 600; line-height: 1.18; }
+  .novelty p { font-size: 0.8em; line-height: 1.45; }
+  .novelty__art { margin-top: auto; display: flex; flex-wrap: wrap; gap: 0.4em; padding-top: 0.4em; }
+  .mini-ring { display: flex; align-items: center; gap: 0.35em; font-family: var(--mono); font-size: 0.62em; flex-wrap: wrap; }
+
+  /* ---- slide 3: solution ------------------------------------------ */
+  .loop { display: flex; align-items: stretch; gap: 0.35em; }
+  .loop-step {
+    flex: 1; min-width: 0; text-align: center; padding: 0.55em 0.6em 0.5em;
+    font-family: var(--mono); font-size: 0.68em; letter-spacing: 0.03em; color: var(--ink);
+    background: linear-gradient(180deg, rgba(148, 163, 184, 0.12), rgba(148, 163, 184, 0.04));
+    border: 1px solid var(--line-strong);
+    clip-path: polygon(0 0, calc(100% - 0.55em) 0, 100% 50%, calc(100% - 0.55em) 100%, 0 100%, 0.55em 50%);
+    margin-left: -0.28em;
+  }
+  .loop-step:first-child { clip-path: polygon(0 0, calc(100% - 0.55em) 0, 100% 50%, calc(100% - 0.55em) 100%, 0 100%); margin-left: 0; }
+  .loop-step small { display: block; color: var(--faint); font-size: 0.82em; margin-top: 0.15em; }
+  .loop-step:nth-child(1) { color: #fca5a5; }
+  .loop-step:nth-child(3) { color: #fda4af; }
+  .loop-step:nth-child(5) { color: #fcd34d; }
+  .loop-step:nth-child(7) { color: #6ee7b7; }
+  .loop-step:nth-child(9) { color: #6ee7b7; }
+  .loop-step:nth-child(11) { color: #93c5fd; }
+  .loop-arrow { display: none; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9em; flex: 1; min-height: 0; }
+  .flow-panel { padding: 1em; display: flex; flex-direction: column; gap: 0.7em; position: relative; overflow: hidden; }
+  .flow-panel::after {
+    content: ''; position: absolute; right: -0.5em; top: 50%; transform: translateY(-50%);
+    width: 1em; height: 1em; border-top: 2px solid var(--red); border-right: 2px solid var(--red);
+    rotate: 45deg; opacity: 0.6;
+  }
+  .flow-panel:last-child::after { display: none; }
+  .flow-panel h3 { font-family: var(--mono); font-size: 0.64em; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); font-weight: 500; }
+  .flow-panel ul { list-style: none; display: flex; flex-direction: column; gap: 0.5em; }
+  .flow-panel li { display: flex; align-items: center; gap: 0.55em; font-size: 0.8em; line-height: 1.3; color: var(--ink); }
+  .flow-panel li .ic { width: 1.1em; height: 1.1em; color: var(--body); }
+  .boundary {
+    display: flex; align-items: center; gap: 0.7em; padding: 0.7em 1em;
+    border-radius: 0.55em; border: 1px solid rgba(245, 158, 11, 0.35);
+    background: rgba(245, 158, 11, 0.08); font-size: 0.78em; color: #fcd34d;
+  }
+  .boundary .ic { width: 1.15em; height: 1.15em; }
+
+  /* ---- slide 4: PoC ----------------------------------------------- */
+  .poc-badge { display: flex; align-items: center; gap: 0.5em; flex-wrap: wrap; margin-top: 0.7em; }
+  .poc-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 1.1em; flex: 1; min-height: 0; }
+  .metrics { display: flex; flex-direction: column; gap: 0.65em; }
+  .metric { padding: 0.8em 1em; display: flex; align-items: center; gap: 0.9em; overflow: hidden; }
+  .metric__big { font-family: var(--display); font-size: 1.55em; font-weight: 700; color: var(--ink); line-height: 1; white-space: nowrap; }
+  .metric__big small { font-size: 0.5em; color: var(--faint); font-weight: 500; }
+  .metric h3 { font-size: 0.8em; color: var(--ink); font-weight: 600; line-height: 1.25; }
+  .metric p { font-size: 0.68em; color: var(--faint); margin-top: 0.15em; line-height: 1.35; }
+  .metric--red .metric__big { color: #fca5a5; }
+  .metric--green .metric__big { color: #6ee7b7; }
+  .metric--red::before, .metric--green::before {
+    content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--red);
+  }
+  .metric--green::before { background: var(--green); }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.7em; min-height: 0; }
+  .shot { display: flex; flex-direction: column; gap: 0.45em; min-height: 0; }
+  .shot__frame {
+    flex: 1; min-height: 0; border-radius: 0.55em; border: 1px solid var(--line-strong);
+    overflow: hidden; background: #0a1220;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.03), 0 16px 30px -24px #000;
+  }
+  .shot__frame img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .shot figcaption { font-family: var(--mono); font-size: 0.58em; letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+  .shot figcaption b { color: var(--red); }
+
+  /* ---- slide 5: impact -------------------------------------------- */
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.8em; }
+  .stat { padding: 0.95em 1.05em; overflow: hidden; }
+  .stat::after { content: ''; position: absolute; right: -0.6em; bottom: -0.6em; width: 2.4em; height: 2.4em; border-radius: 50%; background: radial-gradient(circle, rgba(239,68,68,.16), transparent 70%); }
+  .stat b { display: block; font-family: var(--display); font-size: 1.85em; font-weight: 700; color: var(--ink); line-height: 1; letter-spacing: -0.03em; }
+  .stat b span { font-size: 0.5em; color: var(--red); }
+  .stat small { display: block; margin-top: 0.4em; font-size: 0.66em; line-height: 1.3; color: var(--faint); }
+  .source-line { font-family: var(--mono); font-size: 0.6em; color: var(--faint); letter-spacing: 0.02em; }
+  .source-line b { color: var(--body); font-weight: 500; }
+  .outcome-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.9em; flex: 1; min-height: 0; }
+  .outcome { padding: 1.1em; display: flex; flex-direction: column; gap: 0.65em; overflow: hidden; }
+  .outcome::after { content: ''; position: absolute; inset: auto 0 0 0; height: 2px; background: linear-gradient(90deg, var(--red), transparent 60%); }
+  .outcome:nth-child(2)::after { background: linear-gradient(90deg, var(--amber), transparent 60%); }
+  .outcome:nth-child(3)::after { background: linear-gradient(90deg, var(--green), transparent 60%); }
+  .outcome h3 { font-family: var(--display); font-size: 0.95em; color: var(--ink); line-height: 1.25; font-weight: 600; }
+  .outcome p { font-size: 0.78em; line-height: 1.45; }
+  .outcome .icon-tile { margin-bottom: auto; }
+
+  /* ---- slide 6: feasibility --------------------------------------- */
+  .adopter-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8em; }
+  .adopter { padding: 0.85em 1em; display: flex; align-items: center; gap: 0.8em; overflow: hidden; }
+  .adopter .icon-tile { width: 2.2em; height: 2.2em; }
+  .adopter b { font-size: 0.82em; color: var(--ink); font-weight: 600; display: block; }
+  .adopter small { font-size: 0.66em; color: var(--faint); }
+  .feas-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: 1em; flex: 1; min-height: 0; }
+  .cost-card { padding: 1.1em; display: flex; flex-direction: column; gap: 0.6em; justify-content: center; overflow: hidden; }
+  .cost-card .big {
+    font-family: var(--display); font-size: 3em; font-weight: 800; line-height: 1;
+    color: var(--green); text-shadow: 0 0 0.4em rgba(16, 185, 129, 0.25);
+  }
+  .cost-card h3 { font-family: var(--display); color: var(--ink); font-size: 1em; font-weight: 600; }
+  .cost-card p { font-size: 0.8em; line-height: 1.45; }
+  .privacy-list { padding: 1.05em 1.15em; display: flex; flex-direction: column; gap: 0.55em; overflow: hidden; }
+  .privacy-list h3 { font-family: var(--mono); font-size: 0.64em; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); font-weight: 500; margin-bottom: 0.15em; }
+  .privacy-item { display: flex; align-items: center; gap: 0.6em; font-size: 0.8em; color: var(--ink); }
+  .privacy-item .ic { width: 1.05em; height: 1.05em; color: var(--green); }
+
+  /* ---- slide 7: scalability --------------------------------------- */
+  .phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1em; flex: 1; min-height: 0; position: relative; }
+  .phases::before { content: ''; position: absolute; left: 8%; right: 8%; top: 2.6em; height: 1px; background: linear-gradient(90deg, var(--green), var(--amber), var(--red)); opacity: 0.4; z-index: 0; }
+  .phase { padding: 1.2em 1.15em 1.05em; display: flex; flex-direction: column; gap: 0.7em; overflow: hidden; }
+  .phase__num { font-family: var(--display); font-size: 2.6em; font-weight: 800; line-height: 1; color: rgba(148, 163, 184, 0.16); }
+  .phase h3 { font-family: var(--display); font-size: 1em; line-height: 1.25; color: var(--ink); font-weight: 600; }
+  .phase p { font-size: 0.78em; line-height: 1.45; }
+  .phase .chip { margin-top: auto; align-self: flex-start; }
+  .phase--1 { border-color: rgba(16, 185, 129, 0.32); }
+  .phase--1 .phase__num { color: rgba(16, 185, 129, 0.4); }
+  .phase--2 { border-color: rgba(245, 158, 11, 0.28); }
+  .phase--2 .phase__num { color: rgba(245, 158, 11, 0.36); }
+  .phase--3 { border-color: rgba(239, 68, 68, 0.28); }
+  .phase--3 .phase__num { color: rgba(239, 68, 68, 0.38); }
+
+  /* ---- slide 8: team ---------------------------------------------- */
+  .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9em; }
+  .member { padding: 1.2em 1em; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 0.5em; overflow: hidden; }
+  .avatar {
+    width: 3.6em; height: 3.6em; border-radius: 50%; display: grid; place-items: center;
+    font-family: var(--display); font-weight: 700; font-size: 1.15em; color: var(--ink);
+    background: radial-gradient(circle at 35% 30%, rgba(239, 68, 68, 0.35), rgba(148, 163, 184, 0.08) 60%);
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 0 0 0.28em rgba(148, 163, 184, 0.05);
+  }
+  .member:nth-child(2) .avatar { background: radial-gradient(circle at 35% 30%, rgba(245, 158, 11, 0.35), rgba(148, 163, 184, 0.08) 60%); }
+  .member:nth-child(3) .avatar { background: radial-gradient(circle at 35% 30%, rgba(16, 185, 129, 0.35), rgba(148, 163, 184, 0.08) 60%); }
+  .member:nth-child(4) .avatar { background: radial-gradient(circle at 35% 30%, rgba(148, 163, 184, 0.4), rgba(148, 163, 184, 0.08) 60%); }
+  .member b { font-family: var(--display); font-size: 1.05em; color: var(--ink); font-weight: 600; }
+  .member small { font-size: 0.68em; color: var(--faint); line-height: 1.4; }
+  .exec-strip { padding: 1em 1.2em; display: flex; align-items: center; gap: 0.6em; flex-wrap: wrap; overflow: hidden; }
+  .exec-strip h3 { font-family: var(--mono); font-size: 0.64em; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); font-weight: 500; width: 100%; }
+  .exec-strip .chip { font-size: 0.66em; }
+
+  /* ---- slide 9: roadmap / limits ---------------------------------- */
+  .end-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 1.1em; flex: 1; min-height: 0; }
+  .col { display: flex; flex-direction: column; gap: 0.65em; min-height: 0; }
+  .col h3 { font-family: var(--mono); font-size: 0.66em; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); font-weight: 500; }
+  .next-item { padding: 0.75em 1em; display: flex; align-items: center; gap: 0.9em; overflow: hidden; }
+  .next-item .n { font-family: var(--mono); font-size: 0.72em; color: var(--red); }
+  .next-item b { font-size: 0.84em; color: var(--ink); font-weight: 600; display: block; }
+  .next-item small { font-size: 0.66em; color: var(--faint); }
+  .limits { padding: 0.95em 1.1em; display: flex; flex-direction: column; gap: 0.5em; }
+  .limits li { list-style: none; display: flex; gap: 0.6em; font-size: 0.74em; line-height: 1.4; }
+  .limits li::before { content: '!'; font-family: var(--mono); color: var(--amber); flex: none; }
+  .credits { font-size: 0.62em; line-height: 1.65; color: var(--faint); }
+  .credits b { color: var(--body); font-weight: 500; }
+
+  /* ---- print ------------------------------------------------------ */
+  @page { size: 1920px 1080px; margin: 0; }
+  @media print {
+    html, body { background: var(--bg); }
+    .deck { gap: 0; padding: 0; display: block; }
+    .slide {
+      width: 1920px !important; height: 1080px !important; aspect-ratio: auto !important;
+      font-size: 19.2px !important; border: 0;
+      page-break-after: always; break-after: page;
+    }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-7.4-7-12a7 7 0 0114 0c0 4.6-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 3.5l3 3-2 3a14 14 0 007 7l3-2 3 3-2.2 2.6c-1.4 1.4-3.4 1.2-6-.2a21.8 21.8 0 01-8.7-8.7C2.2 8.9 2 6.9 3.4 5.5z"/></symbol>
+    <symbol id="i-hospital" viewBox="0 0 24 24"><path d="M4 21V7.5L12 3l8 4.5V21M2 21h20"/><path d="M12 9v6M9 12h6"/><path d="M9 21v-4h6v4"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="3" y="15" width="6" height="6" rx="1"/><path d="M15 15h2v2h-2zM19 15h2M15 19v2M19 19h2v2h-2zM3 12h2M12 3v2M12 8v4M9 12h3M12 12h4M5 12h1"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M2.5 20c.7-4.7 3-6.5 6.5-6.5s5.8 1.8 6.5 6.5M16 5.2a3 3 0 010 5.6M17 13.8c2.6.5 4 2.5 4.5 6.2"/></symbol>
+    <symbol id="i-lying" viewBox="0 0 24 24"><circle cx="6" cy="14.5" r="2.4"/><path d="M8.4 15.7H21M11.5 15.7v-3.2H8.8"/></symbol>
+    <symbol id="i-lungs" viewBox="0 0 24 24"><path d="M12 3v8"/><path d="M9 11c-3.2 0-5.5 3-5.5 6.2 0 2.4 1.7 3.8 4 3.8s3.5-1.6 3.5-4.2V11"/><path d="M15 11c3.2 0 5.5 3 5.5 6.2 0 2.4-1.7 3.8-4 3.8s-3.5-1.6-3.5-4.2V11"/></symbol>
+    <symbol id="i-trapped" viewBox="0 0 24 24"><path d="M3 20h18M5 20V9h14v11"/><circle cx="12" cy="14.5" r="2.2"/><path d="M9 20v-1.8M15 20v-1.8M8 9V6h8v3"/></symbol>
+    <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 3s6.5 7 6.5 11.5a6.5 6.5 0 01-13 0C5.5 10 12 3 12 3z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L20 6.5"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16.5 9"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2.5 12h4l2.2-6 3.8 12 2.4-8 1.6 2h5"/></symbol>
+    <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 20V7M3 16h18v4M21 20v-5H8"/><path d="M7 11h5a2 2 0 012 2v3H7z"/><circle cx="18" cy="9" r="2"/></symbol>
+    <symbol id="i-ambulance" viewBox="0 0 24 24"><path d="M3 16V6h11v10M14 9h3l3 3.1V16h-3"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M8 8.5v4M6 10.5h4M17 12h2"/></symbol>
+    <symbol id="i-broadcast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 000 8.4M16.2 16.2a6 6 0 000-8.4M4.9 4.9a10 10 0 000 14.2M19.1 19.1a10 10 0 000-14.2"/></symbol>
+    <symbol id="i-route" viewBox="0 0 24 24"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H14a4 4 0 000-8H9a4 4 0 010-8h6.5"/></symbol>
+    <symbol id="i-id" viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="3"/><circle cx="8.5" cy="11" r="2.2"/><path d="M5 16.2c.7-1.8 2-2.7 3.5-2.7s2.8.9 3.5 2.7M14 10h4.5M14 13.5h3"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0119 0M6 12.5a9 9 0 0112 0M9.5 16a4.5 4.5 0 015 0"/><circle cx="12" cy="19.5" r=".8"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5S3 15 3 8.7A4.7 4.7 0 0112 6a4.7 4.7 0 019 2.7c0 6.3-9 11.8-9 11.8z"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3"/><rect x="7" y="14" width="10" height="7" rx="1"/><path d="M17 12h.1"/></symbol>
+  </defs>
+</svg>
+
+<main class="deck">
+
+  <!-- ============ 1 · TITLE ================================================= -->
+  <section class="slide slide--title" aria-label="Title slide">
+    <div class="title-ring" aria-hidden="true"></div>
+    <div class="title-route" aria-hidden="true">
+      <svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+        <path d="M-40 840 C 320 800, 540 570, 840 610 S 1340 430, 1980 300" fill="none" stroke="#EF4444" stroke-opacity=".28" stroke-width="3" stroke-dasharray="10 12"/>
+        <path d="M-40 870 C 320 830, 560 620, 860 650 S 1400 470, 1980 340" fill="none" stroke="#10B981" stroke-opacity=".16" stroke-width="2" stroke-dasharray="6 14"/>
+        <circle cx="840" cy="610" r="11" fill="#EF4444" opacity=".6"/>
+        <circle cx="840" cy="610" r="34" fill="none" stroke="#EF4444" stroke-opacity=".28"/>
+        <circle cx="840" cy="610" r="60" fill="none" stroke="#EF4444" stroke-opacity=".12"/>
+        <circle cx="1490" cy="405" r="10" fill="#10B981" opacity=".65"/>
+        <circle cx="1490" cy="405" r="30" fill="none" stroke="#10B981" stroke-opacity=".3"/>
+      </svg>
+    </div>
+    <div class="title-inner">
+      <span class="title-badge"><span class="dot" style="background:#EF4444"></span> Theme 3 · Emergency Care that Saves Crash Victims · IIT Madras Road Safety Hackathon 2027</span>
+      <h1 class="title-logo">SET<span>U</span></h1>
+      <p class="title-tag">Crash-to-Care Alert Carrying <b>Victim Location</b>, <b>Medical ID</b> &amp; <b>Injury Level</b> to the Nearest Trauma-Ready Hospital</p>
+      <div class="title-meta">
+        <span class="chip chip--red"><svg class="ic"><use href="#i-users"/></svg> Team Invictus · Sudharshan · Rohit · Aneesh · Ibrahim</span>
+        <span class="chip chip--green"><svg class="ic"><use href="#i-wifi"/></svg> Live PWA · <span class="title-url">https://sudharshanreddy-bot.github.io/goldenlink/</span></span>
+      </div>
+    </div>
+    <div class="title-foot"><span>Setu · crash-to-care coordination</span><span>Bengaluru · India</span><span>2027</span></div>
+  </section>
+
+  <!-- ============ 2 · NOVELTY =============================================== -->
+  <section class="slide" aria-label="Novelty">
+    <header class="head">
+      <span class="kicker"><i></i> 01 · Novelty &amp; why it matters</span>
+      <h2>The handoff is the gap - <em>not the ambulance.</em></h2>
+    </header>
+    <div class="body">
+      <div class="gap-strip">
+        <div class="gap-card panel gap-card--now">
+          <span class="icon-tile"><svg class="ic"><use href="#i-phone"/></svg></span>
+          <div>
+            <h3>Today · 112 call</h3>
+            <p>Needs a conscious caller who can describe the road. The hospital meets the patient at the door.</p>
+          </div>
+        </div>
+        <div class="gap-card panel gap-card--setu">
+          <span class="icon-tile icon-tile--green"><svg class="ic"><use href="#i-broadcast"/></svg></span>
+          <div>
+            <h3>Setu · coordination layer</h3>
+            <p>Location, medical ID and severity reach the desk first - from a stranger, even if the victim cannot speak.</p>
+          </div>
+        </div>
+      </div>
+      <div class="novelty-grid">
+        <article class="novelty panel">
+          <span class="novelty__num">N · 01</span>
+          <span class="icon-tile icon-tile--red"><svg class="ic"><use href="#i-lying"/></svg></span>
+          <h3>Unconscious &amp; stranger-ready</h3>
+          <p>Dual trigger: phone physics, or a picture-first bystander wizard with zero reading required.</p>
+          <div class="novelty__art">
+            <span class="chip chip--red"><svg class="ic"><use href="#i-bolt"/></svg> impact + 900 ms quiet</span>
+            <span class="chip"><svg class="ic"><use href="#i-route"/></svg> or GPS speed drop</span>
+            <span class="chip"><svg class="ic"><use href="#i-grid"/></svg> tap-only icons</span>
+          </div>
+        </article>
+        <article class="novelty panel">
+          <span class="novelty__num">N · 02</span>
+          <span class="icon-tile icon-tile--amber"><svg class="ic"><use href="#i-clock"/></svg></span>
+          <h3>Closed-loop hospital handshake</h3>
+          <p>A 20-second cancel window, then a 20-second auto-pass if the trauma desk stays silent.</p>
+          <div class="novelty__art">
+            <span class="chip chip--red">20 s cancel</span>
+            <span class="chip">accept / pass</span>
+            <span class="chip chip--green">bay prep</span>
+          </div>
+        </article>
+        <article class="novelty panel">
+          <span class="novelty__num">N · 03</span>
+          <span class="icon-tile icon-tile--green"><svg class="ic"><use href="#i-wifi"/></svg></span>
+          <h3>Zero-hardware offline PWA</h3>
+          <p>Any smartphone. No vehicle sensors, no constant internet, no new hardware.</p>
+          <div class="novelty__art">
+            <span class="chip chip--green">offline shell</span>
+            <span class="chip">Android APK</span>
+            <span class="chip">Windows EXE</span>
+          </div>
+        </article>
+      </div>
+    </div>
+    <footer class="foot"><span><b>Setu</b> · Team Invictus</span><span>Theme 3 · IIT Madras Road Safety Hackathon 2027</span><span class="num">02 / 09</span></footer>
+  </section>
+
+  <!-- ============ 3 · SOLUTION ============================================== -->
+  <section class="slide" aria-label="Solution">
+    <header class="head">
+      <span class="kicker"><i></i> 02 · The solution</span>
+      <h2>One loop, <em>a human at every dangerous step.</em></h2>
+    </header>
+    <div class="body">
+      <div class="loop" aria-label="Six-step coordination loop">
+        <span class="loop-step">Detect<small>physics or icons</small></span>
+        <span class="loop-step">Hold<small>20 s cancel</small></span>
+        <span class="loop-step">Alert<small>nearest trauma desk</small></span>
+        <span class="loop-step">Handshake<small>20 s auto-pass</small></span>
+        <span class="loop-step">Respond<small>bay prepared</small></span>
+        <span class="loop-step">Learn<small>drill log</small></span>
+      </div>
+      <div class="flow">
+        <div class="flow-panel panel">
+          <h3>Input</h3>
+          <ul>
+            <li><svg class="ic"><use href="#i-phone"/></svg> Phone sensors · impact + stop</li>
+            <li><svg class="ic"><use href="#i-users"/></svg> Bystander icon report</li>
+            <li><svg class="ic"><use href="#i-qr"/></svg> Opaque QR Medical ID</li>
+          </ul>
+          <div class="novelty__art"><span class="chip">no account needed</span></div>
+        </div>
+        <div class="flow-panel panel">
+          <h3>Local engine</h3>
+          <ul>
+            <li><svg class="ic"><use href="#i-activity"/></svg> Scenario state machine</li>
+            <li><svg class="ic"><use href="#i-clock"/></svg> Hold · queue · auto-pass</li>
+            <li><svg class="ic"><use href="#i-lock"/></svg> Data stays on the phone</li>
+          </ul>
+          <div class="novelty__art"><span class="chip chip--green">offline-first</span></div>
+        </div>
+        <div class="flow-panel panel">
+          <h3>Care side</h3>
+          <ul>
+            <li><svg class="ic"><use href="#i-hospital"/></svg> Trauma-ready receiving desk</li>
+            <li><svg class="ic"><use href="#i-heart"/></svg> Two-stage triage console</li>
+            <li><svg class="ic"><use href="#i-check"/></svg> Accept / pass / auto-pass</li>
+          </ul>
+          <div class="novelty__art"><span class="chip chip--red">human decision</span></div>
+        </div>
+        <div class="flow-panel panel">
+          <h3>Response</h3>
+          <ul>
+            <li><svg class="ic"><use href="#i-bed"/></svg> Bay prep before arrival</li>
+            <li><svg class="ic"><use href="#i-ambulance"/></svg> Ambulance en route</li>
+            <li><svg class="ic"><use href="#i-id"/></svg> Card before the doors open</li>
+          </ul>
+          <div class="novelty__art"><span class="chip chip--green">handover ready</span></div>
+        </div>
+      </div>
+      <div class="boundary"><svg class="ic"><use href="#i-shield"/></svg><span>Decision-support simulation around 112 &amp; PM RAHAT · never diagnoses · never replaces clinicians</span></div>
+    </div>
+    <footer class="foot"><span><b>Setu</b> · Team Invictus</span><span>Theme 3 · IIT Madras Road Safety Hackathon 2027</span><span class="num">03 / 09</span></footer>
+  </section>
+
+  <!-- ============ 4 · PoC ================================================== -->
+  <section class="slide" aria-label="Current stage and verified results">
+    <header class="head">
+      <span class="kicker"><i></i> 03 · Current stage &amp; verified PoC</span>
+      <h2>Working full-stack prototype, <em>tested.</em></h2>
+      <div class="poc-badge">
+        <span class="chip chip--green"><svg class="ic"><use href="#i-check-circle"/></svg> PWA</span>
+        <span class="chip chip--green">Android APK</span>
+        <span class="chip chip--green">Windows EXE</span>
+        <span class="chip chip--green">Optional Supabase RLS backend</span>
+        <span class="chip chip--red">drill data only</span>
+      </div>
+    </header>
+    <div class="body">
+      <div class="poc-grid">
+        <div class="metrics">
+          <div class="metric panel metric--red">
+            <span class="metric__big">83/83</span>
+            <div>
+              <h3>Automated browser tests passing</h3>
+              <p>Supabase 43/43 · Crash sensor 31/31 · Local mode 9/9</p>
+            </div>
+          </div>
+          <div class="metric panel metric--red">
+            <span class="metric__big">6/6</span>
+            <div>
+              <h3>Crash scenarios detected · 0 missed</h3>
+              <p>Free-fall drop filter + 20 s cancel protection · 1 capped false alarm</p>
+            </div>
+          </div>
+          <div class="metric panel metric--green">
+            <span class="metric__big">100<small> / 100 / 100</small></span>
+            <div>
+              <h3>Lighthouse audit</h3>
+              <p>Accessibility · Best practices · SEO (performance not scored)</p>
+            </div>
+          </div>
+          <div class="metric panel">
+            <span class="metric__big">2</span>
+            <div>
+              <h3>Devices, one handshake</h3>
+              <p>Phone alert accepted at the laptop desk in ~12 s · live Supabase project</p>
+            </div>
+          </div>
+        </div>
+        <div class="shots">
+          <figure class="shot">
+            <div class="shot__frame"><img src="screenshots/crash-alert.png" alt="Crash alert with the 20-second cancel window"></div>
+            <figcaption><b>01</b> · Crash alert · 20 s window</figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="shot__frame"><img src="screenshots/hospital-handshake.png" alt="Hospital desk accepting the incoming alert"></div>
+            <figcaption><b>02</b> · Hospital handshake desk</figcaption>
+          </figure>
+          <figure class="shot">
+            <div class="shot__frame"><img src="screenshots/triage.png" alt="Two-stage triage console"></div>
+            <figcaption><b>03</b> · Two-stage triage console</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+    <footer class="foot"><span><b>Setu</b> · Team Invictus</span><span>Theme 3 · IIT Madras Road Safety Hackathon 2027</span><span class="num">04 / 09</span></footer>
+  </section>
+
+  <!-- ============ 5 · IMPACT =============================================== -->
+  <section class="slide" aria-label="Road safety impact and evidence">
+    <header class="head">
+      <span class="kicker"><i></i> 04 · Road safety impact &amp; evidence</span>
+      <h2>Seconds on the handoff, <em>every crash.</em></h2>
+    </header>
+    <div class="body">
+      <div class="stat-row">
+        <div class="stat panel"><b>4,87,707</b><small>road accidents in India · 2024</small></div>
+        <div class="stat panel"><b>1,77,175</b><small>people killed · 4,71,441 injured</small></div>
+        <div class="stat panel"><b>36.6<span>%</span></b><small>of deaths on National Highways · 2.1% of road length</small></div>
+        <div class="stat panel"><b>46.2<span>%</span></b><small>of the dead were two-wheeler riders</small></div>
+      </div>
+      <p class="source-line">Source: <b>MoRTH, Road Accidents in India 2024</b> (Transport Research Wing) - every figure checked against the report.</p>
+      <div class="outcome-grid">
+        <article class="outcome panel">
+          <span class="icon-tile icon-tile--red"><svg class="ic"><use href="#i-clock"/></svg></span>
+          <h3>Blind time cut from the ambulance door to seconds</h3>
+          <p>The hospital sees victim count, severity and the medical card while the crew is still moving.</p>
+        </article>
+        <article class="outcome panel">
+          <span class="icon-tile icon-tile--amber"><svg class="ic"><use href="#i-users"/></svg></span>
+          <h3>What the desk knows before arrival</h3>
+          <p>Blood group, allergies, victim count and capacity-aware split suggestions from sample beds.</p>
+        </article>
+        <article class="outcome panel">
+          <span class="icon-tile icon-tile--green"><svg class="ic"><use href="#i-printer"/></svg></span>
+          <h3>Evidence loop you can export</h3>
+          <p>Impact &amp; drill log exports CSV metrics: manual 112 handoff vs Setu.</p>
+        </article>
+      </div>
+    </div>
+    <footer class="foot"><span><b>Setu</b> · Team Invictus</span><span>Theme 3 · IIT Madras Road Safety Hackathon 2027</span><span class="num">05 / 09</span></footer>
+  </section>
+
+  <!-- ============ 6 · FEASIBILITY ========================================== -->
+  <section class="slide" aria-label="Feasibility, privacy and pilot readiness">
+    <header class="head">
+      <span class="kicker"><i></i> 05 · Feasibility, privacy &amp; pilot readiness</span>
+      <h2>Existing phones, <em>existing emergency system.</em></h2>
+    </header>
+    <div class="body">
+      <div class="adopter-row">
+        <div class="adopter panel"><span class="icon-tile icon-tile--red"><svg class="ic"><use href="#i-phone"/></svg></span><div><b>State emergency services</b><small>112 / PM RAHAT coordination context</small></div></div>
+        <div class="adopter panel"><span class="icon-tile icon-tile--green"><svg class="ic"><use href="#i-hospital"/></svg></span><div><b>Trauma hospital desks</b><small>receiving, accept/pass, bay prep</small></div></div>
+        <div class="adopter panel"><span class="icon-tile icon-tile--amber"><svg class="ic"><use href="#i-route"/></svg></span><div><b>Highway patrol &amp; riders</b><small>everyday two-wheeler users</small></div></div>
+      </div>
+      <div class="feas-grid">
+        <div class="cost-card panel">
+          <span class="big">₹0</span>
+          <h3>Hardware cost per vehicle</h3>
+          <p>Runs on the smartphone people already carry - browser/PWA, APK or EXE. Optional Supabase free or low-tier cloud for the shared desk.</p>
+          <div class="novelty__art">
+            <span class="chip chip--green">no sensors to install</span>
+            <span class="chip">no per-vehicle unit</span>
+          </div>
+        </div>
+        <div class="privacy-list panel">
+          <h3>Responsible by design</h3>
+          <div class="privacy-item"><svg class="ic"><use href="#i-qr"/></svg> Opaque QR card ID · no name on the tag</div>
+          <div class="privacy-item"><svg class="ic"><use href="#i-lock"/></svg> Local-first storage · data stays on the phone</div>
+          <div class="privacy-item"><svg class="ic"><use href="#i-shield"/></svg> Strict Content-Security-Policy</div>
+          <div class="privacy-item"><svg class="ic"><use href="#i-check"/></svg> Consent-gated row-level-security cloud sync</div>
+          <div class="privacy-item"><svg class="ic"><use href="#i-download"/></svg> One-tap “Delete all app data”</div>
+        </div>
+      </div>
+    </div>
+    <footer class="foot"><span><b>Setu</b> · Team Invictus</span><span>Theme 3 · IIT Madras Road Safety Hackathon 2027</span><span class="num">06 / 09</span></footer>
+  </section>
+
+  <!-- ============ 7 · SCALABILITY ========================================== -->
+  <section class="slide" aria-label="Scalability">
+    <header class="head">
+      <span class="kicker"><i></i> 06 · Scalability beyond one location</span>
+      <h2>One corridor first, <em>then the state.</em></h2>
+    </header>
+    <div class="body">
+      <div class="phases">
+        <article class="phase panel phase--1">
+          <span class="phase__num">01</span>
+          <h3>Campus &amp; Bengaluru highway corridor pilot</h3>
+          <p>Controlled drill testing with local trauma centres, one hospital desk and one crew.</p>
+          <span class="chip chip--green">drills only · measurable</span>
+        </article>
+        <article class="phase panel phase--2">
+          <span class="phase__num">02</span>
+          <h3>District 112 &amp; ambulance integration</h3>
+          <p>API hook into state emergency dispatch and hospital bed registries, with staff accounts.</p>
+          <span class="chip">authenticated staff · no anon writes</span>
+        </article>
+        <article class="phase panel phase--3">
+          <span class="phase__num">03</span>
+          <h3>Statewide / national PM RAHAT layer</h3>
+          <p>Offline-capable PWA with regional icon sets scales across rural and urban highways.</p>
+          <span class="chip chip--red">regional UI · low bandwidth</span>
+        </article>
+      </div>
+      <p class="source-line">The same icon-first flow works where literacy, language or bandwidth is the constraint - <b>no new hardware in any phase.</b></p>
+    </div>
+    <footer class="foot"><span><b>Setu</b> · Team Invictus</span><span>Theme 3 · IIT Madras Road Safety Hackathon 2027</span><span class="num">07 / 09</span></footer>
+  </section>
+
+  <!-- ============ 8 · TEAM ================================================= -->
+  <section class="slide" aria-label="Team Invictus">
+    <header class="head">
+      <span class="kicker"><i></i> 07 · Team Invictus</span>
+      <h2>Four first-years, <em>one working system.</em></h2>
+    </header>
+    <div class="body">
+      <div class="team-grid">
+        <div class="member panel"><span class="avatar">S</span><b>Sudharshan</b><small>1st-year engineering student · Bengaluru</small></div>
+        <div class="member panel"><span class="avatar">R</span><b>Rohit</b><small>1st-year engineering student · Bengaluru</small></div>
+        <div class="member panel"><span class="avatar">A</span><b>Aneesh</b><small>1st-year engineering student · Bengaluru</small></div>
+        <div class="member panel"><span class="avatar">I</span><b>Ibrahim</b><small>1st-year engineering student · Bengaluru</small></div>
+      </div>
+      <div class="exec-strip panel">
+        <h3>Built by the team</h3>
+        <span class="chip chip--green">Vanilla JS offline PWA</span>
+        <span class="chip chip--green">Physics-based accelerometer engine</span>
+        <span class="chip chip--green">Android APK</span>
+        <span class="chip chip--green">Windows EXE</span>
+        <span class="chip chip--green">Automated test suites</span>
+        <span class="chip">Supabase RLS backend</span>
+      </div>
+    </div>
+    <footer class="foot"><span><b>Setu</b> · Team Invictus</span><span>Theme 3 · IIT Madras Road Safety Hackathon 2027</span><span class="num">08 / 09</span></footer>
+  </section>
+
+  <!-- ============ 9 · ROADMAP / LIMITS / CREDITS =========================== -->
+  <section class="slide" aria-label="Roadmap, honest limits and credits">
+    <header class="head">
+      <span class="kicker"><i></i> 08 · Roadmap, honest limits &amp; credits</span>
+      <h2>What comes next, <em>and what is still unproven.</em></h2>
+    </header>
+    <div class="body">
+      <div class="end-grid">
+        <div class="col">
+          <h3>Next steps &amp; support needed</h3>
+          <div class="next-item panel"><span class="n">01</span><div><b>Official 112 / PM RAHAT sandbox API access</b><small>support needed · integration sandbox</small></div></div>
+          <div class="next-item panel"><span class="n">02</span><div><b>Field validation with ambulance crews</b><small>support needed · pilot partner</small></div></div>
+          <div class="next-item panel"><span class="n">03</span><div><b>320 px &amp; low-end device calibration</b><small>support needed · test devices</small></div></div>
+          <div class="next-item panel"><span class="n">04</span><div><b>10-drill manual-vs-app protocol</b><small>one hospital, one corridor, real timings</small></div></div>
+        </div>
+        <div class="col">
+          <h3>Honest limits</h3>
+          <ul class="limits panel">
+            <li>All people, hospitals and drills are sample simulation data - not real patients.</li>
+            <li>No integration with 112, PM RAHAT, hospitals or ambulances; no real dispatch.</li>
+            <li>Phone crash detection is heuristic and placement-dependent; triage rules are demo rules, not clinically validated.</li>
+            <li>Lighthouse performance and a real 320 px viewport check remain unverified.</li>
+          </ul>
+          <h3>Open-source credits</h3>
+          <p class="credits">
+            <b>MoRTH</b> Road Accidents in India 2024 · <b>Kazuhiko Arase</b> QR Code Generator (MIT) ·
+            <b>Capacitor</b> (MIT) · <b>Supabase</b> (Apache-2.0) · <b>Kenney Car Kit</b> (CC0) ·
+            <b>Poly Haven</b> “Asphalt 02” (CC0) · <b>Google Fonts</b> (SIL OFL).
+          </p>
+        </div>
+      </div>
+    </div>
+    <footer class="foot"><span><b>Setu</b> · Team Invictus</span><span>Theme 3 · IIT Madras Road Safety Hackathon 2027</span><span class="num">09 / 09</span></footer>
+  </section>
+
+</main>
+</body>
+</html>
