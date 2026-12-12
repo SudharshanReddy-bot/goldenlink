@@ -23,7 +23,7 @@ order by sort_order, id;
 -- Every table that carries patient or operational data must have RLS on.
 select relname, relrowsecurity as rls_enabled
 from pg_class
-where schemaname = 'public'
+where relnamespace = 'public'::regnamespace
   and relname in ('hospitals', 'medical_profiles', 'incidents', 'drill_logs',
                   'cost_settings', 'staff', 'audit_log')
 order by relname;
