@@ -55,12 +55,19 @@ exist. What this prototype adds:
 
 ## Sourced evidence
 
-Figures are as displayed in the app; verify them against the official
-reports before quoting.
+Three figures were checked in MoRTH's *Annual Report 2024-25* (chapter VII,
+Road Safety, 7.3.3), whose latest *Road Accidents in India* data is calendar
+year 2022: **4,61,312 road accidents, 4,43,366 people injured and 1,68,491
+deaths**. In the same data, two-wheelers accounted for 44.5% of road deaths
+and pedestrians 19.5%, with accident severity at 36.5 deaths per 100
+accidents. The app's 2024 figures (1,77,175 deaths, 36.6% National Highway
+share) come from the later *Road Accidents in India 2024* release as cited
+in press and secondary summaries, and are labelled as MoRTH 2024 in the app.
 
 | Source | Used for | Link |
 | --- | --- | --- |
-| MoRTH, *Road Accidents in India 2024* | road deaths, two-wheeler share, National Highway share | <https://morth.nic.in/> |
+| MoRTH, *Annual Report 2024-25* | accidents, injuries, deaths, two-wheeler and pedestrian share (calendar year 2022) | [TODO: me] |
+| MoRTH, *Road Accidents in India 2024* | 2024 figures displayed in the app | [TODO: me] |
 | 112 / ERSS | the real emergency fallback | <https://112.gov.in/> |
 | PM RAHAT (MoRTH) | cashless road-accident treatment context | <https://morth.nic.in/> |
 | Shock-index literature | triage prompt (decision support only) | <https://pubmed.ncbi.nlm.nih.gov/?term=shock+index+trauma+review> |
