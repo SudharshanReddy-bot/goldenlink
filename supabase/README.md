@@ -36,6 +36,9 @@ directly from `assets/js/backend.js`.
 
 ## 3. Try the multi-device demo
 
+Phone → laptop walkthrough (timestamps, RLS check, mobile data):
+[`docs/TWO-DEVICE.md`](../docs/TWO-DEVICE.md).
+
 Open the app in **two browser windows** (or two tabs):
 
 1. **Window A → Live demo:** load a scenario, press *Crash sensor*, then
