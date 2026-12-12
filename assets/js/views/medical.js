@@ -481,7 +481,9 @@
     },
     'auth-signout': async () => {
       await GL.backend.signOut();
-      GL.toast('Signed out. The card stays in this browser only.', { type: 'info' });
+      GL.toast(GL.backend && GL.backend.mode === 'supabase'
+        ? 'Signed out. The card stays in this browser; drill data goes to the shared demo database.'
+        : 'Signed out. The card stays in this browser only.', { type: 'info' });
       GL.render();
     },
     'auth-sync-now': async (data, btn) => {

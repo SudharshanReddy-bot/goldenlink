@@ -147,6 +147,9 @@ check("safety checklist has voice controls",
 check("multi-victim split is decision support with a confirm step",
       "suggestSplit" in store and "hospital-confirm-split" in hospital_js and
       "decision support" in hospital_js and "A person must confirm" in hospital_js)
+check("drill-data messages follow the backend mode",
+      "drillsShared" in read("assets/js/util.js") and
+      "Drill data, including location and names" in read("assets/js/util.js"))
 check("CSP meta present", "Content-Security-Policy" in index)
 check("no inline scripts in index.html", not re.search(r"<script(?![^>]*src=)[^>]*>", index))
 check("theme boot is external", "assets/js/theme-boot.js" in index)

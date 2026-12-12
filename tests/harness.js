@@ -55,6 +55,8 @@
       assert('local cost saved', GL.store.state.cost.vehicles === 250);
       await sleep(200);
       assert('local mode makes zero fetch calls', mock.calls.length === 0, mock.calls.length + ' calls');
+      assert('local mode keeps the no-send copy',
+        !GL.util.drillsShared() && GL.util.drillHandling('No data is sent anywhere.') === 'No data is sent anywhere.');
       return finish();
     }
 
@@ -62,6 +64,9 @@
     assert('backend mode is supabase', GL.backend.mode === 'supabase', GL.backend.mode);
     assert('hospitals loaded from mock', GL.backend.status().hospitals === 4, GL.backend.status().hospitals);
     assert('fetch used for hospitals', mock.count('GET', 'hospitals') >= 1);
+    assert('supabase mode says drill data is shared',
+      GL.util.drillsShared() && /shared demo database/.test(GL.util.drillHandling('x')) &&
+      /location and names/.test(GL.util.drillHandling('x')));
 
     // Phase 2 negative: cancelling in the window sends nothing.
     GL.store.reset();

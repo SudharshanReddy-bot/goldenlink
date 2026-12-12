@@ -266,7 +266,7 @@
           <button class="btn btn--ghost" type="button" data-action="demo-cancel">${icon('x')} I'm okay</button>
           <button class="btn btn--danger" type="button" data-action="demo-send-now">Send now ${icon('arrow-right')}</button>
         </div>
-        <p class="response__micro">${icon('shield')} No alert leaves this phone until the window closes.</p>
+        <p class="response__micro">${icon('shield')} No alert is sent until the window closes.</p>
       </div>`;
   };
 
@@ -602,7 +602,7 @@
           </div>
           <span class="tag tag--tiny ${live ? 'tag--green' : s.supported ? 'tag--gold' : 'tag--red'}" data-sensor-state>${stateLabel}</span>
         </div>
-        <p class="sensor-card__hint">The accelerometer waits for a hard impact <b>and</b> a stop signature (or a GPS speed drop) before starting the 20-second cancel window. Detection only runs while this app is open. On iPhone tap Enable to grant motion access; on Android use the hosted HTTPS link or the APK. On a laptop, Simulate jerk and Shake test run the same detection code. Nothing leaves this device.</p>
+        <p class="sensor-card__hint">The accelerometer waits for a hard impact <b>and</b> a stop signature (or a GPS speed drop) before starting the 20-second cancel window. Detection only runs while this app is open. On iPhone tap Enable to grant motion access; on Android use the hosted HTTPS link or the APK. On a laptop, Simulate jerk and Shake test run the same detection code. ${U.drillHandling('Nothing leaves this device.')}</p>
         <div class="sensor-meter">
           <div class="sensor-meter__row"><span>Live acceleration</span><b class="mono" data-sensor-mag>${s.lastMag.toFixed(2)}g</b></div>
           <div class="sensor-meter__track" aria-hidden="true"><i data-sensor-bar style="width:${pct}%"></i></div>
@@ -618,7 +618,7 @@
           <button class="btn btn--ghost btn--tiny" type="button" data-action="demo-sensor-shake">Shake test</button>
           ${[1.5, 2.2, 3, 4].map((v) => `<button class="chip ${Math.abs(s.threshold - v) < 0.05 ? 'is-active' : ''}" type="button" data-action="demo-sensor-threshold" data-value="${v}">${v.toFixed(1)}g</button>`).join('')}
         </div>
-        <p class="sensor-card__note" data-sensor-note aria-live="polite">${esc(s.reason || 'Impact + stop detected on this device. No data is sent anywhere.')}</p>
+        <p class="sensor-card__note" data-sensor-note aria-live="polite">${esc(s.reason || U.drillHandling('Impact + stop detected on this device. No data is sent anywhere.'))}</p>
       </section>`;
   };
 
@@ -632,7 +632,7 @@
         <div>
           <p class="eyebrow"><span class="dot dot--live"></span> Command · sandbox</p>
           <h1>Run a crash, end to end.</h1>
-          <p>Pick who is travelling, choose the road, trigger the alert. This is a simulation — no real calls, nothing saved to a hospital.</p>
+          <p>Pick who is travelling, choose the road, trigger the alert. This is a simulation - no real calls, ${U.drillsShared() ? 'drill data, including location and names, goes to a shared demo database, not a hospital' : 'nothing saved to a hospital'}.</p>
         </div>
         <div class="page-heading__meta">
           <span class="mono demo-date">LIVE SANDBOX · ${new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }).toUpperCase()}</span>
@@ -663,7 +663,7 @@
           <div class="roster">${rosterHTML()}</div>
           <button class="add-person" type="button" data-action="demo-add-pax" ${GL.store.isBusy() ? 'disabled' : ''}>${icon('plus')} Add a person</button>
           <p class="people-card__foot">${icon('lock')} Consent-based. ${GL.backend && GL.backend.mode === 'supabase'
-            ? 'Drill alerts sync to Supabase when connected (sample people only). Your Medical ID card syncs only when signed in + consent on.'
+            ? 'Drill data, including location and names, goes to a shared demo database. Your Medical ID card syncs only when signed in + consent on.'
             : 'Sample data stays in this browser.'}</p>
         </section>
 

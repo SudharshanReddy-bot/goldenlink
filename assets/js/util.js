@@ -343,9 +343,16 @@
     }
   };
 
+  /* Where drill data goes, for UI copy. Lazy on purpose: backend.js may load
+     after util.js, and the test pages load util without a backend at all. */
+  const drillsShared = () => Boolean(GL.backend && GL.backend.mode === 'supabase');
+  const drillHandling = (localText) => drillsShared()
+    ? 'Drill data, including location and names, goes to a shared demo database.'
+    : localText;
+
   GL.util = {
     $, $$, esc, clamp, icon, fmtNumber, fmtMoney, fmtSecs, fmtDuration, fmtDate, fmtClock,
     relative, getPath, setPath, debounce, uid, initials, firstName, parseAge, storage,
-    qrDataUrl, downloadFile, prefersReducedMotion
+    qrDataUrl, downloadFile, prefersReducedMotion, drillsShared, drillHandling
   };
 })(window.GL = window.GL || {});

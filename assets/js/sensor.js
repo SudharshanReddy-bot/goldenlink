@@ -532,7 +532,12 @@
     const tag = document.querySelector('[data-sensor-state]');
     if (tag) tag.textContent = state.listening ? 'Listening' : supported ? 'Ready' : 'Unavailable';
     const note = document.querySelector('[data-sensor-note]');
-    if (note) note.textContent = state.reason || 'Impact + stop detected on this device. No data is sent anywhere.';
+    if (note) {
+      const sent = (GL.backend && GL.backend.mode === 'supabase')
+        ? 'Impact + stop detected. Drill data, including location and names, goes to a shared demo database.'
+        : 'Impact + stop detected on this device. No data is sent anywhere.';
+      note.textContent = state.reason || sent;
+    }
   }
 
   GL.sensor = {

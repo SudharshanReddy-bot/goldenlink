@@ -197,7 +197,7 @@ Assets: the medical profile (blood group, allergies, medicines, conditions, cont
 ## Results
 
 Verified in this repository (re-run before submitting):
-- Browser suites, all passing: Supabase backend **39/39**, local mode **8/8**, crash sensor **31/31**.
+- Browser suites, all passing: Supabase backend **40/40**, local mode **9/9**, crash sensor **31/31**.
 - Static checks (`tests/check_project.py`): all passing (security, RLS, package contents).
 - Sensor regression (`tests/sensor_test.py`): **6/6 crash scenarios detected, 0 missed**, false alarms within the stated cap of 1 (the known case is a dropped phone, which is flagged as free fall and protected by the cancel window). CSV replay on the synthetic fixture triggers correctly.
 - All 8 views render without console errors (browser sweep).

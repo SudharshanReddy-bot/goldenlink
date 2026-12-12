@@ -390,7 +390,7 @@
             <dt>Hospitals</dt><dd>${hospitalCount} sample sites</dd>
             <dt>Backend</dt><dd>Not connected</dd>
           </dl>
-          <p class="modal-note">${icon('lock')} In local mode nothing leaves this browser. Once Supabase is connected (Phases 2–6), drill incidents, drill logs and pilot costs sync automatically — and the medical profile syncs only when you are signed in <b>and</b> consent is on.</p>
+          <p class="modal-note">${icon('lock')} Nothing leaves this browser in local mode. Connect Supabase in <code>config.js</code> to share drill data - and the medical profile syncs only when you are signed in <b>and</b> consent is on.</p>
           <div class="modal-actions">
             <button class="btn btn--ghost" type="button" data-close-modal>Close</button>
           </div>
@@ -429,7 +429,7 @@
           <dt>Last check</dt><dd>${source.lastCheck ? esc(U.fmtDate(source.lastCheck)) : 'Not yet'}</dd>
         </dl>
         ${error}
-        <p class="modal-note">${icon('info')} Live now: hospitals (read), drill incidents (create / accept / pass / arrive), drill logs, pilot costs and — only when signed in with consent on — your medical profile. Writes that fail offline queue locally and retry. Sign in from the Medical ID page.</p>
+        <p class="modal-note">${icon('info')} Drill data, including location and names, goes to a shared demo database. Live now: hospitals (read), drill incidents (create / accept / pass / arrive), drill logs, pilot costs and - only when signed in with consent on - your medical profile. Writes that fail offline queue locally and retry. Sign in from the Medical ID page.</p>
         <div class="modal-actions">
           <button class="btn btn--ghost" type="button" data-close-modal>Close</button>
           <button class="btn btn--primary" type="button" data-action="backend-retry">${icon('refresh')} Recheck connection</button>
