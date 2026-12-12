@@ -203,6 +203,20 @@
       });
     }
 
+    // Install prompt + offline banner.
+    window.addEventListener('beforeinstallprompt', (event) => {
+      event.preventDefault();
+      GL.installPrompt = event;
+      const btn = document.querySelector('[data-action="install-app"]');
+      if (btn) btn.hidden = false;
+    });
+    const updateNetBanner = () => {
+      const banner = document.querySelector('[data-net-banner]');
+      if (banner) banner.hidden = navigator.onLine;
+    };
+    window.addEventListener('online', updateNetBanner);
+    window.addEventListener('offline', updateNetBanner);
+
     // The demo clock: phases, countdowns and the ambulance.
     window.setInterval(() => {
       try {

@@ -218,3 +218,23 @@
   .notice__status { order: 5; }
   .kpi__body > small { white-space: normal; }
 }
+
+/* ---- bay radar + bed map ------------------------------------------ */
+.bay-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; margin-bottom: 12px; }
+.bay-tile { border: 1px solid var(--line); border-radius: 8px; padding: 8px 9px; background: var(--panel-2); display: grid; gap: 2px; }
+.bay-tile b { font-family: var(--font-mono); font-size: 12px; }
+.bay-tile span { font-size: 8px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--faint); }
+.bay-tile--free { border-color: color-mix(in srgb, var(--green) 35%, transparent); background: var(--green-soft); }
+.bay-tile--free span { color: var(--green); }
+.bay-tile--incoming { border-color: color-mix(in srgb, var(--red) 45%, transparent); background: var(--red-soft); animation: bayPulse 1.6s ease-in-out infinite; }
+.bay-tile--incoming span { color: var(--red); }
+.bay-tile--occupied { opacity: 0.75; }
+.bed-map { display: grid; gap: 5px; }
+.bed-row { display: grid; grid-template-columns: 54px 1fr; gap: 8px; align-items: center; }
+.bed-row > span { font-family: var(--font-mono); font-size: 8px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); }
+.bed-cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(10px, 1fr)); gap: 3px; }
+.bed { height: 10px; border-radius: 2px; border: 1px solid var(--line); background: var(--panel-3); }
+.bed.is-full { background: color-mix(in srgb, var(--amber) 55%, var(--panel-3)); border-color: color-mix(in srgb, var(--amber) 45%, transparent); }
+.bay-note { margin-top: 10px; display: flex; gap: 6px; align-items: flex-start; font-size: 9px; color: var(--faint); }
+.bay-note .ic { width: 12px; height: 12px; flex: none; margin-top: 1px; }
+@keyframes bayPulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 12%, transparent); } }

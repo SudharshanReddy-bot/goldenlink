@@ -178,6 +178,8 @@
               <span>Real emergency</span>
               <b>112</b>
             </button>
+            <button class="icon-btn" type="button" data-action="install-app" aria-label="Install this app" title="Install this app" ${GL.installPrompt ? '' : 'hidden'}>${icon('download')}</button>
+            <button class="icon-btn" type="button" data-action="voice-toggle" aria-pressed="false" aria-label="Toggle voice guidance" title="Voice guidance">${icon('wave')}</button>
             <button class="icon-btn" type="button" data-theme-toggle data-action="toggle-theme" aria-label="Toggle theme">${icon(themeIcon())}</button>
             <a href="#medical" data-view="medical" class="topbar__profile">
               <span class="avatar" data-profile-initials>${esc(initials)}</span>
@@ -190,6 +192,7 @@
           </div>
         </header>
         <main class="page" id="view" tabindex="-1"></main>
+        <div class="net-banner" data-net-banner role="status" ${navigator.onLine ? 'hidden' : ''}>Offline - the app still works; queued writes sync when you reconnect.</div>
         <footer class="app-footer">
           <p><b>Setu</b> is a concept demo. It does not connect to real emergency services. In an emergency, call <b>112</b>.</p>
           <p>Built around the 112 &amp; PM RAHAT ecosystem · Sample data only · <span class="mono">v${esc((window.GL_CONFIG && window.GL_CONFIG.version) || 'dev')}</span></p>
@@ -559,6 +562,24 @@
     'toggle-sidebar': () => toggleSidebar(),
     'close-sidebar': () => document.body.classList.remove('sidebar-open'),
     'toggle-theme': () => GL.theme.toggle(),
+    'voice-toggle': (data, btn) => {
+      if (!GL.voice) {
+        GL.toast('Voice guidance is not available.', { type: 'info' });
+        return;
+      }
+      const on = GL.voice.isEnabled();
+      if (on) GL.voice.disable(); else GL.voice.enable();
+      if (btn) btn.setAttribute('aria-pressed', on ? 'false' : 'true');
+      GL.toast(on ? 'Voice guidance off.' : 'Voice guidance on.', { type: 'info', duration: 1800 });
+    },
+    'install-app': () => {
+      if (GL.installPrompt && typeof GL.installPrompt.prompt === 'function') {
+        GL.installPrompt.prompt();
+        GL.installPrompt = null;
+        return;
+      }
+      GL.toast('Use your browser menu: Install app / Add to Home screen.', { type: 'info', duration: 3600 });
+    },
     'open-emergency': () => openEmergency(),
     'backend-info': () => openBackendInfo(),
     'backend-retry': (data, btn) => {

@@ -1183,3 +1183,37 @@ body.intro-open { overflow: hidden; }
     animation: none; opacity: 1; stroke-dashoffset: 0;
   }
 }
+
+/* ---- network banner ------------------------------------------------- */
+.net-banner {
+  position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 120;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 7px 14px; border-radius: 8px;
+  background: var(--amber-soft);
+  border: 1px solid color-mix(in srgb, var(--amber) 38%, transparent);
+  color: var(--ink); font-size: 10.5px; font-weight: 500;
+  box-shadow: var(--shadow-soft);
+}
+.net-banner[hidden] { display: none; }
+
+/* ---- high contrast -------------------------------------------------- */
+@media (prefers-contrast: more) {
+  :root {
+    --line: rgba(219, 235, 248, 0.28);
+    --line-strong: rgba(219, 235, 248, 0.5);
+    --muted: #b9c8d4;
+    --faint: #9fb0be;
+  }
+  :root[data-theme='light'] {
+    --line: #94a3b8;
+    --line-strong: #475569;
+    --muted: #334155;
+    --faint: #475569;
+  }
+  :focus-visible { outline-width: 3px; }
+  .card, .tag, .btn { border-width: 2px; }
+  .btn--ghost { border-color: var(--line-strong); }
+}
+@media (forced-colors: active) {
+  .btn, .card, .tag { border: 1px solid ButtonText; }
+}

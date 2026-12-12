@@ -1,0 +1,38 @@
+/* Option 1 - Cinema Ultra.
+   Optional film treatment for the 3D view. Load AFTER the app styles:
+     <link rel="stylesheet" href="labs/cinema-ultra.css">
+   Nothing else changes; remove the link to go back. */
+
+.c3d-frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgba(2, 5, 9, 0.55), transparent 10%, transparent 90%, rgba(2, 5, 9, 0.6)),
+    radial-gradient(ellipse at center, transparent 52%, rgba(2, 5, 9, 0.5) 100%);
+}
+
+.c3d-frame::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.05;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.6) 0 1px, transparent 1px 3px);
+  animation: c3dScan 9s linear infinite;
+}
+
+.c3d-canvas {
+  filter: saturate(1.06) contrast(1.04);
+}
+
+@keyframes c3dScan {
+  to { background-position: 0 300px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c3d-frame::before { animation: none; }
+}

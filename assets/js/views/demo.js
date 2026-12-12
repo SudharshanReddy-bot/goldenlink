@@ -646,6 +646,13 @@
         <p><b>Is there heavy bleeding?</b><span>Blood that will not stop.</span></p>
         <div class="seg seg--3">${['Yes', 'No', 'Not sure'].map((v) => choice('bleeding', v, wizardState.bleeding)).join('')}</div>
       </div>
+      <div class="wizard-q">
+        <p><b>Medical card QR</b><span>Optional - photograph the card to pull its ID.</span></p>
+        <label class="btn btn--ghost btn--tiny wizard-scan">
+          ${icon('qr')} Scan card QR
+          <input type="file" accept="image/*" capture="environment" data-bystander-qr hidden>
+        </label>
+      </div>
       <label class="field">
         <span>Anything else the crew should know? <small>optional</small></span>
         <input type="text" data-wizard-note placeholder="e.g. head injury, trapped leg" value="${esc(wizardState.note)}" maxlength="140">
@@ -732,7 +739,56 @@
     if (field) wizardState.note = field.value;
   };
 
+  /* Optional QR read from a card photo: uses the browser's Barcode Detector
+     when available and degrades to a clear message otherwise. */
+  const decodeCard = (file) => {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = async () => {
+      URL.revokeObjectURL(url);
+      if (!('BarcodeDetector' in window)) {
+        GL.toast('QR scanning is not supported in this browser. Enter details manually.', { type: 'warning' });
+        return;
+      }
+      try {
+        const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+        const codes = await detector.detect(img);
+        if (!codes.length) {
+          GL.toast('No QR code found. Try a clearer photo.', { type: 'warning' });
+          return;
+        }
+        const text = String(codes[0].rawValue || '');
+        const id = (text.match(/id\/([A-Za-z0-9-]+)/) || [])[1] || text.slice(0, 32);
+        const profile = GL.store.state.profile;
+        if (id && profile.id && id === profile.id) {
+          wizardState.note = `Card ${id} · matches the saved medical card on this device`;
+          GL.toast(`Card ${id} loaded from this device.`, { type: 'success' });
+        } else {
+          wizardState.note = `Card ${id || 'unknown'} · not on this device, continuing as unknown patient`;
+          GL.toast('Unknown card. Continuing as an unknown patient.', { type: 'info' });
+        }
+        renderWizard();
+      } catch (err) {
+        GL.toast('The QR code could not be read.', { type: 'error' });
+      }
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); GL.toast('That image could not be opened.', { type: 'error' }); };
+    img.src = url;
+  };
+
+  let qrBound = false;
+  const bindQrInput = () => {
+    if (qrBound) return;
+    qrBound = true;
+    document.addEventListener('change', (event) => {
+      const input = event.target.closest('[data-bystander-qr]');
+      if (input && input.files && input.files[0]) decodeCard(input.files[0]);
+    });
+  };
+
   const openBystander = () => {
+    bindQrInput();
     const sc = GL.store.state.scenario;
     Object.assign(wizardState, {
       step: 1,

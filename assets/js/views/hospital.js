@@ -259,6 +259,37 @@
 
   let lastLiveHospital = null;
 
+  /* Bay radar + sample ward bed map. */
+  const bayMapHTML = (hospital) => {
+    const ops = GL.store.state.hospitalOps[hospital.id] || { baysFree: hospital.baysFree };
+    const free = ops.baysFree;
+    const sc = GL.store.state.scenario;
+    const incomingHere = ['awaiting', 'accepted', 'arrived'].includes(sc.phase) && sc.activeHospital === hospital.id;
+    const bays = Array.from({ length: hospital.bays }, (_, i) => {
+      const n = i + 1;
+      const status = incomingHere && n === 1 ? 'incoming' : n <= free ? 'free' : 'occupied';
+      const label = status === 'free' ? 'free' : status === 'incoming' ? 'incoming alert' : 'sample occupant';
+      return `<div class="bay-tile bay-tile--${status}"><b>${String(n).padStart(2, '0')}</b><span>${label}</span></div>`;
+    }).join('');
+    let seed = hospital.id.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 7);
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const wards = [['Trauma', 12], ['ICU', 10], ['Ward', 16], ['OT', 6]];
+    const rows = wards.map(([name, beds]) => {
+      const cells = Array.from({ length: beds }, () => rand() < 0.68 ? '<i class="bed is-full"></i>' : '<i class="bed"></i>').join('');
+      return `<div class="bed-row"><span>${name}</span><div class="bed-cells">${cells}</div></div>`;
+    }).join('');
+    return `
+      <section class="card bay-card">
+        <div class="section-head section-head--compact">
+          <div><p class="eyebrow">Bay radar · sample</p><h2>Where an ambulance can land.</h2></div>
+          <span class="tag tag--tiny">sample occupancy</span>
+        </div>
+        <div class="bay-tiles">${bays}</div>
+        <div class="bed-map" aria-label="Sample bed occupancy by ward">${rows}</div>
+        <p class="bay-note">${icon('info')} Bay states follow the free-bay control above; ward occupancy is sample data.</p>
+      </section>`;
+  };
+
   const render = () => {
     const state = GL.store.state;
     const hospitals = D.hospitals.filter((h) => h.trauma);
@@ -323,6 +354,7 @@
             </div>
             ${incomingContent(hospital)}
           </section>
+          ${bayMapHTML(hospital)}
           ${noticesHTML(hospital)}
           ${activityHTML(hospital)}
         </div>

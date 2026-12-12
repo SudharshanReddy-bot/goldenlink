@@ -205,6 +205,44 @@ Consent to share: [yes/no]
       <p class="drill-note">${icon('info')} The exported CSV has 10 numbered rows (5 manual, 5 app) with empty measurement columns: the protocol is a template, not fabricated results.</p>
     </section>`;
 
+  /* Handshake-time histogram + per-hospital breakdown. */
+  const analyticsHTML = () => {
+    const drills = GL.store.state.drills.filter((d) => d.alertToAccept != null);
+    const buckets = [[0, 20], [20, 40], [40, 60], [60, 90], [90, 120], [120, Infinity]];
+    const counts = buckets.map(([lo, hi]) => drills.filter((d) => d.alertToAccept >= lo && d.alertToAccept < hi).length);
+    const max = Math.max(1, ...counts);
+    const histogram = buckets.map(([lo, hi], i) => `
+      <div class="hist-col">
+        <span class="hist-count">${counts[i]}</span>
+        <i class="hist-bar ${hi <= 120 ? 'is-good' : 'is-over'}" style="height:${Math.max(3, (counts[i] / max) * 100)}%"></i>
+        <small>${lo}${hi === Infinity ? '+' : '-' + hi}</small>
+      </div>`).join('');
+    const hospitals = [...new Set(GL.store.state.drills.map((d) => d.hospital))]
+      .map((id) => {
+        const rows = GL.store.state.drills.filter((d) => d.hospital === id && d.alertToAccept != null);
+        return { name: GL.store.hospitalFor(id).shortName, n: rows.length, median: GL.store.median(rows.map((d) => d.alertToAccept)) };
+      })
+      .filter((row) => row.n)
+      .sort((a, b) => (a.median || 0) - (b.median || 0));
+    const table = hospitals.map((row) => `
+      <div class="breakdown-row">
+        <b>${esc(row.name)}</b>
+        <span>${row.n} run${row.n === 1 ? '' : 's'}</span>
+        <span class="mono">${row.median == null ? '—' : esc(U.fmtSecs(row.median))}</span>
+      </div>`).join('');
+    return `
+      <div class="drill-analytics">
+        <div class="analytics-block">
+          <p class="eyebrow">Alert → accepted · seconds</p>
+          <div class="histogram" role="img" aria-label="Histogram of alert to acceptance times">${histogram}</div>
+        </div>
+        <div class="analytics-block">
+          <p class="eyebrow">By hospital · median accept</p>
+          <div class="breakdown">${table || '<p class="hint">No accepted handshakes yet.</p>'}</div>
+        </div>
+      </div>`;
+  };
+
   const tableHTML = () => {
     const all = GL.store.state.drills;
     if (!all.length) {
@@ -335,6 +373,7 @@ Consent to share: [yes/no]
           <div class="chart-legend"><span><i class="legend-bar legend-bar--gold"></i> within 120s</span><span><i class="legend-bar legend-bar--red"></i> over target</span><span><i class="legend-bar legend-bar--line"></i> target</span></div>
         </div>
         ${chartHTML()}
+        ${analyticsHTML()}
         ${tableHTML()}
         <p class="drill-note">${icon('info')} These times measure clicks in this sandbox, not real emergency response. Sample runs are labelled; only accepted handshakes are logged automatically.${GL.backend && GL.backend.isLive() ? ' <b>Connected to Supabase:</b> demo drills also sync to <code>drill_logs</code> and reload here from other devices (CSV export uses this merged log).' : ''}</p>
       </section>
