@@ -7,11 +7,11 @@
 
 **IIT Madras Road Safety Hackathon 2027 - Theme 3: Emergency Care that Saves Crash Victims**
 
-- **2-minute demo video:** `[INSERT YOUTUBE/DRIVE LINK]`
-- **Pitch deck:** `[INSERT DECK LINK]`
+- **2-minute demo video:** `[TODO: me - video link]`
+- **Pitch deck:** `[TODO: me - deck link]`
 - **Live HTTPS demo:** <https://sudharshanreddy-bot.github.io/goldenlink/>
-- **Team name:** `[INSERT TEAM NAME]`
-- **Team members:** `[INSERT NAMES & ROLES]`
+- **Team name:** `[TODO: me - team name]`
+- **Team members:** `[TODO: me - names & roles]`
 
 Emergency care that reaches crash victims sooner: a crash-to-care alert that carries the victim's location, medical card and injury level to the nearest trauma-ready hospital, even when the victim cannot speak.
 
@@ -37,6 +37,8 @@ Setu is one loop with a human at every dangerous step:
 6. **Learn**: every accepted run is logged for the Impact & evidence page (sample runs are kept separate).
 
 What it deliberately does not do: diagnose, treat, dispatch an ambulance or replace a clinician or 112. Those are stated in the app and on this page.
+
+Deployment idea, measurable outcome, cost assumptions and privacy limits: [`docs/IDEA-WRITEUP.md`](docs/IDEA-WRITEUP.md).
 
 ## Screenshots
 
@@ -159,7 +161,7 @@ data, and none is claimed.
 - **Security**: strict Content-Security-Policy, escaped user text, no secrets in the bundle. The short threat model is in the [Data or components](#data-or-components) section.
 - **Accessibility**: keyboard skip link, focus-visible outlines, reduced-motion support, `aria-live` updates, Lighthouse accessibility 100.
 
-**Open-source attributions**: QR Code Generator for JavaScript © 2009 Kazuhiko Arase (MIT, `assets/qrcode.js`); Capacitor © Ionic (MIT); PyInstaller (GPL-2.0 with the standard bundled-app exception); Supabase (Apache-2.0); py-mini-racer (MIT); Google Fonts - Inter, Instrument Serif, JetBrains Mono, Sora (SIL OFL). Icons are custom inline SVG. Road-safety figures belong to MoRTH, *Road Accidents in India 2024*; the sensor design is informed by the papers listed in the [Real crash sensor](#real-crash-sensor-optional-phone) section.
+**Open-source attributions**: QR Code Generator for JavaScript © 2009 Kazuhiko Arase (MIT, `assets/qrcode.js`); Capacitor © Ionic (MIT); PyInstaller (GPL-2.0 with the standard bundled-app exception); Supabase (Apache-2.0); py-mini-racer (MIT); Google Fonts - Inter, Instrument Serif, JetBrains Mono, Sora (SIL OFL); **Kenney Car Kit (CC0)** for the vehicle 3D models (`assets/models/`); **Poly Haven "Asphalt 02" (CC0)** for the road texture. Icons are custom inline SVG. Road-safety figures belong to MoRTH, *Road Accidents in India 2024*; the sensor design is informed by the papers listed in the [Real crash sensor](#real-crash-sensor-optional-phone) section.
 
 ## Data or components
 
@@ -208,14 +210,14 @@ Honest limits:
 
 ## Demo and pitch links
 
-- Demo video (2 min): `[INSERT YOUTUBE/DRIVE LINK]`
-- Pitch deck: `[INSERT DECK LINK]`
+- Demo video (2 min): `[TODO: me - video link]`
+- Pitch deck: `[TODO: me - deck link]`
 - Live demo: <https://sudharshanreddy-bot.github.io/goldenlink/>
 - 2-minute script and shot list: `PITCH-MATERIAL.md`
 
 ## Team
 
-- Team name: `[INSERT TEAM NAME]`
-- Members: `[INSERT NAMES & ROLES]`
+- Team name: `[TODO: me - team name]`
+- Members: `[TODO: me - names & roles]`
 
 Built as a static prototype around the 112 & PM RAHAT ecosystem. Not affiliated with any government body or hospital.

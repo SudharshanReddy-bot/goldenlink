@@ -1,0 +1,86 @@
+# Setu - idea writeup
+
+Crash-to-care coordination for Indian roads: a crash alert that reaches the
+nearest trauma-ready hospital with the victim's location, medical card and
+injury level before the ambulance moves. This is a prototype; the numbers
+below are targets, estimates or assumptions, each labelled.
+
+## Measurable outcome
+
+What a deployment should move, and how it is measured (see
+[`DRILL-PROTOCOL.md`](DRILL-PROTOCOL.md) for the 10-drill method):
+
+| Metric | Definition | Target |
+| --- | --- | --- |
+| Crash -> hospital received (T1-T0) | From the trigger to the desk having the patient facts | design target < 60 s |
+| Hospital received -> accepted (T2-T1) | Desk decision time | design target < 120 s |
+| Information completeness | Blood group, allergy, injured count and location all delivered | 100% of alerts |
+| Escalation rate | Alerts auto-passed because no hospital answered | measured, no target yet |
+| False-alarm rate | Runs cancelled inside the 20 s window | measured, no target yet |
+
+These are **design targets from the app**, not measured results. The pilot
+question is whether Setu beats a manual call on T1-T0 and completeness in
+paired drills; the protocol above is how that would be answered, with real
+results left blank until they exist.
+
+## Who deploys it
+
+- **A trauma-ready hospital** (the receiving desk) - owns the handshake and
+  the bay preparation.
+- **The ambulance operator serving that catchment** - carries the alert and
+  the medical card to the crew.
+- **A road-safety or transport authority** - owns the corridor, the data
+  governance and the pilot permission; the 112 / PM RAHAT ecosystem is the
+  coordination context, not something Setu replaces.
+
+For a hackathon-style pilot, the realistic unit is one hospital, one crew and
+one highway corridor. No partner is claimed here.
+
+## Rough cost (pilot)
+
+Assumptions are marked; the per-unit figures are the app's own model
+(`assets/js/data.js`): *team estimates, not quotes; calls and data plans are
+extra*.
+
+| Item | Assumption | Range (INR) |
+| --- | --- | --- |
+| Software (one-off) | app estimate | 10,000 |
+| Per-vehicle sticker (QR card only) | 100 vehicles, 10-30 each | 1,000 - 3,000 |
+| Per-vehicle sensor (crash detection) | 100 vehicles, 2,010-3,530 each | 201,000 - 353,000 |
+| Hosting / backend | **[assumption]** static host + Supabase free tier is enough for a pilot | 0 |
+| Phone | **[assumption]** users already own a phone | 0 |
+| Mount / holder | **[assumption]** 150-500 per vehicle | 15,000 - 50,000 |
+| Staff time, training, legal, integration | **[assumption]** not modelled; needs real quotes | [TODO: me] |
+
+Total for 100 vehicles, sticker-only: **~11,000 - 13,000** (software +
+stickers). With sensors: **~226,000 - 413,000** plus mounts. The sensor is
+the dominant cost; a first pilot could run sticker-only and still test the
+hospital handshake.
+
+## Privacy limits
+
+What this prototype does:
+
+- Everything is local by default (`localStorage`): medical card, drill log,
+  cost settings.
+- The medical QR carries an **opaque card ID only** - no name, blood group or
+  condition.
+- Cloud medical-profile sync is **signed-in, consent-gated and owner-only**
+  (RLS). Turning consent off stops it.
+- Anonymous backend access is limited to **drill rows** (`is_drill = true`).
+- A **Delete all app data** button removes local data.
+
+What it never does: store real patient data in drill rows, send anything to
+112 or a hospital, or use a `service_role` key in the browser.
+
+What a real deployment would still need (not present here): device
+encryption and re-authentication, audit logs, retention limits, staff
+authentication instead of the anon drill policies, and a lawful basis with
+notice/consent and a data-protection impact assessment under India's DPDP
+Act, 2023. This prototype does **not** claim legal compliance.
+
+## Not claimed
+
+No integration with 112, PM RAHAT, hospitals or ambulances. No clinical
+validation. No measured impact on survival or response times. All people,
+hospitals and drills are sample data.
