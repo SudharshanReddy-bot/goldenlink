@@ -557,6 +557,9 @@
       arrived: false,
       method: drill.method || 'app',
       conditions: drill.conditions || 'sandbox',
+      triggered_at: drill.triggeredAt || null,
+      received_at: drill.receivedAt || null,
+      accepted_at: drill.acceptedAt || null,
       location: drill.location ? { lat: Number(drill.location.lat), lng: Number(drill.location.lng) } : null
     }
   });
@@ -630,7 +633,10 @@
       passengers: row.passengers == null ? 0 : Number(row.passengers),
       level: row.level || 'AMBER',
       method: meta.method || 'app',
-      conditions: meta.conditions || 'sandbox'
+      conditions: meta.conditions || 'sandbox',
+      triggeredAt: meta.triggered_at ? Date.parse(meta.triggered_at) : null,
+      receivedAt: meta.received_at ? Date.parse(meta.received_at) : null,
+      acceptedAt: meta.accepted_at ? Date.parse(meta.accepted_at) : null
     };
   };
 

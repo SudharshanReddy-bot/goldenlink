@@ -32,6 +32,7 @@
       location: null,
       passengers: clone(preset.passengers),
       startAt: null,
+      receivedAt: null,
       alertAt: null,
       acceptAt: null,
       arrivedAt: null,
@@ -216,7 +217,10 @@
       passengers: passengerCount(),
       level: highestLevel() || 'AMBER',
       method: 'app',
-      conditions: 'sandbox'
+      conditions: 'sandbox',
+      triggeredAt: sc.startAt || null,
+      receivedAt: sc.receivedAt || null,
+      acceptedAt: sc.acceptAt || null
     };
     state.drills.unshift(drill);
     if (state.drills.length > 40) state.drills.length = 40;
@@ -229,6 +233,7 @@
     const sc = state.scenario;
     sc.activeHospital = hospital.id;
     sc.phase = 'awaiting';
+    if (!sc.receivedAt) sc.receivedAt = Date.now(); // first hospital desk notified
     sc.deadline = Date.now() + COUNTDOWN_SECONDS * 1000;
     sc.deadlineTotal = COUNTDOWN_SECONDS;
     pushLog(`${hospital.name} alerted · awaiting acceptance`, 'alert');
@@ -357,6 +362,7 @@
       const now = Date.now();
       sc.phase = 'arming';
       sc.startAt = now;
+      sc.receivedAt = null;
       sc.alertAt = null;
       sc.acceptAt = null;
       sc.arrivedAt = null;
@@ -854,9 +860,12 @@
 
     exportDrillsCSV() {
       const rows = [
-        ['time', 'trigger', 'hospital', 'spot', 'lat', 'lng', 'crash_to_alert_s', 'alert_to_accept_s', 'people', 'triage_level', 'method', 'conditions', 'source'],
+        ['time', 'triggered_at', 'hospital_received_at', 'accepted_at', 'trigger', 'hospital', 'spot', 'lat', 'lng', 'crash_to_alert_s', 'alert_to_accept_s', 'people', 'triage_level', 'method', 'conditions', 'source'],
         ...state.drills.map((d) => [
           new Date(d.at).toISOString(),
+          d.triggeredAt ? new Date(d.triggeredAt).toISOString() : '',
+          d.receivedAt ? new Date(d.receivedAt).toISOString() : '',
+          d.acceptedAt ? new Date(d.acceptedAt).toISOString() : '',
           d.trigger,
           hospitalFor(d.hospital).name,
           spotFor(d.spot).name,
