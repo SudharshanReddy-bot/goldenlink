@@ -238,3 +238,19 @@
 .bay-note { margin-top: 10px; display: flex; gap: 6px; align-items: flex-start; font-size: 9px; color: var(--faint); }
 .bay-note .ic { width: 12px; height: 12px; flex: none; margin-top: 1px; }
 @keyframes bayPulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--red) 12%, transparent); } }
+
+/* ---- multi-victim split ------------------------------------------- */
+.split-card { border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); padding: 11px 12px; display: flex; flex-direction: column; gap: 8px; }
+.split-card__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 600; color: var(--ink-2); }
+.split-card__head .ic { width: 14px; height: 14px; color: var(--gold); }
+.split-card__hint { font-size: 9.5px; color: var(--faint); line-height: 1.5; }
+.split-card__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+.split-card__list li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 10px; padding: 6px 8px; border-radius: 7px; background: var(--panel-3); font-size: 10px; }
+.split-card__list b { font-weight: 600; color: var(--ink); }
+.split-card__list span { color: var(--muted); }
+.split-card__list small { grid-column: 1 / -1; font-family: var(--font-mono); font-size: 8px; color: var(--faint); letter-spacing: 0.03em; }
+.split-card__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.split-card__foot > span { display: flex; align-items: center; gap: 5px; font-size: 8.5px; color: var(--faint); }
+.split-card__foot .ic { width: 12px; height: 12px; }
+.split-card__done { display: flex; align-items: flex-start; gap: 6px; font-size: 9.5px; color: var(--green); line-height: 1.5; }
+.split-card__done .ic { width: 13px; height: 13px; flex: none; margin-top: 1px; }

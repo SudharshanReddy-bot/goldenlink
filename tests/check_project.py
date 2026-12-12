@@ -144,6 +144,9 @@ check("safety checklist links its first-aid source",
       "indianredcross.org/program/firstaid" in demo_js)
 check("safety checklist has voice controls",
       "safety-speak" in demo_js and "GL.voice.speak" in demo_js)
+check("multi-victim split is decision support with a confirm step",
+      "suggestSplit" in store and "hospital-confirm-split" in hospital_js and
+      "decision support" in hospital_js and "A person must confirm" in hospital_js)
 check("CSP meta present", "Content-Security-Policy" in index)
 check("no inline scripts in index.html", not re.search(r"<script(?![^>]*src=)[^>]*>", index))
 check("theme boot is external", "assets/js/theme-boot.js" in index)

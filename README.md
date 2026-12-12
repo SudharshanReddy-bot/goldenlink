@@ -40,6 +40,8 @@ What it deliberately does not do: diagnose, treat, dispatch an ambulance or repl
 
 Before helping, the sandbox also offers a voice-enabled safety checklist - check your own safety, call 112, warn approaching traffic, and don't move the injured unless there is immediate danger - based on Indian Red Cross first-aid guidance, with no other medical advice.
 
+For a crash with several victims, the receiving desk shows a capacity-aware split suggestion (which hospital could take how many people, from sample free-bed data). It is labelled decision support and a person must confirm it - nothing is dispatched automatically.
+
 Deployment idea, measurable outcome, cost assumptions and privacy limits: [`docs/IDEA-WRITEUP.md`](docs/IDEA-WRITEUP.md).
 
 ## Screenshots
@@ -195,7 +197,7 @@ Assets: the medical profile (blood group, allergies, medicines, conditions, cont
 ## Results
 
 Verified in this repository (re-run before submitting):
-- Browser suites, all passing: Supabase backend **36/36**, local mode **8/8**, crash sensor **31/31**.
+- Browser suites, all passing: Supabase backend **39/39**, local mode **8/8**, crash sensor **31/31**.
 - Static checks (`tests/check_project.py`): all passing (security, RLS, package contents).
 - Sensor regression (`tests/sensor_test.py`): **6/6 crash scenarios detected, 0 missed**, false alarms within the stated cap of 1 (the known case is a dropped phone, which is flagged as free fall and protected by the cancel window). CSV replay on the synthetic fixture triggers correctly.
 - All 8 views render without console errors (browser sweep).

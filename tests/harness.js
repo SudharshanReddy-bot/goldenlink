@@ -181,6 +181,17 @@
     await GL.backend.idle();
     GL.store.reset();
 
+    // Multi-victim split: nearest-first, capacity-aware, decision support only.
+    const split = GL.store.suggestSplit(3);
+    const splitTotal = split.plan.reduce((n, p) => n + p.victims, 0);
+    const nearest = GL.store.candidateHospitals()[0].hospital.id;
+    assert('split fills the nearest hospital first',
+      split.plan.length > 0 && split.plan[0].hospitalId === nearest, JSON.stringify(split.plan));
+    assert('split never exceeds free beds',
+      split.plan.every((p) => p.victims <= p.baysFree), JSON.stringify(split.plan));
+    assert('split assigns every victim when beds exist',
+      splitTotal === split.assigned && split.assigned + split.unassigned === 3, JSON.stringify(split));
+
     // Offline: failed create queues, then flushes on reconnect.
     GL.store.reset();
     const incidentsBefore = mock.db.incidents.length;

@@ -52,6 +52,38 @@
       </div>`;
   };
 
+  /* Multi-victim split suggestion. UI state only, keyed to one run. */
+  let splitState = { key: null, confirmedAt: null };
+
+  const splitCard = (people) => {
+    const sc = GL.store.state.scenario;
+    if (sc.incidentLocalRef !== splitState.key) splitState = { key: sc.incidentLocalRef, confirmedAt: null };
+    if (people.length < 2) return '';
+    const { plan, unassigned } = GL.store.suggestSplit(people.length);
+    if (!plan.length) return '';
+    return `
+      <div class="split-card">
+        <div class="split-card__head">
+          <span>${icon('users')} Multi-victim split</span>
+          <span class="tag tag--tiny">decision support</span>
+        </div>
+        <p class="split-card__hint">${people.length} victims over ${plan.length} hospital${plan.length === 1 ? '' : 's'} · sample free-bed data${unassigned ? ` · ${unassigned} with no free bed - escalate to 112` : ''}.</p>
+        <ul class="split-card__list">
+          ${plan.map((p) => `<li>
+            <b>${esc(p.name)}</b>
+            <span>${p.victims} ${p.victims === 1 ? 'victim' : 'victims'} · ${p.baysFree} free ${p.baysFree === 1 ? 'bay' : 'bays'}</span>
+            <small>ETA ${p.eta} min · ${p.km} km</small>
+          </li>`).join('')}
+        </ul>
+        ${splitState.confirmedAt
+          ? `<p class="split-card__done">${icon('check-circle')} Split confirmed by you at ${esc(U.fmtClock(new Date(splitState.confirmedAt)))}. It is still a suggestion - the handshake stays with the receiving hospital.</p>`
+          : `<div class="split-card__foot">
+              <span>${icon('info')} A person must confirm. Nothing is dispatched automatically.</span>
+              <button class="btn btn--ghost btn--tiny" type="button" data-action="hospital-confirm-split">${icon('check')} Confirm split</button>
+            </div>`}
+      </div>`;
+  };
+
   const incomingContent = (hospital) => {
     const sc = GL.store.state.scenario;
     const awaitingHere = sc.phase === 'awaiting' && sc.activeHospital === hospital.id;
@@ -94,6 +126,7 @@
           </div>
           ${bystanderAnswers()}
           ${patientList(people)}
+          ${splitCard(people)}
           <div class="prep-row">
             <span>${icon('bed')} Trauma bay on hold</span>
             <span>${icon('droplet')} O− blood: ${hospital.bloodBank['O−']} units</span>
@@ -132,6 +165,7 @@
             <div class="ambulance-strip__foot"><span>${esc(hospital.name)} ← ${esc(spot.short)}</span><span>demo animation</span></div>
           </div>` : ''}
           ${patientList(people)}
+          ${splitCard(people)}
           <div class="prep-row">
             <span>${icon('bed')} Bay ${String(Math.max(1, hospital.baysFree)).padStart(2, '0')} ready</span>
             <span>${icon('droplet')} O− reserved</span>
@@ -422,6 +456,11 @@
     'hospital-beds': (data) => {
       const hospital = GL.store.hospitalFor(GL.store.state.hospitalId);
       GL.store.adjustBays(hospital.id, Number(data.delta));
+      GL.render();
+    },
+    'hospital-confirm-split': () => {
+      splitState.confirmedAt = Date.now();
+      GL.toast('Split confirmed. It stays a suggestion - the receiving hospital runs the handshake.', { type: 'success' });
       GL.render();
     }
   });

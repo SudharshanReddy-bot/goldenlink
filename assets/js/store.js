@@ -191,6 +191,31 @@
 
   const passengerCount = () => checkedPassengers().length;
 
+  /** Decision support only: spread victims over trauma-capable hospitals by
+      their sample free-bed counts, nearest hospital first. Returns a plan a
+      person still has to confirm - nothing is dispatched from here. */
+  const suggestSplit = (victimCount) => {
+    const total = Math.max(0, Math.min(8, Number(victimCount) || 0));
+    let left = total;
+    const plan = [];
+    for (const c of candidateHospitals()) {
+      if (left <= 0) break;
+      const free = Math.max(0, Number(c.hospital.baysFree) || 0);
+      if (!free) continue;
+      const take = Math.min(free, left);
+      plan.push({
+        hospitalId: c.hospital.id,
+        name: c.hospital.shortName || c.hospital.name,
+        victims: take,
+        baysFree: free,
+        eta: c.eta,
+        km: c.distance
+      });
+      left -= take;
+    }
+    return { plan, assigned: total - left, unassigned: left, total };
+  };
+
   const levelRank = { RED: 3, AMBER: 2, GREEN: 1, '': 0 };
 
   const highestLevel = () => {
@@ -274,6 +299,7 @@
     candidateHospitals,
     checkedPassengers,
     passengerCount,
+    suggestSplit,
     highestLevel,
     hospitalFor,
     spotFor,
