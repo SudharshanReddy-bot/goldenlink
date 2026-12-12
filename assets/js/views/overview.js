@@ -6,7 +6,7 @@
   const { esc, icon, fmtNumber } = U;
 
   const heroVisual = () => `
-    <div class="hero-map">
+    <div class="hero-map" data-tilt="3.5">
       <div class="hero-map__head">
         <span class="hero-map__tag"><span class="dot dot--live"></span> Setu handshake</span>
         <span class="mono hero-map__sim">SIMULATION</span>
@@ -181,7 +181,7 @@
     return `
     <div class="view view--overview">
       <section class="hero hero--home">
-        <div class="hero__copy">
+        <div class="hero__copy" data-depth="-5">
           <p class="eyebrow"><span class="dot dot--live"></span> Emergency care, connected</p>
           <h1>After a crash,<br><em>every second has a link.</em></h1>
           <p class="hero__lead">Setu carries the location, the medical card and the number of people hurt to the nearest trauma-ready hospital — even when the victim cannot speak.</p>
@@ -196,7 +196,7 @@
             <div><span>Unknown victim</span><b>O−</b><small>until typed</small></div>
           </div>
         </div>
-        <div class="hero__visual">${heroVisual()}</div>
+        <div class="hero__visual" data-depth="8">${heroVisual()}</div>
       </section>
 
       <section class="bento overview-bento" aria-label="Setu at a glance">

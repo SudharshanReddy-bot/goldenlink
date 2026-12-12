@@ -491,7 +491,7 @@
     const pct = Math.min(100, (s.lastMag / 5) * 100);
     const stateLabel = live ? 'Listening' : s.supported ? 'Ready' : 'Unavailable';
     return `
-      <section class="card sensor-card" aria-label="Phone crash sensor">
+      <section class="card sensor-card" data-tilt="4" aria-label="Phone crash sensor">
         <div class="sensor-card__head">
           <div>
             <p class="eyebrow">Real sensor · optional</p>

@@ -269,6 +269,8 @@
     updateAmbulance();
   };
 
+  let lastRenderedView = null;
+
   const renderCurrent = ({ scroll = false } = {}) => {
     const app = document.getElementById('app');
     if (!app) return;
@@ -279,6 +281,13 @@
     const host = document.getElementById('view');
     const module = GL.views[view];
     host.innerHTML = module.render();
+    // Cinematic entrance only when the view actually changes, never on
+    // every re-render (a 20-second countdown must not flicker).
+    if (view !== lastRenderedView) {
+      lastRenderedView = view;
+      host.classList.add('is-entering');
+      window.setTimeout(() => host.classList.remove('is-entering'), 700);
+    }
     if (typeof module.mounted === 'function') module.mounted();
     GL.observe(host);
     updateLive();

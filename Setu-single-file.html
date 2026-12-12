@@ -3124,29 +3124,229 @@ body.intro-open { overflow: hidden; }
 .protocol-card p:not(.drill-note):not(.eyebrow) { font-size: 10.5px; line-height: 1.6; color: var(--muted); }
 
 </style>
+<style>
+/* inlined: assets/styles-cinema.css */
+/* ==========================================================================
+   Setu - cinematic depth layer
+   Ambient field, film grain, view transitions and 3D-ready surfaces.
+   Loaded after the base styles so it only adds depth, never changes layout.
+   ========================================================================== */
+
+/* ---- ambient field behind the app --------------------------------- */
+.cine-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.cine-bg i {
+  position: absolute; width: 62vw; height: 62vw; border-radius: 50%;
+  filter: blur(100px); opacity: 0.5; will-change: transform;
+  animation: cineDrift 30s ease-in-out infinite alternate;
+}
+.cine-bg i:nth-child(1) { left: -14vw; top: -22vw; background: radial-gradient(circle, rgba(242, 193, 78, 0.16), transparent 62%); }
+.cine-bg i:nth-child(2) { right: -18vw; top: 8vh; background: radial-gradient(circle, rgba(255, 85, 102, 0.12), transparent 62%); animation-delay: -11s; }
+.cine-bg i:nth-child(3) { left: 22vw; bottom: -30vw; background: radial-gradient(circle, rgba(64, 217, 173, 0.10), transparent 62%); animation-delay: -21s; }
+.cine-bg::before {
+  content: ''; position: absolute; inset: 0; opacity: 0.05; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.cine-bg::after {
+  content: ''; position: absolute; inset: 0;
+  box-shadow: inset 0 0 180px 40px rgba(2, 5, 9, 0.72);
+}
+@keyframes cineDrift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(5vw, 4vh, 0) scale(1.18); }
+}
+#app { position: relative; z-index: 1; }
+[data-theme='light'] .cine-bg i { opacity: 0.75; filter: blur(110px); }
+[data-theme='light'] .cine-bg::after { box-shadow: inset 0 0 180px 40px rgba(148, 163, 184, 0.18); }
+
+/* ---- cinematic view entrance -------------------------------------- */
+.page.is-entering > .view { animation: viewIn 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both; transform-origin: 50% 0; }
+@keyframes viewIn {
+  from { opacity: 0; transform: perspective(1200px) translate3d(0, 16px, 0) rotateX(2.5deg) scale(0.995); filter: blur(7px); }
+  to { opacity: 1; transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0) scale(1); filter: blur(0); }
+}
+
+/* ---- depth-ready surfaces ----------------------------------------- */
+[data-tilt] {
+  transform-style: preserve-3d;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s;
+  will-change: transform;
+}
+[data-tilt].is-tilting { transition: transform 0.05s linear, box-shadow 0.3s; }
+[data-tilt]:hover {
+  box-shadow: 0 34px 80px -44px rgba(0, 0, 0, 0.95),
+              0 0 0 1px color-mix(in srgb, var(--gold) 20%, transparent);
+}
+[data-theme='light'] [data-tilt]:hover {
+  box-shadow: 0 26px 55px -38px rgba(15, 23, 42, 0.45), 0 0 0 1px #e2e8f0;
+}
+[data-tilt] .lift-1 { transform: translateZ(18px); }
+[data-tilt] .lift-2 { transform: translateZ(34px); }
+
+/* hero visual gets a deeper stage */
+.hero__visual { perspective: 1300px; }
+.hero__visual .hero-map { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.hero__copy { transition: transform 0.2s ease-out; }
+
+/* glass topbar: a light seam */
+.topbar { box-shadow: 0 1px 0 rgba(255, 255, 255, 0.03); }
+.topbar::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--gold) 30%, transparent), transparent);
+  opacity: 0.5; pointer-events: none;
+}
+
+/* cinematic focus ring keeps the accessibility contract */
+:focus-visible { outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cine-bg i { animation: none; }
+  .page.is-entering > .view { animation: none; }
+  [data-tilt] { transition: none; }
+}
+
+/* ==========================================================================
+   Intro v2 - layered cinematic opening
+   ========================================================================== */
+.intro { background: radial-gradient(ellipse at 50% 42%, #0b1622 0%, #050a10 55%, #02050a 100%); }
+.intro__aura {
+  position: absolute; width: 130vmax; height: 130vmax; border-radius: 50%;
+  background: conic-gradient(from 0deg,
+    transparent 0 18%, rgba(242, 193, 78, 0.10) 26%, transparent 36%,
+    rgba(255, 85, 102, 0.08) 50%, transparent 60%,
+    rgba(64, 217, 173, 0.08) 74%, transparent 86%);
+  filter: blur(60px); opacity: 0.9;
+  animation: introAuraSpin 28s linear infinite;
+}
+@keyframes introAuraSpin { to { transform: rotate(360deg); } }
+.intro__horizon {
+  position: absolute; left: -25%; right: -25%; bottom: -10%; height: 48%;
+  background-image:
+    linear-gradient(rgba(242, 193, 78, 0.20) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(242, 193, 78, 0.14) 1px, transparent 1px);
+  background-size: 64px 64px;
+  transform: perspective(520px) rotateX(64deg);
+  transform-origin: 50% 100%;
+  mask-image: linear-gradient(to top, black 10%, transparent 82%);
+  -webkit-mask-image: linear-gradient(to top, black 10%, transparent 82%);
+  opacity: 0.55;
+  animation: introHorizon 9s linear infinite;
+}
+@keyframes introHorizon { to { background-position: 0 64px, 0 0; } }
+.intro__stage { gap: 10px; }
+.intro__markwrap { position: relative; transform-style: preserve-3d; }
+.intro__mark { width: min(330px, 68vw); filter: drop-shadow(0 0 26px rgba(242, 193, 78, 0.4)) drop-shadow(0 0 90px rgba(242, 193, 78, 0.16)); }
+.intro__sweep {
+  position: absolute; inset: -12% -25%; pointer-events: none;
+  background: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.22) 50%, transparent 58%);
+  mix-blend-mode: screen; transform: translateX(-130%);
+  animation: introSweep 2.2s 1.25s ease-in-out;
+}
+@keyframes introSweep { to { transform: translateX(130%); } }
+.intro__title {
+  display: flex; justify-content: center; gap: 0.04em; margin: 6px 0 0; padding: 0;
+  background: none; -webkit-background-clip: border-box; background-clip: border-box;
+  color: #f6f1e6; opacity: 1; animation: none;
+  font-size: clamp(56px, 14vw, 148px); letter-spacing: 0; line-height: 0.95;
+}
+.intro__title span {
+  display: inline-block; transform-origin: 50% 100%;
+  animation: introLetter 0.95s cubic-bezier(0.2, 0.85, 0.25, 1) both;
+}
+.intro__title span:nth-child(1) { animation-delay: 1.00s; }
+.intro__title span:nth-child(2) { animation-delay: 1.10s; }
+.intro__title span:nth-child(3) { animation-delay: 1.20s; }
+.intro__title span:nth-child(4) { animation-delay: 1.30s; }
+@keyframes introLetter {
+  from { opacity: 0; transform: translateY(0.35em) rotateX(-75deg) scale(0.85); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+.intro__kicker { animation: introFadeUp 0.7s 0.75s both; }
+.intro__tagline { animation: introFadeUp 0.7s 1.55s both; }
+.intro__enter { animation: introFadeUp 0.6s 1.85s both; }
+@keyframes introFadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.intro__progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgba(255, 255, 255, 0.06); }
+.intro__progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #ff5566, #f2c14e, #40d9ad); animation: introProgress 4.6s linear forwards; }
+@keyframes introProgress { to { width: 100%; } }
+.intro__hint {
+  position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+  font-family: var(--font-mono); font-size: 8.5px; letter-spacing: 0.2em;
+  text-transform: uppercase; color: rgba(238, 244, 248, 0.35);
+  animation: introFadeUp 0.6s 2.2s both;
+}
+.intro.is-leaving { animation: introZoomThrough 0.8s cubic-bezier(0.55, 0, 0.85, 0.2) forwards; }
+@keyframes introZoomThrough {
+  0% { opacity: 1; transform: scale(1); filter: blur(0); }
+  100% { opacity: 0; transform: scale(1.35); filter: blur(16px); }
+}
+
+/* ---- staggered card entrance on view change ----------------------- */
+.page.is-entering .view .bento > *,
+.page.is-entering .view .demo-layout > *,
+.page.is-entering .view .impact-stats > *,
+.page.is-entering .view .trigger-bar,
+.page.is-entering .view .sensor-card {
+  animation: cardIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.page.is-entering .view .bento > *:nth-child(2),
+.page.is-entering .view .demo-layout > *:nth-child(2),
+.page.is-entering .view .impact-stats > *:nth-child(2) { animation-delay: 0.06s; }
+.page.is-entering .view .bento > *:nth-child(3),
+.page.is-entering .view .demo-layout > *:nth-child(3),
+.page.is-entering .view .impact-stats > *:nth-child(3) { animation-delay: 0.12s; }
+.page.is-entering .view .bento > *:nth-child(n+4),
+.page.is-entering .view .demo-layout > *:nth-child(n+4),
+.page.is-entering .view .impact-stats > *:nth-child(n+4) { animation-delay: 0.18s; }
+@keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(0.985); } to { opacity: 1; transform: none; } }
+.page.is-entering::after {
+  content: ''; position: fixed; left: 0; right: 0; top: 0; height: 36vh; z-index: 5; pointer-events: none;
+  background: linear-gradient(to bottom, transparent, rgba(242, 193, 78, 0.04), transparent);
+  animation: scanDown 0.9s ease-out both;
+}
+@keyframes scanDown { from { transform: translateY(-40vh); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(110vh); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro__aura, .intro__horizon, .intro__sweep, .intro__title span,
+  .intro__kicker, .intro__tagline, .intro__enter, .intro__hint, .intro__progress i {
+    animation: none; opacity: 1; transform: none; filter: none;
+  }
+  .intro__progress i { width: 100%; }
+  .page.is-entering .view .bento > *, .page.is-entering .view .demo-layout > *,
+  .page.is-entering .view .impact-stats > *, .page.is-entering .view .trigger-bar,
+  .page.is-entering .view .sensor-card, .page.is-entering::after { animation: none; }
+}
+
+</style>
 </head>
 <body>
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Welcome to Setu">
+  <div class="intro__aura" aria-hidden="true"></div>
+  <div class="intro__horizon" aria-hidden="true"></div>
   <div class="intro__stage">
-    <svg class="intro__mark" viewBox="0 0 240 170" aria-hidden="true">
-      <defs>
-        <linearGradient id="setuGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#ff5566"/><stop offset=".55" stop-color="#f2c14e"/><stop offset="1" stop-color="#40d9ad"/>
-        </linearGradient>
-      </defs>
-      <circle class="intro-ring" cx="120" cy="86" r="72"/>
-      <path class="intro-arc" d="M30 114 C 72 40, 168 40, 210 114"/>
-      <path class="intro-deck" d="M52 114 H188"/>
-      <circle class="intro-node intro-node--a" cx="30" cy="114" r="6"/>
-      <circle class="intro-node intro-node--b" cx="210" cy="114" r="6"/>
-      <circle class="intro-pulse" cx="30" cy="114" r="4"/>
-    </svg>
+    <div class="intro__markwrap">
+      <svg class="intro__mark" viewBox="0 0 240 170" aria-hidden="true">
+        <defs>
+          <linearGradient id="setuGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ff5566"/><stop offset=".55" stop-color="#f2c14e"/><stop offset="1" stop-color="#40d9ad"/>
+          </linearGradient>
+        </defs>
+        <circle class="intro-ring" cx="120" cy="86" r="72"/>
+        <path class="intro-arc" d="M30 114 C 72 40, 168 40, 210 114"/>
+        <path class="intro-deck" d="M52 114 H188"/>
+        <circle class="intro-node intro-node--a" cx="30" cy="114" r="6"/>
+        <circle class="intro-node intro-node--b" cx="210" cy="114" r="6"/>
+        <circle class="intro-pulse" cx="30" cy="114" r="4"/>
+      </svg>
+      <span class="intro__sweep" aria-hidden="true"></span>
+    </div>
     <p class="intro__kicker">सेतु</p>
-    <h1 class="intro__title">SETU</h1>
+    <h1 class="intro__title" aria-label="Setu"><span>S</span><span>E</span><span>T</span><span>U</span></h1>
     <p class="intro__tagline">The bridge from crash to care</p>
     <button class="intro__enter" id="intro-enter" type="button">Enter</button>
   </div>
+  <div class="intro__progress" aria-hidden="true"><i></i></div>
+  <p class="intro__hint" aria-hidden="true">Press Enter to skip</p>
 </div>
+<div class="cine-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
   <symbol id="i-broadcast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 000 8.4M16.2 16.2a6 6 0 000-8.4M4.9 4.9a10 10 0 000 14.2M19.1 19.1a10 10 0 000-14.2"/></symbol>
@@ -9398,6 +9598,8 @@ window.GL_CONFIG = {
     updateAmbulance();
   };
 
+  let lastRenderedView = null;
+
   const renderCurrent = ({ scroll = false } = {}) => {
     const app = document.getElementById('app');
     if (!app) return;
@@ -9408,6 +9610,13 @@ window.GL_CONFIG = {
     const host = document.getElementById('view');
     const module = GL.views[view];
     host.innerHTML = module.render();
+    // Cinematic entrance only when the view actually changes, never on
+    // every re-render (a 20-second countdown must not flicker).
+    if (view !== lastRenderedView) {
+      lastRenderedView = view;
+      host.classList.add('is-entering');
+      window.setTimeout(() => host.classList.remove('is-entering'), 700);
+    }
     if (typeof module.mounted === 'function') module.mounted();
     GL.observe(host);
     updateLive();
@@ -9712,7 +9921,7 @@ window.GL_CONFIG = {
   const { esc, icon, fmtNumber } = U;
 
   const heroVisual = () => `
-    <div class="hero-map">
+    <div class="hero-map" data-tilt="3.5">
       <div class="hero-map__head">
         <span class="hero-map__tag"><span class="dot dot--live"></span> Setu handshake</span>
         <span class="mono hero-map__sim">SIMULATION</span>
@@ -9887,7 +10096,7 @@ window.GL_CONFIG = {
     return `
     <div class="view view--overview">
       <section class="hero hero--home">
-        <div class="hero__copy">
+        <div class="hero__copy" data-depth="-5">
           <p class="eyebrow"><span class="dot dot--live"></span> Emergency care, connected</p>
           <h1>After a crash,<br><em>every second has a link.</em></h1>
           <p class="hero__lead">Setu carries the location, the medical card and the number of people hurt to the nearest trauma-ready hospital — even when the victim cannot speak.</p>
@@ -9902,7 +10111,7 @@ window.GL_CONFIG = {
             <div><span>Unknown victim</span><b>O−</b><small>until typed</small></div>
           </div>
         </div>
-        <div class="hero__visual">${heroVisual()}</div>
+        <div class="hero__visual" data-depth="8">${heroVisual()}</div>
       </section>
 
       <section class="bento overview-bento" aria-label="Setu at a glance">
@@ -10576,7 +10785,7 @@ window.GL_CONFIG = {
     const pct = Math.min(100, (s.lastMag / 5) * 100);
     const stateLabel = live ? 'Listening' : s.supported ? 'Ready' : 'Unavailable';
     return `
-      <section class="card sensor-card" aria-label="Phone crash sensor">
+      <section class="card sensor-card" data-tilt="4" aria-label="Phone crash sensor">
         <div class="sensor-card__head">
           <div>
             <p class="eyebrow">Real sensor · optional</p>
@@ -12971,8 +13180,83 @@ Consent to share: [yes/no]
   if (reduce) {
     window.setTimeout(close, 900);
   } else {
-    window.setTimeout(close, 6000);
+    // After the progress line finishes (4.6s), give the wordmark one beat.
+    window.setTimeout(close, 4900);
   }
+})();
+
+</script>
+<script>
+/* inlined: assets/js/depth.js */
+/* Setu - cinematic depth.
+   Pointer parallax on [data-depth] and 3D tilt on [data-tilt], with a
+   MutationObserver so it keeps working across view re-renders.
+   CSS only, no dependencies; disabled for reduced motion and touch. */
+(function () {
+  'use strict';
+
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = window.matchMedia('(pointer: fine)').matches;
+  if (reduce || !fine) return;
+
+  let pointerX = window.innerWidth / 2;
+  let pointerY = window.innerHeight / 2;
+  let frame = 0;
+
+  const applyDepth = () => {
+    frame = 0;
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    const nx = (pointerX - cx) / cx;
+    const ny = (pointerY - cy) / cy;
+    document.querySelectorAll('[data-depth]').forEach((el) => {
+      const amount = Number(el.dataset.depth) || 6;
+      el.style.transform = `translate3d(${(nx * amount).toFixed(2)}px, ${(ny * amount).toFixed(2)}px, 0)`;
+    });
+  };
+
+  window.addEventListener('pointermove', (event) => {
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+    if (!frame) frame = window.requestAnimationFrame(applyDepth);
+  }, { passive: true });
+
+  window.addEventListener('pointerleave', () => {
+    pointerX = window.innerWidth / 2;
+    pointerY = window.innerHeight / 2;
+    if (!frame) frame = window.requestAnimationFrame(applyDepth);
+  }, { passive: true });
+
+  const bindTilt = (el) => {
+    if (el.dataset.tiltBound === '1') return;
+    el.dataset.tiltBound = '1';
+    const strength = Number(el.dataset.tilt) || 5;
+    el.addEventListener('pointermove', (event) => {
+      const rect = el.getBoundingClientRect();
+      const x = (event.clientX - rect.left) / rect.width - 0.5;
+      const y = (event.clientY - rect.top) / rect.height - 0.5;
+      el.classList.add('is-tilting');
+      el.style.transform =
+        `perspective(1100px) rotateX(${(-y * strength).toFixed(2)}deg) rotateY(${(x * strength).toFixed(2)}deg)`;
+    }, { passive: true });
+    el.addEventListener('pointerleave', () => {
+      el.classList.remove('is-tilting');
+      el.style.transform = '';
+    }, { passive: true });
+  };
+
+  const scan = () => {
+    document.querySelectorAll('[data-tilt]').forEach(bindTilt);
+  };
+
+  scan();
+  let queued = 0;
+  const scheduleScan = () => {
+    if (queued) return;
+    queued = window.requestAnimationFrame(() => { queued = 0; scan(); });
+  };
+  const observer = new MutationObserver(scheduleScan);
+  observer.observe(document.body, { childList: true, subtree: true });
 })();
 
 </script>

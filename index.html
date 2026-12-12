@@ -26,29 +26,38 @@
 <link rel="stylesheet" href="assets/styles-medical.css">
 <link rel="stylesheet" href="assets/styles-triage.css">
 <link rel="stylesheet" href="assets/styles-impact.css">
+<link rel="stylesheet" href="assets/styles-cinema.css">
 </head>
 <body>
 <div class="intro" id="intro" role="dialog" aria-modal="true" aria-label="Welcome to Setu">
+  <div class="intro__aura" aria-hidden="true"></div>
+  <div class="intro__horizon" aria-hidden="true"></div>
   <div class="intro__stage">
-    <svg class="intro__mark" viewBox="0 0 240 170" aria-hidden="true">
-      <defs>
-        <linearGradient id="setuGrad" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#ff5566"/><stop offset=".55" stop-color="#f2c14e"/><stop offset="1" stop-color="#40d9ad"/>
-        </linearGradient>
-      </defs>
-      <circle class="intro-ring" cx="120" cy="86" r="72"/>
-      <path class="intro-arc" d="M30 114 C 72 40, 168 40, 210 114"/>
-      <path class="intro-deck" d="M52 114 H188"/>
-      <circle class="intro-node intro-node--a" cx="30" cy="114" r="6"/>
-      <circle class="intro-node intro-node--b" cx="210" cy="114" r="6"/>
-      <circle class="intro-pulse" cx="30" cy="114" r="4"/>
-    </svg>
+    <div class="intro__markwrap">
+      <svg class="intro__mark" viewBox="0 0 240 170" aria-hidden="true">
+        <defs>
+          <linearGradient id="setuGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ff5566"/><stop offset=".55" stop-color="#f2c14e"/><stop offset="1" stop-color="#40d9ad"/>
+          </linearGradient>
+        </defs>
+        <circle class="intro-ring" cx="120" cy="86" r="72"/>
+        <path class="intro-arc" d="M30 114 C 72 40, 168 40, 210 114"/>
+        <path class="intro-deck" d="M52 114 H188"/>
+        <circle class="intro-node intro-node--a" cx="30" cy="114" r="6"/>
+        <circle class="intro-node intro-node--b" cx="210" cy="114" r="6"/>
+        <circle class="intro-pulse" cx="30" cy="114" r="4"/>
+      </svg>
+      <span class="intro__sweep" aria-hidden="true"></span>
+    </div>
     <p class="intro__kicker">सेतु</p>
-    <h1 class="intro__title">SETU</h1>
+    <h1 class="intro__title" aria-label="Setu"><span>S</span><span>E</span><span>T</span><span>U</span></h1>
     <p class="intro__tagline">The bridge from crash to care</p>
     <button class="intro__enter" id="intro-enter" type="button">Enter</button>
   </div>
+  <div class="intro__progress" aria-hidden="true"><i></i></div>
+  <p class="intro__hint" aria-hidden="true">Press Enter to skip</p>
 </div>
+<div class="cine-bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <svg xmlns="http://www.w3.org/2000/svg" class="sprite" aria-hidden="true">
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
   <symbol id="i-broadcast" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><path d="M7.8 7.8a6 6 0 000 8.4M16.2 16.2a6 6 0 000-8.4M4.9 4.9a10 10 0 000 14.2M19.1 19.1a10 10 0 000-14.2"/></symbol>
@@ -126,6 +135,7 @@
 <script src="assets/js/views/impact.js"></script>
 <script src="assets/js/views/lab.js"></script>
 <script src="assets/js/intro.js"></script>
+<script src="assets/js/depth.js"></script>
 <script src="assets/js/main.js"></script>
 </body>
 </html>

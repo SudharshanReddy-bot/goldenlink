@@ -80,6 +80,7 @@
   if (reduce) {
     window.setTimeout(close, 900);
   } else {
-    window.setTimeout(close, 6000);
+    // After the progress line finishes (4.6s), give the wordmark one beat.
+    window.setTimeout(close, 4900);
   }
 })();
