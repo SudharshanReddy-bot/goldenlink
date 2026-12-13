@@ -258,10 +258,16 @@
     await GL.backend.signOut();
     assert('sign-out clears session', !GL.backend.isSignedIn());
 
-    // Phase 6: cost upsert + remote cost apply + drill merge.
+    // Phase 6: cost stays local while signed out, syncs once signed in.
     GL.store.setCost({ vehicles: 321, sensors: true });
     await GL.backend.flushSyncNow();
-    assert('cost settings upsert to Supabase', mock.db.cost_settings[0].vehicles === 321 &&
+    assert('signed-out cost change stays local',
+      GL.store.state.cost.vehicles === 321 && mock.db.cost_settings[0].vehicles === 100,
+      'local ' + GL.store.state.cost.vehicles + ', remote ' + mock.db.cost_settings[0].vehicles);
+    await GL.backend.signIn('demo@test.dev', 'secret1');
+    GL.store.setCost({ vehicles: 322, sensors: true });
+    await GL.backend.flushSyncNow();
+    assert('cost settings upsert to Supabase', mock.db.cost_settings[0].vehicles === 322 &&
       mock.db.cost_settings[0].sensors === true);
     mock.db.cost_settings[0].vehicles = 100;
     mock.db.cost_settings[0].sensors = false;
@@ -269,6 +275,7 @@
     assert('remote cost applies locally', GL.store.state.cost.vehicles === 100);
     GL.store.setCost({ vehicles: 100, sensors: false });
     await GL.backend.flushSyncNow();
+    await GL.backend.signOut();
 
     GL.store.clearDrills();
     await GL.backend.idle();

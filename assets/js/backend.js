@@ -695,8 +695,12 @@
 
   /* ---- Cost settings ------------------------------------------------- */
   let costTimer = null;
+  const isSignedIn = () => Boolean(session && session.user);
   const syncCostNow = async () => {
     if (mode !== 'supabase' || !GL.store || !GL.store.state) return null;
+    // Anon may only read the pilot row; without a signed-in user the change
+    // stays local (localStorage), exactly like local mode.
+    if (!isSignedIn()) return { skipped: 'not-signed-in' };
     const cost = GL.store.state.cost || {};
     const body = {
       id: 'pilot',
@@ -895,7 +899,8 @@
     let flushed = 0;
     try {
       const now = Date.now();
-      const due = outbox.filter((e) => options.force || !e.nextTryAt || e.nextTryAt <= now);
+      const due = outbox.filter((e) => (options.force || !e.nextTryAt || e.nextTryAt <= now) &&
+        (e.kind !== 'cost_upsert' || isSignedIn()));
       for (const entry of due) {
         if (!outbox.includes(entry)) continue;
         try {

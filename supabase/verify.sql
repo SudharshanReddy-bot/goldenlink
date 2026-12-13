@@ -61,3 +61,28 @@ select
 --   update incidents set status = 'accepted' where place = 'Verify drill';
 --   select id, public_ref, status, hospital_id from incidents
 --     where place = 'Verify drill';
+
+-- ============================================================================
+-- Privacy hardening (phase3-privacy.sql). Every column below should be true.
+-- ============================================================================
+select
+  not has_table_privilege('anon', 'public.incidents', 'DELETE') as anon_cannot_delete_incidents,
+  not has_table_privilege('anon', 'public.drill_logs', 'DELETE') as anon_cannot_delete_drills,
+  not has_table_privilege('anon', 'public.cost_settings', 'INSERT') as anon_cannot_insert_cost,
+  not has_table_privilege('anon', 'public.cost_settings', 'UPDATE') as anon_cannot_update_cost,
+  has_column_privilege('anon', 'public.incidents', 'status', 'UPDATE') as anon_can_update_status,
+  has_column_privilege('anon', 'public.incidents', 'timeline', 'UPDATE') as anon_can_update_timeline,
+  not has_column_privilege('anon', 'public.incidents', 'patient_name', 'UPDATE') as anon_cannot_update_patient_name,
+  has_column_privilege('anon', 'public.drill_logs', 'meta', 'UPDATE') as anon_can_update_drill_meta;
+
+select
+  (select count(*) from pg_policies
+    where schemaname = 'public' and policyname = 'profiles_hospital_read'
+      and qual like '%consent%') = 1 as profile_read_requires_consent,
+  (select count(*) from pg_policies
+    where schemaname = 'public' and tablename = 'cost_settings'
+      and roles::text like '%anon%' and cmd in ('INSERT', 'UPDATE')) = 0 as no_anon_cost_writes,
+  (select count(*) from pg_policies
+    where schemaname = 'public'
+      and policyname in ('incidents_anon_update_drill', 'drills_anon_update')
+      and qual like '%created_at%' and qual like '%interval%') = 2 as anon_updates_time_boxed;

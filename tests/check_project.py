@@ -52,6 +52,25 @@ for label, sql in (("schema.sql", schema), ("phase2.sql", phase2)):
     # No policy granting anon on medical_profiles (owner policies are authenticated-only).
     anon_profile = re.search(r"create policy[^;]*on public\.medical_profiles[^;]*to\s+anon", sql, re.S)
     check(f"{label}: no anon policy on medical_profiles", not anon_profile)
+    staff_read = re.search(r'create policy "profiles_hospital_read".*?;', sql, re.S)
+    check(f"{label}: hospital profile read requires consent",
+          bool(staff_read) and "consent" in staff_read.group(0))
+    check(f"{label}: cost_settings is read-only for anon",
+          not re.search(r'create policy "cost_\w+"[^;]*for (insert|update)[^;]*to [^;]*anon', sql, re.S))
+    check(f"{label}: anon updates are time-boxed",
+          len(re.findall(r'create policy "(?:incidents_anon_update_drill|drills_anon_update)"[^;]*interval \'2 hours\'', sql, re.S)) == 2)
+    check(f"{label}: no grant all",
+          "grant all on all tables" not in sql and "grant all on all sequences" not in sql)
+    check(f"{label}: anon update is column-limited",
+          "grant update (status, hospital_id, severity, timeline) on public.incidents to anon" in sql and
+          "grant update (meta) on public.drill_logs to anon" in sql)
+migration = read("supabase/phase3-privacy.sql")
+check("phase3 migration revokes the broad grants and re-applies the narrow ones",
+      "revoke all on all tables" in migration and
+      "grant update (meta) on public.drill_logs to anon" in migration)
+check("verify.sql covers the privacy hardening",
+      all(t in read("supabase/verify.sql") for t in
+          ("profile_read_requires_consent", "no_anon_cost_writes", "anon_updates_time_boxed")))
 check("verify.sql covers phase 2 checks", "profiles_not_anon_readable" in read("supabase/verify.sql"))
 
 # --- backend feature surface ---------------------------------------------------

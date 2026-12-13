@@ -9,8 +9,8 @@
 --   * incidents    — drill incidents can be created/updated/read with the anon
 --                    key (is_drill = true only), plus hospital-staff access
 --                    scoped by the staff table.
---   * drill_logs   — anon CRUD for drill rows only (meta.is_drill = 'true').
---   * cost_settings— the single non-sensitive pilot row is readable/updatable.
+--   * drill_logs   — anon select/insert/update for drill rows only (no delete).
+--   * cost_settings— the pilot row is readable by anon; only signed-in users write.
 --   * medical_profiles — stays OWNER-ONLY. One profile per user (unique index)
 --                    plus a narrow hospital-staff read for profiles linked to
 --                    an incident assigned to their hospital.
@@ -49,8 +49,8 @@ drop policy if exists "incidents_anon_update_drill" on public.incidents;
 create policy "incidents_anon_update_drill"
 on public.incidents for update
 to anon
-using (is_drill = true)
-with check (is_drill = true);
+using (is_drill = true and created_at > now() - interval '2 hours')
+with check (is_drill = true and created_at > now() - interval '2 hours');
 
 drop policy if exists "incidents_auth_insert_drill" on public.incidents;
 create policy "incidents_auth_insert_drill"
@@ -109,8 +109,8 @@ drop policy if exists "drills_anon_update" on public.drill_logs;
 create policy "drills_anon_update"
 on public.drill_logs for update
 to anon
-using (meta ->> 'is_drill' = 'true')
-with check (meta ->> 'is_drill' = 'true');
+using (meta ->> 'is_drill' = 'true' and created_at > now() - interval '2 hours')
+with check (meta ->> 'is_drill' = 'true' and created_at > now() - interval '2 hours');
 
 drop policy if exists "drills_anon_delete" on public.drill_logs;
 -- Anon may NOT delete drill logs: the key is public, so that let anyone wipe
@@ -137,17 +137,20 @@ on public.cost_settings for select
 to anon, authenticated
 using (true);
 
+-- Cost edits are a signed-in action. Anon may read the pilot row, never write.
 drop policy if exists "cost_anon_update" on public.cost_settings;
-create policy "cost_anon_update"
-on public.cost_settings for update
-to anon, authenticated
-using (true)
-with check (true);
-
 drop policy if exists "cost_anon_insert" on public.cost_settings;
-create policy "cost_anon_insert"
+drop policy if exists "cost_auth_update" on public.cost_settings;
+create policy "cost_auth_update"
+on public.cost_settings for update
+to authenticated
+using (id = 'pilot')
+with check (id = 'pilot');
+
+drop policy if exists "cost_auth_insert" on public.cost_settings;
+create policy "cost_auth_insert"
 on public.cost_settings for insert
-to anon, authenticated
+to authenticated
 with check (id = 'pilot');
 
 -- ----------------------------------------------------------------------------
@@ -160,7 +163,8 @@ create policy "profiles_hospital_read"
 on public.medical_profiles for select
 to authenticated
 using (
-  exists (
+  medical_profiles.consent = true
+  and exists (
     select 1
     from public.incidents i
     join public.staff s on s.hospital_id = i.hospital_id
@@ -202,11 +206,29 @@ exception when others then
 end $$;
 
 -- ----------------------------------------------------------------------------
--- API roles. Older Supabase projects granted these by default; newer ones do
--- not, and the app then gets "permission denied for table hospitals" even
--- with correct RLS policies. RLS is still the gate - audit_log and staff have
--- no anon policies, and medical_profiles has none for anon at all.
+-- API roles. PostgREST connects as anon / authenticated / service_role.
+-- Only the privileges the app actually uses are granted; RLS stays the gate.
+-- Anon may never delete, and may only update the columns backend.js patches
+-- on drill rows from the last two hours (policies above).
 -- ----------------------------------------------------------------------------
 grant usage on schema public to anon, authenticated, service_role;
-grant all on all tables in schema public to anon, authenticated, service_role;
-grant all on all sequences in schema public to anon, authenticated, service_role;
+
+grant select on public.hospitals to anon, authenticated;
+
+grant select, insert on public.incidents to anon;
+grant update (status, hospital_id, severity, timeline) on public.incidents to anon;
+grant select, insert, update on public.incidents to authenticated;
+
+grant select, insert on public.drill_logs to anon;
+grant update (meta) on public.drill_logs to anon;
+grant select, insert on public.drill_logs to authenticated;
+
+grant select, insert, update, delete on public.medical_profiles to authenticated;
+
+grant select on public.cost_settings to anon;
+grant select, insert, update on public.cost_settings to authenticated;
+
+grant select on public.staff to authenticated;
+
+grant select, insert on public.audit_log to service_role;
+grant usage, select on all sequences in schema public to service_role;

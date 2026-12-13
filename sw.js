@@ -5,7 +5,7 @@
    never intercepted — the app queues those in its outbox instead. */
 /* Bump together with GL_CONFIG.version (tools/build_all.py checks it).
    A new cache name makes activate() delete the previous shell. */
-const VERSION = 'v1.1.1';
+const VERSION = 'v1.1.2';
 const CACHE = 'goldenlink-' + VERSION;
 
 /* Precached on install: the shell entry plus the opt-in labs modules loaded by
