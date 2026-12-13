@@ -165,7 +165,7 @@ data, and none is claimed.
 - **Security**: strict Content-Security-Policy, escaped user text, no secrets in the bundle. The short threat model is in the [Data or components](#data-or-components) section.
 - **Accessibility**: keyboard skip link, focus-visible outlines, reduced-motion support, `aria-live` updates, Lighthouse accessibility 100.
 
-**Open-source attributions**: QR Code Generator for JavaScript © 2009 Kazuhiko Arase (MIT, `assets/qrcode.js`); Capacitor © Ionic (MIT); PyInstaller (GPL-2.0 with the standard bundled-app exception); Supabase (Apache-2.0); py-mini-racer (MIT); Google Fonts - Inter, Instrument Serif, JetBrains Mono, Sora (SIL OFL); **Kenney Car Kit (CC0)** for the vehicle 3D models (`assets/models/`); **Poly Haven "Asphalt 02" (CC0)** for the road texture. Icons are custom inline SVG. Road-safety figures belong to MoRTH, *Road Accidents in India 2024*; the sensor design is informed by the papers listed in the [Real crash sensor](#real-crash-sensor-optional-phone) section.
+**Open-source attributions**: QR Code Generator for JavaScript © 2009 Kazuhiko Arase (MIT, `assets/qrcode.js`); Capacitor © Ionic (MIT); PyInstaller (GPL-2.0 with the standard bundled-app exception); Supabase (Apache-2.0); py-mini-racer (MIT); Google Fonts - Inter, Instrument Serif, JetBrains Mono, Sora (SIL OFL); **Kenney Car Kit (CC0)** for the vehicle 3D models (`assets/models/`); **Poly Haven "Asphalt 02" (CC0)** for the road texture. Icons are custom inline SVG. Road-safety figures belong to MoRTH, *Road Accidents in India 2024*.
 
 ## Data or components
 
