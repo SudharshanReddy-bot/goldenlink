@@ -92,7 +92,7 @@ Captured from the running app. All people, hospitals and drills are sample data;
 
 **Offline/PWA**: installable manifest, icons and a versioned service-worker cache (`sw.js`). Same-origin GETs are cached network-first and served from cache when offline.
 
-**Data stays local by default**: `localStorage` keys `gl.profile.v1`, `gl.drills.v1`, `gl.stats.v1`, `gl.cost.v1`, `gl.theme.v1`, `gl.sensor.v1`, plus `gl.outbox.v1` for queued writes.
+**Where data lives**: app state is in `localStorage` (`gl.profile.v1`, `gl.drills.v1`, `gl.stats.v1`, `gl.cost.v1`, `gl.theme.v1`, `gl.sensor.v1`, plus `gl.outbox.v1` for queued writes), and the shipped `config.js` is connected to a shared Supabase demo project, so drill rows sync there. Synced rows never carry real medical details: patient name, age, blood group and notes are drill placeholders, and GPS is rounded to about 1 km.
 
 ## Setup and run
 
@@ -159,7 +159,7 @@ data, and none is claimed.
 ## Responsible design, privacy and attributions
 
 - **Human in the loop**: a 20 s cancel window before anything is sent; a human at the hospital accepts or passes; the app never diagnoses or treats.
-- **Data minimisation**: the medical QR is an opaque card ID. Bystanders see critical fields only. Cloud profile sync is signed-in, consent-gated and owner-only (RLS). Anonymous backend access is limited to `is_drill = true` rows.
+- **Data minimisation**: the medical QR is an opaque card ID. Bystanders see critical fields only. Cloud profile sync is signed-in, consent-gated and owner-only (RLS). Anonymous backend access is limited to `is_drill = true` rows (read/create/update only), which carry placeholder patient details and GPS rounded to about 1 km.
 - **No real data**: every hospital, person and drill is sample data; the app never connects to 112, PM RAHAT, hospitals or ambulances, and says so on every screen.
 - **User control**: consent toggles, "Delete all app data", local-first storage, exportable drill CSV.
 - **Security**: strict Content-Security-Policy, escaped user text, no secrets in the bundle. The short threat model is in the [Data or components](#data-or-components) section.
@@ -190,7 +190,7 @@ Assets: the medical profile (blood group, allergies, medicines, conditions, cont
 - **Malicious input**: every user-entered value is escaped (`esc`) before it reaches `innerHTML`; the CSP forbids inline and third-party scripts. Remote rows (Supabase) are rendered through the same escaping.
 - **XSS / script injection**: Content-Security-Policy in `index.html` (`default-src 'self'`, no inline scripts; the single-file share build relaxes only `script-src` because its scripts are inlined by definition).
 - **Over-sharing**: the medical QR is an opaque card ID only. Cloud profile sync is owner-only (RLS), consent-gated and signed-in only. Bystanders see critical fields only.
-- **Unauthorised backend access**: RLS on every table; anonymous access only to `is_drill = true` rows; staff reads are hospital-scoped. Never real patient data in drill rows.
+- **Unauthorised backend access**: RLS on every table; anonymous access only to `is_drill = true` rows (placeholder details, ~1 km GPS); staff reads are hospital-scoped. Never real patient data in drill rows.
 - **Device theft / shared browser**: data is in `localStorage` (not encrypted). Medical ID has a **Delete all app data** button. A real deployment needs device encryption and re-authentication.
 - **Out of scope**: a compromised device or browser, a malicious hospital insider, and the actual emergency dispatch network (not integrated).
 

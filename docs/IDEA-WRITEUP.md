@@ -136,13 +136,17 @@ hospital handshake.
 
 What this prototype does:
 
-- Everything is local by default (`localStorage`): medical card, drill log,
-  cost settings.
+- Local state lives in `localStorage` (medical card, drill log, cost
+  settings), but the shipped `config.js` is connected to a shared Supabase
+  demo project, so drill rows sync there.
+- Synced drill rows carry **placeholder patient details** - no name, blood
+  group, allergies or conditions - and **GPS rounded to about 1 km**.
 - The medical QR carries an **opaque card ID only** - no name, blood group or
   condition.
 - Cloud medical-profile sync is **signed-in, consent-gated and owner-only**
   (RLS). Turning consent off stops it.
-- Anonymous backend access is limited to **drill rows** (`is_drill = true`).
+- Anonymous backend access is limited to **drill rows** (`is_drill = true`),
+  read/create/update only.
 - A **Delete all app data** button removes local data.
 
 What it never does: store real patient data in drill rows, send anything to
