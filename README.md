@@ -199,7 +199,7 @@ Assets: the medical profile (blood group, allergies, medicines, conditions, cont
 Verified in this repository (re-run before submitting):
 - Browser suites, all passing: Supabase backend **45/45**, local mode **9/9**, crash sensor **31/31**.
 - Static checks (`tests/check_project.py`): all passing (security, RLS, package contents).
-- Sensor regression (`tests/sensor_test.py`): **6/6 crash scenarios detected, 0 missed**, false alarms within the stated cap of 1 (the known case is a dropped phone, which is flagged as free fall and protected by the cancel window). CSV replay on the synthetic fixture triggers correctly.
+- Sensor regression (`tests/sensor_test.py`, **synthetic scenarios** - stubbed DeviceMotion/GPS, not real crash recordings): **6/6 crash scenarios detected, 0 missed**, false alarms within the stated cap of 1 (the dropped-phone case is flagged as free fall and protected by the cancel window). Replaying a folder of recordings reports which ones trigger; the synthetic fixture triggers. Detection only runs while the app is open.
 - All 8 views render without console errors (browser sweep).
 - Lighthouse (browser audit): **accessibility 100, best practices 100, SEO 100**. The available auditor does not produce a performance score.
 - Keyboard order starts with the skip link and every focused control has a visible outline.

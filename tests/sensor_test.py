@@ -3,13 +3,17 @@
 
 Runs the real assets/js/sensor.js in V8 (py-mini-racer) with stubbed
 DeviceMotion / geolocation / store, checks every crash scenario and the
-false-alarm cap, and writes sensor-test-results.md.
+false-alarm cap, and writes sensor-test-results.md. The scenarios are
+synthetic; they are not real crash recordings.
 
     py tests/sensor_test.py
     py tests/sensor_test.py --replay my_recording.csv
+    py tests/sensor_test.py --replay recordings/      # every *.csv in a folder
 
 `--replay` accepts Phyphox or Sensor Logger accelerometer CSVs (columns
-time / seconds_elapsed, x, y, z in m/s^2 or g, optional speed).
+time / seconds_elapsed, x, y, z in m/s^2 or g, optional speed). A folder
+reports, for each file, whether the detector triggered. Thresholds are not
+changed by a replay.
 
 Requires: py -m pip install py-mini-racer
 Exit code 0 only when there are no missed crashes and false alarms stay
@@ -172,7 +176,7 @@ def run_replay(ctx, path: Path) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--replay", type=Path, help="CSV from Phyphox or Sensor Logger")
+    ap.add_argument("--replay", type=Path, help="CSV, or a folder of CSVs, from Phyphox or Sensor Logger")
     args = ap.parse_args()
 
     try:
@@ -191,20 +195,28 @@ def main() -> int:
 
     misses = [c for c in crashes if c["runs"] < 1]
     false_alarms = [c for c in no_crashes if c["runs"] > 0]
-    replay = None
+    replays = []
     if args.replay:
-        replay = run_replay(ctx, args.replay)
+        if args.replay.is_dir():
+            files = sorted(p for p in args.replay.iterdir() if p.suffix.lower() == ".csv")
+            if not files:
+                raise SystemExit("no CSV files in " + str(args.replay))
+        else:
+            files = [args.replay]
+        for path in files:
+            replays.append(run_replay(ctx, path))
 
-    ok = not misses and len(false_alarms) <= MAX_FALSE_ALARMS and (replay is None or True)
+    ok = not misses and len(false_alarms) <= MAX_FALSE_ALARMS
 
     lines = [
         "# Sensor regression results",
         "",
         f"Generated {datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')} by `tests/sensor_test.py` (V8, real `assets/js/sensor.js`).",
+        "Scenarios are **synthetic** (stubbed DeviceMotion / GPS), not real crash recordings.",
         "",
         "## Summary",
         "",
-        f"- Scenarios: **{len(crashes) + len(no_crashes)}** (+ replay: {'yes' if replay else 'not run'})",
+        f"- Scenarios: **{len(crashes) + len(no_crashes)}** synthetic (+ replay: {len(replays) or 'not run'})",
         f"- Missed crashes: **{len(misses)}** (required: 0)",
         f"- False alarms: **{len(false_alarms)}** (cap: {MAX_FALSE_ALARMS})",
         f"- Result: **{'PASS' if ok else 'FAIL'}**",
@@ -225,25 +237,27 @@ def main() -> int:
     ]
     for c in no_crashes:
         lines.append(f"| {c['name']} | no trigger | {'FALSE ALARM' if c['runs'] else 'PASS'} | {c['runs']} |")
-    lines += ["", "## Replay", ""]
-    if replay:
-        lines.append(f"- File: `{replay['file']}` | {replay['rows']} rows | {replay['duration_s']}s | unit {replay['unit']}")
-        lines.append(f"- Triggered: **{'yes' if replay['started'] else 'no'}** | peak {replay['peak']:.2f}g | {replay['reason'] or 'no note'}")
+    lines += ["", "## Replay (real recordings)", ""]
+    if replays:
+        for r in replays:
+            lines.append(f"- File: `{r['file']}` | {r['rows']} rows | {r['duration_s']}s | unit {r['unit']}")
+            lines.append(f"  - Triggered: **{'yes' if r['started'] else 'no'}** | peak {r['peak']:.2f}g | {r['reason'] or 'no note'}")
     else:
-        lines.append("Not run. Use `py tests/sensor_test.py --replay recording.csv` with a Phyphox or Sensor Logger export.")
+        lines.append("Not run. Use `py tests/sensor_test.py --replay recording.csv` (or a folder) with a Phyphox or Sensor Logger export.")
     lines += ["", "## Known limits", "",
               "- Synthetic scenarios, not real crashes. Do not test with real vehicles.",
+              "- Detection in the app only runs while the app is open.",
               "- Without GPS, a dropped phone and a crash can end in the same still state; the app shows a free-fall note and a 20s cancel window.",
               "- Threshold-based detector; see README for the research alignment."]
     RESULTS.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    print(f"crashes {len(crashes) - len(misses)}/{len(crashes)}, false alarms {len(false_alarms)}/{len(no_crashes)} (cap {MAX_FALSE_ALARMS})")
+    print(f"crashes {len(crashes) - len(misses)}/{len(crashes)} (synthetic), false alarms {len(false_alarms)}/{len(no_crashes)} (cap {MAX_FALSE_ALARMS})")
     for c in misses:
         print("  MISS " + c["name"])
     for c in false_alarms:
         print("  FALSE ALARM " + c["name"])
-    if replay:
-        print(f"  replay {replay['file']}: {'triggered' if replay['started'] else 'no trigger'}, peak {replay['peak']:.2f}g")
+    for r in replays:
+        print(f"  replay {r['file']}: {'triggered' if r['started'] else 'no trigger'}, peak {r['peak']:.2f}g")
     print("wrote " + RESULTS.name)
     return 0 if ok else 1
 

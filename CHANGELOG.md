@@ -25,7 +25,7 @@
 
 ### Verified
 - Browser suites: Supabase **45/45**, local **9/9**, sensor **31/31** (70 assertions).
-- `tests/sensor_test.py`: **6/6 crash scenarios, 0 misses**, 1 false alarm (dropped phone, flagged as free fall; cap 1), CSV replay of the synthetic fixture triggers.
+- `tests/sensor_test.py` (**synthetic scenarios**, stubbed DeviceMotion/GPS, not real crash recordings): **6/6 crash scenarios, 0 misses**, 1 false alarm (dropped phone, flagged as free fall; cap 1); `--replay` takes a CSV or a folder of real recordings and reports which ones trigger. Detection only runs while the app is open.
 - `tests/check_project.py`: all checks pass (75+).
 - Lighthouse: accessibility **100**, best practices **100**, SEO **100**.
 - Offline reload from the service-worker cache with the server stopped; the Supabase suite covers the offline outbox.
