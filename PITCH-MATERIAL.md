@@ -72,5 +72,9 @@ Practice these out loud. Each answer is grounded in something in the repo; never
 - "Honest limit: localStorage is not encrypted. A real deployment needs device encryption and re-authentication, and we say that in the threat model."
 - "We would not claim compliance certification - there is none - but the architectural choices (data minimisation, owner-only rows, no secrets in the bundle) are the ones a review would ask about first."
 
+**Detection is already solved by big players - why you?**
+- "Google Pixel, iPhone and several apps already detect crashes. We do not claim our detector beats them - it is a transparent rule set, not a trained model. The value is what happens *after* detection: the hospital handshake, the medical card reaching the desk before the doors open, and capacity-aware routing across hospitals. The sensor exists so the whole loop can be shown end to end."
+- "If asked whether this is a detection product: no, it is a prototype of the handoff. Detection is the entry point; coordination is the pitch."
+
 **Integration and pilot (if asked)**
 - "We are not integrated with 112 or PM RAHAT. The realistic path is a coordination layer at one trauma center first - one road, one hospital, one crew, ten drills - then a district ERSS desk. That is why the first ask is a pilot partner, not a rollout."

@@ -7,7 +7,7 @@
 
 **IIT Madras Road Safety Hackathon 2027 - Theme 3: Emergency Care that Saves Crash Victims**
 
-- **2-minute demo video:** `[TODO: me - video link]`
+- **Demo video:** [`docs/Setu-demo-narrated.mp4`](docs/Setu-demo-narrated.mp4) - narrated draft (1.5 min, text-to-speech voice); re-record with a human voice for the final submission.
 - **Pitch deck:** [`docs/pitch-deck.pdf`](docs/pitch-deck.pdf)
 - **Live HTTPS demo:** <https://sudharshanreddy-bot.github.io/goldenlink/>
 - **Team name:** Invictus
@@ -17,7 +17,11 @@ Emergency care that reaches crash victims sooner: a crash-to-care alert that car
 
 > **This is a hackathon prototype and a simulation.** It does not connect to real emergency services - not 112, PM RAHAT, hospitals or ambulances - and it never places a real call or dispatches help. In a real emergency, call **112**. Every hospital, person and drill in the app is **sample** data.
 
+**The pitch is the handshake, not the sensor.** Phones already detect crashes (Google Pixel car-crash detection, Apple Crash Detection), and Setu does not claim to beat them. The missing link is what happens after detection: the medical card, the hospital accept/pass, and capacity-aware routing. The sensor here is a demo-grade trigger that lets the whole loop run end to end.
+
 **Where this plugs in:** Setu is meant to sit *beside* the existing 112 / PM RAHAT chain, not replace it - the receiving desk is a coordination layer for a trauma center that carries the same facts a 112 call already gathers (location, medical card, people hurt) as a structured handshake instead of a voice description. The first pilot partner would be a **single trauma center** (one road, one hospital, one crew) running the 10-drill protocol in `docs/DRILL-PROTOCOL.md`; a **district ERSS desk** is the second option. Neither integration exists today - both would need the ERSS/PM RAHAT authorities and hospital sign-off.
+
+**Evidence status:** the sensor numbers come from synthetic waveforms (stubbed DeviceMotion/GPS), hospitals and people are sample data, and the 10-drill manual-call-vs-Setu protocol is a template - no drills have been run, so there are no real-world numbers to show yet. The product is named **Setu**; the repository and deployment remain `goldenlink` (historical) and browser storage keys use the `gl.` prefix.
 
 ## Theme and problem
 
@@ -179,7 +183,7 @@ data, and none is claimed.
 
 **Components**
 - Frontend: vanilla HTML/CSS/JS, no framework, no runtime dependencies. QR library bundled (`assets/qrcode.js`). Google Fonts is the only external asset (falls back to system fonts offline).
-- Views: overview, live demo, cinematic 3D, hospital ops, medical ID, triage, sensor lab, impact & evidence.
+- Views: overview, live demo, hospital ops, medical ID, triage, sensor lab, impact & evidence, and a cinematic 3D replay (the last one is an extra, not part of the core loop).
 - Backend (optional): Supabase (Postgres + Auth + Row Level Security). SQL in `supabase/`.
 - Packaging: Capacitor 6 + Android SDK 34 for the APK; PyInstaller for the EXE.
 - Test tooling: `py-mini-racer` (V8) for `sensor_test.py`; browser suites need only a static server.
@@ -217,7 +221,7 @@ Honest limits:
 
 ## Demo and pitch links
 
-- Demo video (2 min): `[TODO: me - video link]`
+- Demo video: [`docs/Setu-demo-narrated.mp4`](docs/Setu-demo-narrated.mp4) - 1.5 min narrated draft with a text-to-speech voice (re-record with a human voice for the final cut)
 - Pitch deck: [`docs/pitch-deck.pdf`](docs/pitch-deck.pdf)
 - Live demo: <https://sudharshanreddy-bot.github.io/goldenlink/>
 - 2-minute script and shot list: `PITCH-MATERIAL.md`
