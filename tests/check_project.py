@@ -108,6 +108,11 @@ check("index.html loads the crash sensor", "assets/js/sensor.js" in index)
 check("single-file includes the crash sensor", "GL.sensor" in single)
 check("single-file includes the labs modules", "GL.voice" in single and "GL.haptics" in single and "GL.wakeLock" in single)
 check("sensor test page exists", (ROOT / "tests" / "sensor-tests.html").exists())
+viewport = read("tests/viewport-check.html")
+check("viewport check exists and targets the app",
+      "../index.html" in viewport and "scrollWidth" in viewport and "cinematic3d" in viewport)
+check("narrow screens let section headers wrap",
+      re.search(r"@media \(max-width: 520px\).*?\.section-head\s*\{[^}]*flex-wrap:\s*wrap", read("assets/styles.css"), re.S) is not None)
 
 # --- share zip ------------------------------------------------------------------
 zip_path = ROOT / "dist" / "Setu-share.zip"

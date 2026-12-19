@@ -8,7 +8,7 @@
 **IIT Madras Road Safety Hackathon 2027 - Theme 3: Emergency Care that Saves Crash Victims**
 
 - **2-minute demo video:** `[TODO: me - video link]`
-- **Pitch deck:** `[TODO: me - deck link]`
+- **Pitch deck:** [`docs/pitch-deck.pdf`](docs/pitch-deck.pdf)
 - **Live HTTPS demo:** <https://sudharshanreddy-bot.github.io/goldenlink/>
 - **Team name:** Invictus
 - **Team members:** Sudharshan, Rohit, Aneesh, Ibrahim
@@ -130,7 +130,7 @@ Open <http://localhost:8765/index.html>. The browser test pages live under `/tes
 py tests/check_project.py                 # static security/structure checks
 py tests/sensor_test.py --replay tests/fixtures/synthetic_crash.csv
 # with the server running: tests/supabase-tests.html, tests/local-tests.html,
-# tests/sensor-tests.html, tests/supabase-ui.html
+# tests/sensor-tests.html, tests/supabase-ui.html, tests/viewport-check.html
 ```
 
 **One build for every package**
@@ -198,6 +198,7 @@ Assets: the medical profile (blood group, allergies, medicines, conditions, cont
 
 Verified in this repository (re-run before submitting):
 - Browser suites, all passing: Supabase backend **45/45**, local mode **9/9**, crash sensor **31/31**.
+- 320 px viewport: all **8 views** fit without horizontal overflow (`tests/viewport-check.html` runs the real app in a 320 px iframe and reports any overflowing element).
 - Static checks (`tests/check_project.py`): all passing (security, RLS, package contents).
 - Sensor regression (`tests/sensor_test.py`, **synthetic scenarios** - stubbed DeviceMotion/GPS, not real crash recordings): **6/6 crash scenarios detected, 0 missed**, false alarms within the stated cap of 1 (the dropped-phone case is flagged as free fall and protected by the cancel window). Replaying a folder of recordings reports which ones trigger; the synthetic fixture triggers. Detection only runs while the app is open.
 - All 8 views render without console errors (browser sweep).
@@ -210,12 +211,12 @@ Honest limits:
 - Phone-based crash detection is heuristic and depends on phone placement; it is not a certified crash detector.
 - Clinical triage rules are demo rules, not validated.
 - Time and outcome figures are from the sandbox, not real emergency response.
-- Lighthouse performance and a real 320 px viewport check remain unverified (see `CHANGELOG.md`).
+- Lighthouse performance remains unverified (see `CHANGELOG.md`).
 
 ## Demo and pitch links
 
 - Demo video (2 min): `[TODO: me - video link]`
-- Pitch deck: `[TODO: me - deck link]`
+- Pitch deck: [`docs/pitch-deck.pdf`](docs/pitch-deck.pdf)
 - Live demo: <https://sudharshanreddy-bot.github.io/goldenlink/>
 - 2-minute script and shot list: `PITCH-MATERIAL.md`
 

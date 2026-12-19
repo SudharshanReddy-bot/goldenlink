@@ -1,5 +1,21 @@
 # Changelog
 
+## Post-submission fixes (2026-12-19)
+
+### Added
+- `tests/viewport-check.html`: runs the real app in a 320 px iframe across all 8 hash routes and fails on horizontal overflow, printing the offending element's markup. It waits for webfonts before measuring, so late font swaps are not reported as overflow.
+
+### Fixed
+- 320 px overflow on the Impact view: the "one road · one hospital · one crew" tag could push the page to 347 px. Section headers now wrap on screens up to 520 px wide.
+
+### Verified (headless Edge, this machine)
+- Browser suites re-run: Supabase **45/45**, local **9/9**, sensor **31/31**; `supabase-ui.html` boots and renders.
+- 320 px viewport check: **8/8 routes fit**. The previous "unverified" note for 320 px no longer applies; Lighthouse performance is still unmeasured.
+- `tests/check_project.py`: all checks pass, now including the viewport check and the header-wrap rule.
+
+### Docs
+- README: pitch deck links now point at `docs/pitch-deck.pdf` (the demo video link is still a placeholder).
+
 ## Submission polish - IIT Madras Road Safety Hackathon 2027
 
 ### Added

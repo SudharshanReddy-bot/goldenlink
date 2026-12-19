@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setu viewport overflow check</title>
+<style>
+  body { font: 13px/1.5 monospace; margin: 12px; }
+  iframe { width: 320px; height: 640px; border: 1px solid #999; }
+  .pass { color: #0a7d32; }
+  .fail { color: #b00020; font-weight: bold; }
+</style>
+</head>
+<body>
+<h1>Viewport overflow check (320 px)</h1>
+<p id="summary">running…</p>
+<ol id="out"></ol>
+<iframe id="frame" src="../index.html" title="Setu app under test"></iframe>
+<script>
+/* Runs the real app in a 320 px-wide iframe, walks every hash route and
+   checks documentElement.scrollWidth against clientWidth. A route fails if
+   the page scrolls horizontally, and the offenders are listed by selector. */
+(function () {
+  'use strict';
+  const ROUTES = ['overview', 'demo', 'hospital', 'medical', 'triage', 'lab', 'impact', 'cinematic3d'];
+  const WIDTH = 320;
+  const frame = document.getElementById('frame');
+  const out = document.getElementById('out');
+  const summary = document.getElementById('summary');
+  const results = [];
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  const css = (el) => el.ownerDocument.defaultView.getComputedStyle(el);
+
+  function clipped(el) {
+    for (let p = el.parentElement; p && p !== document.body; p = p.parentElement) {
+      const ox = css(p).overflowX;
+      if (ox === 'auto' || ox === 'scroll' || ox === 'hidden') return true;
+    }
+    return false;
+  }
+
+  function offenders(doc, width) {
+    const found = [];
+    const all = doc.querySelectorAll('body *');
+    for (const el of all) {
+      const rect = el.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) continue;
+      const boxOver = rect.right > width + 1;
+      const textOver = el.scrollWidth > el.clientWidth + 1 && css(el).overflowX === 'visible';
+      if (!boxOver && !textOver) continue;
+      if (boxOver && clipped(el)) continue;
+      const id = el.id ? '#' + el.id : '';
+      const cls = el.className && typeof el.className === 'string'
+        ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : '';
+      const html = el.outerHTML.replace(/\s+/g, ' ').slice(0, 100);
+      found.push((textOver && !boxOver ? 'TEXT ' : '') + el.tagName.toLowerCase() + id + cls + ' [box ' + Math.round(rect.left) + '..' + Math.round(rect.right) + ', scroll ' + el.scrollWidth + '] ' + html);
+      if (found.length >= 5) break;
+    }
+    return found;
+  }
+
+  async function run() {
+    await new Promise((resolve) => {
+      if (frame.contentDocument && frame.contentDocument.readyState === 'complete') return resolve();
+      frame.addEventListener('load', resolve, { once: true });
+    });
+    try { await Promise.race([frame.contentDocument.fonts.ready, sleep(4000)]); } catch (e) {}
+    await sleep(1200);
+    for (const route of ROUTES) {
+      const win = frame.contentWindow;
+      const doc = frame.contentDocument;
+      win.location.hash = '#/' + route;
+      await sleep(900);
+      const root = doc.documentElement;
+      const overflow = root.scrollWidth > root.clientWidth + 1;
+      const bad = overflow ? offenders(doc, WIDTH) : [];
+      results.push({ route, pass: !overflow, detail: overflow
+        ? 'scrollWidth ' + root.scrollWidth + ' > ' + root.clientWidth + (bad.length ? ' | ' + bad.join(', ') : '')
+        : root.scrollWidth + 'px' });
+      const li = document.createElement('li');
+      li.className = overflow ? 'fail' : 'pass';
+      li.textContent = (overflow ? 'FAIL ' : 'PASS ') + route + '  [' + results[results.length - 1].detail + ']';
+      out.appendChild(li);
+    }
+    const passed = results.filter((r) => r.pass).length;
+    summary.textContent = passed + '/' + results.length + ' routes fit ' + WIDTH + 'px';
+    document.title = (passed === results.length ? 'PASS ' : 'FAIL ') + summary.textContent;
+    window.__VIEWPORT_RESULTS__ = results;
+  }
+  run();
+})();
+</script>
+</body>
+</html>
