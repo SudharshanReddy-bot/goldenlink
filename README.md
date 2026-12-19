@@ -187,6 +187,7 @@ data, and none is claimed.
 - Backend (optional): Supabase (Postgres + Auth + Row Level Security). SQL in `supabase/`.
 - Packaging: Capacitor 6 + Android SDK 34 for the APK; PyInstaller for the EXE.
 - Test tooling: `py-mini-racer` (V8) for `sensor_test.py`; browser suites need only a static server.
+- Naming: the product is **Setu**; the repository and deployment are still `goldenlink` (historical) and browser storage keys use the `gl.` prefix.
 - Health/medical content is demo decision-support, not validated clinical rules.
 
 ### Threat model (short)

@@ -44,6 +44,7 @@ Never film or stage a real crash. Use the app's simulation only.
 
 ## Speaker notes
 
+- Name: always say and write **Setu**. The repo and URL say `goldenlink` and browser storage keys use `gl.` - if a judge asks, that is legacy naming, not a second product.
 - Always say "simulation" before a judge asks. The app says it everywhere.
 - Lead with the handshake and the medical card, not with the accelerometer.
 - Quote test results only from `sensor-test-results.md` and the suite output; do not round them up.
