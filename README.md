@@ -1,4 +1,4 @@
-# Setu
+# Setu (repo: goldenlink)
 
 ![IIT Madras Road Safety Hackathon 2027](https://img.shields.io/badge/IIT%20Madras-Road%20Safety%20Hackathon%202027-8a2be2)
 ![Theme 3](https://img.shields.io/badge/Theme%203-Emergency%20Care%20that%20Saves%20Crash%20Victims-c0392b)
@@ -16,7 +16,6 @@
 
 **Crash victims lose the golden hour to a manual handoff: the victim may be unconscious, the caller is a stranger, and the hospital hears only when the ambulance arrives.**
 **Setu is a crash-to-care alert that carries the victim's location, medical card and injury level to the nearest trauma-ready hospital, even when the victim cannot speak.**
-**Hackathon prototype and simulation - it never contacts 112, PM RAHAT or a real hospital.**
 
 > **This is a hackathon prototype and a simulation.** It does not connect to real emergency services - not 112, PM RAHAT, hospitals or ambulances - and it never places a real call or dispatches help. In a real emergency, call **112**. Every hospital, person and drill in the app is **sample** data.
 
