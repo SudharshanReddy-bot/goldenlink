@@ -102,7 +102,7 @@ if not (ROOT / "Setu-single-file.html").exists():
                    check=True, capture_output=True)
 single = read("Setu-single-file.html")
 check("single-file inlines local scripts", '<script src="assets/' not in single)
-check("single-file inlines local stylesheets", '<link rel="stylesheet" href="assets/' not in single)
+check("single-file inlines local stylesheets", not re.search(r'<link[^>]*href="assets/[^"]*\.css', single))
 check("single-file includes backend sync", "syncEnterHospital" in single and "gl.outbox.v1" in single)
 check("index.html loads the crash sensor", "assets/js/sensor.js" in index)
 check("single-file includes the crash sensor", "GL.sensor" in single)
@@ -183,6 +183,8 @@ check("drill-data messages follow the backend mode",
 check("CSP meta present", "Content-Security-Policy" in index)
 check("no inline scripts in index.html", not re.search(r"<script(?![^>]*src=)[^>]*>", index))
 check("theme boot is external", "assets/js/theme-boot.js" in index)
+check("view stylesheets are non-blocking", index.count("data-async-css") >= 8)
+check("theme boot applies async stylesheets", "data-async-css" in read("assets/js/theme-boot.js"))
 sw = read("sw.js")
 precache_block = re.search(r"const PRECACHE = \[(.*?)\];", sw, re.S)
 precached = re.findall(r"'\./([^']*)'", precache_block.group(1)) if precache_block else []

@@ -8,14 +8,20 @@
 ### Fixed
 - 320 px overflow on the Impact view: the "one road · one hospital · one crew" tag could push the page to 347 px. Section headers now wrap on screens up to 520 px wide.
 
+### Improved
+- Non-critical CSS (8 view stylesheets + Google Fonts) now loads non-blocking: `media="print"` + `data-async-css` in `index.html`, applied by `theme-boot.js` at DOMContentLoaded. Base `styles.css` stays render-blocking. FCP went from 5.6-5.9 s to **1.7-1.8 s** and Speed Index from 5.9 s to **3.2-3.7 s**; Lighthouse performance 47-54 -> **50-55**. TBT rose (320-520 ms -> 850-1270 ms) because the same style/script work now runs after first paint instead of delaying it.
+- Intro pulse animation: arc points are precomputed once and the pulse moves with a transform instead of `getPointAtLength` + `cx`/`cy` attribute writes every frame; the loop pauses while the tab is hidden.
+- `tools/build_single_file.py` inlines stylesheet links that carry extra attributes.
+
 ### Verified (headless Edge, this machine)
 - Browser suites re-run: Supabase **45/45**, local **9/9**, sensor **31/31**; `supabase-ui.html` boots and renders.
 - 320 px viewport check: **8/8 routes fit**. The previous "unverified" note for 320 px no longer applies.
 - `tests/check_project.py`: all checks pass, now including the viewport check and the header-wrap rule.
-- Lighthouse 12 (`npx lighthouse@12`, mobile simulation, headless Edge): performance **47-54** across runs (median ~50), accessibility **100**, SEO **100**, best practices **96** (the only deduction is very small text sizes). FCP ~5.6 s, LCP ~7.1 s, TBT ~320-520 ms, CLS 0. The local server does not compress responses, so the deployed HTTPS build should score somewhat better.
+- Lighthouse 12 (`npx lighthouse@12`, mobile simulation, headless Edge): performance **50-55**, accessibility **100**, SEO **100**, best practices **96** (the only deduction is very small text sizes). FCP ~1.8 s, LCP ~6.5 s, TBT ~0.9-1.3 s, CLS 0. LCP is capped by the 4.9 s cinematic intro; the local server does not compress responses, so the deployed HTTPS build should score somewhat better.
 
 ### Tried and not kept
 - `defer` on the app scripts: FCP and Speed Index improved (~5.6 -> 3.4 s, ~6.9 -> 4.0 s) but TBT and LCP got worse (520 -> ~1000 ms, 7.1 -> 8.0 s) and the composite score did not improve (baseline 47-54 vs 42-46). Reverted; the real fix is code-splitting the view modules, not deferral.
+- Per-view CSS application (route-based splitting): the triage view lost styling on a direct deep link because `.form-section__title` is defined in `styles-medical.css` but used by triage - the view stylesheets are shared in practice. Reverted; all async CSS is applied at DOMContentLoaded.
 
 ### Docs
 - README: pitch deck links now point at `docs/pitch-deck.pdf` (the demo video link is still a placeholder).

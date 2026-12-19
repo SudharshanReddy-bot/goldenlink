@@ -34,12 +34,12 @@ def inline(match, kind, base):
 
 def main() -> int:
     html = INDEX.read_text(encoding="utf-8")
-    expected_css = len(re.findall(r'<link rel="stylesheet" href="(?:assets|labs)/[^"]+">', html))
+    expected_css = len(re.findall(r'<link rel="stylesheet" href="(?:assets|labs)/[^"]+"[^>]*>', html))
     expected_js = len(re.findall(r'<script src="(?:assets|labs)/[^"]+"></script>', html))
 
     # Inline every local asset, including the opt-in labs/ modules.
     html, n_css = re.subn(
-        r'<link rel="stylesheet" href="((?:assets|labs)/[^"]+)">',
+        r'<link rel="stylesheet" href="((?:assets|labs)/[^"]+)"[^>]*>',
         lambda m: inline(m, "style", ROOT),
         html,
     )
