@@ -563,10 +563,10 @@
       <div class="poc-grid">
         <div class="metrics">
           <div class="metric panel metric--red">
-            <span class="metric__big">83/83</span>
+            <span class="metric__big">85/85</span>
             <div>
               <h3>Automated browser tests passing</h3>
-              <p>Supabase 43/43 · Crash sensor 31/31 · Local mode 9/9</p>
+              <p>Supabase 45/45 · Crash sensor 31/31 · Local mode 9/9</p>
             </div>
           </div>
           <div class="metric panel metric--red">
@@ -577,10 +577,10 @@
             </div>
           </div>
           <div class="metric panel metric--green">
-            <span class="metric__big">100<small> / 100 / 100</small></span>
+            <span class="metric__big">81<small> median</small></span>
             <div>
-              <h3>Lighthouse audit</h3>
-              <p>Accessibility · Best practices · SEO (performance not scored)</p>
+              <h3>Lighthouse performance</h3>
+              <p>63-86 across runs, gzip server · Accessibility 100 · SEO 100 · Best practices 96</p>
             </div>
           </div>
           <div class="metric panel">
@@ -725,15 +725,6 @@
         <div class="member panel"><span class="avatar">A</span><b>Aneesh</b><small>1st-year engineering student · Bengaluru</small></div>
         <div class="member panel"><span class="avatar">I</span><b>Ibrahim</b><small>1st-year engineering student · Bengaluru</small></div>
       </div>
-      <div class="exec-strip panel">
-        <h3>Built by the team</h3>
-        <span class="chip chip--green">Vanilla JS offline PWA</span>
-        <span class="chip chip--green">Physics-based accelerometer engine</span>
-        <span class="chip chip--green">Android APK</span>
-        <span class="chip chip--green">Windows EXE</span>
-        <span class="chip chip--green">Automated test suites</span>
-        <span class="chip">Supabase RLS backend</span>
-      </div>
     </div>
     <footer class="foot"><span><b>Setu</b> · Team Invictus</span><span>Theme 3 · IIT Madras Road Safety Hackathon 2027</span><span class="num">08 / 09</span></footer>
   </section>
@@ -750,7 +741,7 @@
           <h3>Next steps &amp; support needed</h3>
           <div class="next-item panel"><span class="n">01</span><div><b>Official 112 / PM RAHAT sandbox API access</b><small>support needed · integration sandbox</small></div></div>
           <div class="next-item panel"><span class="n">02</span><div><b>Field validation with ambulance crews</b><small>support needed · pilot partner</small></div></div>
-          <div class="next-item panel"><span class="n">03</span><div><b>320 px &amp; low-end device calibration</b><small>support needed · test devices</small></div></div>
+          <div class="next-item panel"><span class="n">03</span><div><b>Low-end device &amp; real-phone calibration</b><small>support needed · test devices</small></div></div>
           <div class="next-item panel"><span class="n">04</span><div><b>10-drill manual-vs-app protocol</b><small>one hospital, one corridor, real timings</small></div></div>
         </div>
         <div class="col">
@@ -759,7 +750,7 @@
             <li>All people, hospitals and drills are sample simulation data - not real patients.</li>
             <li>No integration with 112, PM RAHAT, hospitals or ambulances; no real dispatch.</li>
             <li>Phone crash detection is heuristic and placement-dependent; triage rules are demo rules, not clinically validated.</li>
-            <li>Lighthouse performance and a real 320 px viewport check remain unverified.</li>
+            <li>Lighthouse performance varies run to run (63-86, median 81 on a gzip server); all 8 views fit 320 px.</li>
           </ul>
           <h3>Open-source credits</h3>
           <p class="credits">

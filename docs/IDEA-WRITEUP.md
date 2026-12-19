@@ -91,6 +91,19 @@ EU eCall has been mandatory in new cars since 2018; Setu is positioned as the
 handoff layer for contexts where that does not exist (two-wheelers, no
 in-vehicle unit) - not as a replacement for 112.
 
+## Prototype evidence (measured)
+
+What the working prototype already shows, kept separate from the field numbers
+above:
+
+- Browser suites: Supabase backend **45/45**, local mode **9/9**, crash sensor **31/31**; static checks pass.
+- Crash-sensor regression on **synthetic** waveforms (stubbed motion/GPS, not real crashes): **6/6** crash scenarios detected, **1** false alarm in 5 non-crash scenarios - the dropped-phone case, flagged as free fall; the stated cap is 1.
+- **320 px**: all 8 views fit without horizontal overflow.
+- Lighthouse 12 (headless Edge, mobile simulation, gzip server): performance **63-86** across runs (median **81**), accessibility **100**, SEO **100**, best practices **96**.
+
+These are prototype checks, not evidence of real-world impact - the pilot
+metrics below are what a deployment would still need to show.
+
 ## Measurable outcome
 
 What a deployment should move, and how it is measured (see
