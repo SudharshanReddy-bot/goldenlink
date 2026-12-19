@@ -5,6 +5,17 @@ nearest trauma-ready hospital with the victim's location, medical card and
 injury level before the ambulance moves. This is a prototype; the numbers
 below are targets, estimates or assumptions, each labelled.
 
+## Theme
+
+Theme 3 - Emergency Care that Saves Crash Victims (IIT Madras Road Safety
+Hackathon 2027). The project addresses the emergency-care side of road safety:
+the golden hour after a crash, not vehicle design or road engineering.
+
+Mapping to the eight idea-submission points: Theme (here) · Problem definition
+· Target road users and place · Solution · Novelty · Measurable outcome
+(road safety impact) · Sourced evidence · Who deploys it + Rough cost
+(feasibility).
+
 ## Problem definition
 
 After a road crash, the delay that matters is not only ambulance travel - it
