@@ -283,6 +283,8 @@
     const state = GL.store.state;
     const view = GL.views[state.view] ? state.view : 'overview';
     if (state.view !== view) state.view = view;
+    /* Route-based CSS: apply this view's stylesheets before it renders. */
+    if (window.setu && window.setu.applyViewCss) window.setu.applyViewCss(view);
     app.innerHTML = shell(view);
     const host = document.getElementById('view');
     const module = GL.views[view];

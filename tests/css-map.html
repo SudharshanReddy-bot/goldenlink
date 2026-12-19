@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setu CSS dependency map</title>
+<style>body { font: 12px/1.5 monospace; } iframe { width: 1280px; height: 900px; border: 0; }</style>
+</head>
+<body>
+<pre id="out">running…</pre>
+<iframe id="frame" src="../index.html" title="Setu under analysis"></iframe>
+<script>
+/* One-off analysis: for every view, find which async stylesheets its
+   rendered DOM actually depends on. Method: capture a computed-style
+   fingerprint with everything applied, then disable each stylesheet in
+   turn and re-capture; any difference means the view needs that file. */
+(function () {
+  'use strict';
+  const VIEWS = ['overview', 'demo', 'hospital', 'medical', 'triage', 'lab', 'impact', 'cinematic3d'];
+  const FILES = ['styles-demo', 'styles-hospital', 'styles-medical', 'styles-triage',
+                 'styles-impact', 'styles-cinema', 'styles-cinematic3d', 'cinema-ultra'];
+  const PROPS = ['display', 'position', 'top', 'right', 'bottom', 'left', 'float', 'clear',
+    'width', 'height', 'min-width', 'min-height', 'max-width', 'max-height',
+    'margin-top', 'margin-right', 'margin-bottom', 'margin-left',
+    'padding-top', 'padding-right', 'padding-bottom', 'padding-left',
+    'border-top-width', 'border-right-width', 'border-bottom-width', 'border-left-width',
+    'border-top-style', 'border-radius', 'border-top-color', 'background-color',
+    'background-image', 'background-size', 'background-position', 'box-shadow', 'color',
+    'font-family', 'font-size', 'font-weight', 'font-style', 'line-height', 'letter-spacing',
+    'text-align', 'text-transform', 'text-decoration-line', 'white-space', 'vertical-align',
+    'opacity', 'visibility', 'overflow-x', 'overflow-y', 'z-index',
+    'flex-direction', 'flex-wrap', 'flex-grow', 'flex-shrink', 'flex-basis',
+    'justify-content', 'align-items', 'align-self', 'gap', 'row-gap', 'column-gap',
+    'grid-template-columns', 'grid-template-rows', 'grid-column', 'grid-row', 'order',
+    'transform', 'transition-property', 'animation-name', 'aspect-ratio', 'object-fit',
+    'pointer-events', 'cursor', 'fill', 'stroke', 'stroke-width'];
+  const frame = document.getElementById('frame');
+  const out = document.getElementById('out');
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const WIDTH = Number((location.search.match(/w=(\d+)/) || [])[1] || 1280);
+  frame.style.width = WIDTH + 'px';
+  window.onerror = (msg, src, line) => { out.textContent = 'ERROR: ' + msg + ' @' + line; };
+
+  const linkFor = (doc, name) => Array.from(doc.querySelectorAll('link[data-async-css]'))
+    .find((l) => (l.getAttribute('href') || '').includes(name));
+
+  function fingerprint(doc) {
+    const root = doc.getElementById('view');
+    if (!root) return { key: 'no view', entries: [] };
+    const entries = [];
+    Array.from(root.querySelectorAll('*')).forEach((el, idx) => {
+      if (el.closest('canvas, #toast-root, [data-clock], .dot')) return;
+      const cs = doc.defaultView.getComputedStyle(el);
+      if (cs.animationName !== 'none') return; // mid-animation values are not stable
+      const vals = PROPS.map((p) => {
+        const v = cs.getPropertyValue(p);
+        return /^-?\d+(\.\d+)?px$/.test(v) ? Math.round(parseFloat(v)) + 'px' : v;
+      });
+      const id = el.id ? '#' + el.id : '';
+      const cls = typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\s+/).join('.') : '';
+      entries.push({ key: idx + ' ' + el.tagName + id + cls, vals });
+    });
+    return { key: 'root', entries };
+  }
+
+  function diffs(a, b) {
+    const out = [];
+    if (!a.entries || !b.entries) return [{ key: 'shape', prop: '', from: '', to: '' }];
+    for (let i = 0; i < Math.min(a.entries.length, b.entries.length); i++) {
+      const ea = a.entries[i];
+      const eb = b.entries[i];
+      if (ea.key !== eb.key) { out.push({ key: i + ' shape', prop: '', from: ea.key, to: eb.key }); continue; }
+      for (let p = 0; p < PROPS.length; p++) {
+        if (ea.vals[p] !== eb.vals[p]) out.push({ key: ea.key, prop: PROPS[p], from: ea.vals[p], to: eb.vals[p] });
+      }
+    }
+    if (a.entries.length !== b.entries.length) out.push({ key: 'count', prop: '', from: a.entries.length, to: b.entries.length });
+    return out;
+  }
+  const sig = (d) => d.key + ' ' + d.prop;
+  const fmt = (d) => d.key + ' { ' + d.prop + ': ' + d.from + ' -> ' + d.to + ' }';
+
+  async function readyDoc() {
+    for (let i = 0; i < 100; i++) {
+      const d = frame.contentDocument;
+      if (d && d.readyState === 'complete' && d.defaultView && d.defaultView.GL && d.defaultView.GL.store) return d;
+      await sleep(100);
+    }
+    throw new Error('app never became ready');
+  }
+
+  async function nav(view) {
+    let doc = await readyDoc();
+    doc.defaultView.location.hash = '#/' + view;
+    out.textContent = view + ': hash set';
+    for (let i = 0; i < 40; i++) {
+      await sleep(100);
+      doc = frame.contentDocument;
+      if (doc && doc.defaultView && doc.defaultView.GL && doc.defaultView.GL.views[view]) break;
+    }
+    out.textContent = view + ': loaded, settling';
+    await sleep(1000); // entrance animations done
+    out.textContent = view + ': settled';
+    return frame.contentDocument;
+  }
+
+  async function run() {
+    let doc = await readyDoc();
+    try { await Promise.race([doc.fonts.ready, sleep(3000)]); } catch (e) {}
+    await sleep(3200); // let the intro finish
+    /* Freeze transitions/animations: otherwise a stylesheet toggle starts
+       transitions and we sample interpolated (oklab) values mid-flight. */
+    doc = frame.contentDocument;
+    const freeze = doc.createElement('style');
+    freeze.textContent = '*, *::before, *::after { transition: none !important; animation: none !important; }';
+    doc.head.appendChild(freeze);
+    const map = {};
+    const detail = {};
+    for (const view of VIEWS) {
+      out.textContent = 'visiting ' + view + '…';
+      doc = await nav(view);
+      const reference = fingerprint(doc);
+      const unstable = new Set();
+      for (const wait of [150, 250]) {
+        await sleep(wait);
+        diffs(reference, fingerprint(doc)).forEach((d) => unstable.add(sig(d)));
+      }
+      const needed = [];
+      const why = {};
+      for (const file of FILES) {
+        const link = linkFor(doc, file);
+        if (!link) continue;
+        link.media = 'not all';
+        await sleep(150);
+        const d = diffs(reference, fingerprint(doc)).filter((x) => !unstable.has(sig(x)));
+        link.media = 'all';
+        await sleep(150);
+        if (d.length) { needed.push(file); why[file] = d.slice(0, 6).map(fmt); }
+      }
+      map[view] = needed;
+      detail[view] = why;
+      out.textContent = JSON.stringify(map, null, 1);
+    }
+    document.title = 'DONE css map';
+    window.__CSS_MAP__ = map;
+    out.textContent = JSON.stringify(detail, null, 1);
+  }
+  run().catch((e) => { out.textContent = 'ERROR ' + (e && e.message) + '\n' + (e && e.stack); });
+})();
+</script>
+</body>
+</html>

@@ -202,7 +202,7 @@ Verified in this repository (re-run before submitting):
 - Static checks (`tests/check_project.py`): all passing (security, RLS, package contents).
 - Sensor regression (`tests/sensor_test.py`, **synthetic scenarios** - stubbed DeviceMotion/GPS, not real crash recordings): **6/6 crash scenarios detected, 0 missed**, false alarms within the stated cap of 1 (the dropped-phone case is flagged as free fall and protected by the cancel window). Replaying a folder of recordings reports which ones trigger; the synthetic fixture triggers. Detection only runs while the app is open.
 - All 8 views render without console errors (browser sweep).
-- Lighthouse 12 (headless Edge, 2026-12-19), served with gzip (`tools/serve.py`): **performance 72-86** across runs, **accessibility 100, SEO 100, best practices 96** (the only deduction is very small text sizes). FCP ~1.5-2.6 s, LCP ~3.4 s, TBT 0-0.7 s, CLS 0. View scripts load on demand, view CSS is non-blocking and the intro runs 2.2 s with compositor-friendly animations - the first measurement, before those changes, was 47-54. Without compression (`py -m http.server`) the same app scores 53-58, because every text asset is sent raw.
+- Lighthouse 12 (headless Edge, 2026-12-19), served with gzip (`tools/serve.py`): **performance 63-83 across runs (median 81)**, **accessibility 100, SEO 100, best practices 96** (the only deduction is very small text sizes). FCP ~1.5-3 s, LCP ~3.4 s, TBT 0-1.2 s, CLS 0. View scripts load on demand, view CSS is applied per view (the mapping was derived empirically with `tests/css-map.html`), and the intro runs 2.2 s with compositor-friendly animations - the first measurement, before those changes, was 47-54. Without compression (`py -m http.server`) the same app scores 53-58, because every text asset is sent raw.
 - Keyboard order starts with the skip link and every focused control has a visible outline.
 - Packages: Windows EXE and Android APK built from the same source tree.
 
@@ -211,7 +211,7 @@ Honest limits:
 - Phone-based crash detection is heuristic and depends on phone placement; it is not a certified crash detector.
 - Clinical triage rules are demo rules, not validated.
 - Time and outcome figures are from the sandbox, not real emergency response.
-- Lighthouse performance is 72-86 through a gzip server and 53-58 through an uncompressed one; TBT varies a lot between runs (0-1.2 s), and nothing has been re-measured on a deployed host (see `CHANGELOG.md`).
+- Lighthouse performance is 63-83 through a gzip server (median 81) and 53-58 through an uncompressed one; TBT varies a lot between runs (0-1.2 s), and nothing has been re-measured on a deployed host (see `CHANGELOG.md`).
 
 ## Demo and pitch links
 

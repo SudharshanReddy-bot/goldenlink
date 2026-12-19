@@ -187,7 +187,9 @@ check("CSP meta present", "Content-Security-Policy" in index)
 check("no inline scripts in index.html", not re.search(r"<script(?![^>]*src=)[^>]*>", index))
 check("theme boot is external", "assets/js/theme-boot.js" in index)
 check("view stylesheets are non-blocking", index.count("data-async-css") >= 8)
-check("theme boot applies async stylesheets", "data-async-css" in read("assets/js/theme-boot.js"))
+check("view stylesheets are mapped per view", index.count("data-for-view") >= 7)
+check("theme boot applies async stylesheets",
+      "data-async-css" in read("assets/js/theme-boot.js") and "applyViewCss" in read("assets/js/theme-boot.js"))
 sw = read("sw.js")
 precache_block = re.search(r"const PRECACHE = \[(.*?)\];", sw, re.S)
 precached = re.findall(r"'\./([^']*)'", precache_block.group(1)) if precache_block else []
