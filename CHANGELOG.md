@@ -9,22 +9,32 @@
 - 320 px overflow on the Impact view: the "one road · one hospital · one crew" tag could push the page to 347 px. Section headers now wrap on screens up to 520 px wide.
 
 ### Improved
-- Non-critical CSS (8 view stylesheets + Google Fonts) now loads non-blocking: `media="print"` + `data-async-css` in `index.html`, applied by `theme-boot.js` at DOMContentLoaded. Base `styles.css` stays render-blocking. FCP went from 5.6-5.9 s to **1.7-1.8 s** and Speed Index from 5.9 s to **3.2-3.7 s**; Lighthouse performance 47-54 -> **50-55**. TBT rose (320-520 ms -> 850-1270 ms) because the same style/script work now runs after first paint instead of delaying it.
-- Intro pulse animation: arc points are precomputed once and the pulse moves with a transform instead of `getPointAtLength` + `cx`/`cy` attribute writes every frame; the loop pauses while the tab is hidden.
-- `tools/build_single_file.py` inlines stylesheet links that carry extra attributes.
+- Performance pass, measured with Lighthouse 12 (headless Edge, mobile simulation). Performance went from **47-54** to **53-58** across runs (median ~57):
+  - Heavy view scripts (`demo`, `hospital`, `medical`, `triage`, `impact`, `lab`, `cinematic3d` + its textures/models data, `qrcode.js`) stay in `index.html` as inert data blocks (`type="text/plain" data-lazy="view"`) and load the first time the view opens via `GL.loadView`. The single-file build inlines them as normal scripts, so the loader is a no-op there.
+  - View stylesheets load non-blocking (`media="print"` + `data-async-css`, applied by `theme-boot.js` at DOMContentLoaded). The web-fonts stylesheet stays render-blocking: applying it late caused a full font-metric relayout and scored worse.
+  - The intro is 2.2 s instead of 4.9 s (same beats, compressed timeline; exit 450 ms). Its pulse precomputes arc points and moves via `transform`; the progress bar uses `scaleX`, the horizon animates `translateY`, and the title letters no longer animate `blur` - all compositor-friendly.
+- `tools/build_single_file.py` inlines script tags that carry extra attributes (the lazy data blocks).
 
 ### Verified (headless Edge, this machine)
 - Browser suites re-run: Supabase **45/45**, local **9/9**, sensor **31/31**; `supabase-ui.html` boots and renders.
 - 320 px viewport check: **8/8 routes fit**. The previous "unverified" note for 320 px no longer applies.
 - `tests/check_project.py`: all checks pass, now including the viewport check and the header-wrap rule.
-- Lighthouse 12 (`npx lighthouse@12`, mobile simulation, headless Edge): performance **50-55**, accessibility **100**, SEO **100**, best practices **96** (the only deduction is very small text sizes). FCP ~1.8 s, LCP ~6.5 s, TBT ~0.9-1.3 s, CLS 0. LCP is capped by the 4.9 s cinematic intro; the local server does not compress responses, so the deployed HTTPS build should score somewhat better.
+- Deep links to all 8 views render identically with the lazy loader (screenshots compared against the pre-change captures; the medical QR was checked in the DOM).
+- Lighthouse 12 final numbers: performance **53-58** (median ~57), accessibility **100**, SEO **100**, best practices **96** (only deduction: very small text sizes). FCP ~2 s, LCP ~5.1 s, TBT ~0.7-1.2 s, CLS 0. The local server does not compress responses.
 
 ### Tried and not kept
-- `defer` on the app scripts: FCP and Speed Index improved (~5.6 -> 3.4 s, ~6.9 -> 4.0 s) but TBT and LCP got worse (520 -> ~1000 ms, 7.1 -> 8.0 s) and the composite score did not improve (baseline 47-54 vs 42-46). Reverted; the real fix is code-splitting the view modules, not deferral.
-- Per-view CSS application (route-based splitting): the triage view lost styling on a direct deep link because `.form-section__title` is defined in `styles-medical.css` but used by triage - the view stylesheets are shared in practice. Reverted; all async CSS is applied at DOMContentLoaded.
+- `defer` on the app scripts: better FCP/Speed Index but worse TBT and LCP, no score gain (47-54 baseline vs 42-46).
+- Per-view CSS application: the triage view lost styling on a direct deep link because `.form-section__title` is defined in `styles-medical.css` - the view stylesheets are shared in practice.
+- Applying async CSS at idle after first render: LCP improved to ~5 s but CLS rose to 0.034 from the late restyle, and TBT barely moved.
+- Making every stylesheet render-blocking: FCP fell back to ~4.6 s and performance to 48-51.
+
+### Known caps (why not 70)
+- The one-time application of ~150 KB of view CSS is a ~0.7-1 s long task inside the TBT window (30% of the score), and boot script work adds to it.
+- LCP sits at ~5 s: scripts finish at ~4 s on throttled 4G and the first view paints right after.
+- The remaining levers are a real CSS dependency cleanup (so view CSS can be split), splitting the boot JS further, or a shorter intro - each is a larger refactor than a measurement pass.
 
 ### Docs
-- README: pitch deck links now point at `docs/pitch-deck.pdf` (the demo video link is still a placeholder).
+- README: pitch deck links point at `docs/pitch-deck.pdf` (the demo video link is still a placeholder).
 
 ## Submission polish - IIT Madras Road Safety Hackathon 2027
 

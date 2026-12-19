@@ -34,7 +34,7 @@
       if (main) main.focus({ preventScroll: true });
     };
     if (reduce) finish();
-    else window.setTimeout(finish, 720);
+    else window.setTimeout(finish, 450);
   };
 
   if (enter) {
@@ -94,9 +94,9 @@
   }
 
   if (reduce) {
-    window.setTimeout(close, 900);
+    window.setTimeout(close, 700);
   } else {
-    // After the progress line finishes (4.6s), give the wordmark one beat.
-    window.setTimeout(close, 4900);
+    // After the progress line finishes (2.1s), give the wordmark one beat.
+    window.setTimeout(close, 2200);
   }
 })();

@@ -334,14 +334,18 @@
   };
 
   GL.navigate = (view, options = {}) => {
-    if (!GL.views[view]) view = 'overview';
-    GL.store.state.view = view;
-    if (location.hash !== '#' + view) {
-      try { history.pushState({ view }, '', '#' + view); } catch (e) { location.hash = view; }
-    }
-    GL.render({ scroll: options.scroll !== false });
-    const host = document.getElementById('view');
-    if (host && !options.scroll) host.focus({ preventScroll: true });
+    const go = () => {
+      if (!GL.views[view]) view = 'overview';
+      GL.store.state.view = view;
+      if (location.hash !== '#' + view) {
+        try { history.pushState({ view }, '', '#' + view); } catch (e) { location.hash = view; }
+      }
+      GL.render({ scroll: options.scroll !== false });
+      const host = document.getElementById('view');
+      if (host && !options.scroll) host.focus({ preventScroll: true });
+    };
+    if (!GL.views[view] && GL.loadView) GL.loadView(view).then(go);
+    else go();
   };
 
   const openEmergency = () => {

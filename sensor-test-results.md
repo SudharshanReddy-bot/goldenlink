@@ -1,6 +1,6 @@
 # Sensor regression results
 
-Generated 2026-12-19T11:12:05Z by `tests/sensor_test.py` (V8, real `assets/js/sensor.js`).
+Generated 2026-12-19T12:17:25Z by `tests/sensor_test.py` (V8, real `assets/js/sensor.js`).
 Scenarios are **synthetic** (stubbed DeviceMotion / GPS), not real crash recordings.
 
 ## Summary

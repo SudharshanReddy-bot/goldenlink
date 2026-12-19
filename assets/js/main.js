@@ -3,11 +3,45 @@
   'use strict';
   const U = GL.util;
 
-  const validViews = () => Object.keys(GL.views || {});
+  /* ---- on-demand view modules ---------------------------------------
+     Heavy view scripts stay in index.html as inert data blocks
+     (type="text/plain" data-lazy="view"), so boot only pays for the
+     overview. They load the first time the view is opened. The
+     single-file build inlines them as normal scripts, so this loader
+     finds no data blocks there and is a no-op. */
+  const lazyTags = () => Array.from(document.querySelectorAll('script[data-lazy]'));
+  const lazyViews = () => {
+    const found = new Set();
+    lazyTags().forEach((tag) => (tag.dataset.lazy || '').split(/\s+/).forEach((v) => { if (v) found.add(v); }));
+    return found;
+  };
+  const knownViews = () => {
+    const found = lazyViews();
+    Object.keys(GL.views || {}).forEach((v) => found.add(v));
+    return found;
+  };
+  const loadedSrc = new Set();
+  const loading = new Map();
+  const loadView = (view) => {
+    if (GL.views[view] || !lazyViews().has(view)) return Promise.resolve();
+    if (loading.has(view)) return loading.get(view);
+    const tags = lazyTags().filter((tag) => (tag.dataset.lazy || '').split(/\s+/).includes(view));
+    const job = tags.reduce((chain, tag) => chain.then(() => new Promise((resolve) => {
+      const src = tag.getAttribute('src');
+      if (!src || loadedSrc.has(src)) return resolve();
+      const script = document.createElement('script');
+      script.src = src;
+      script.onload = script.onerror = () => { loadedSrc.add(src); resolve(); };
+      document.head.appendChild(script);
+    })), Promise.resolve()).then(() => { loading.delete(view); });
+    loading.set(view, job);
+    return job;
+  };
+  GL.loadView = loadView;
 
   const viewFromHash = () => {
     const raw = (location.hash || '').replace(/^#\/?/, '').split('?')[0];
-    return validViews().includes(raw) ? raw : 'overview';
+    return knownViews().has(raw) ? raw : 'overview';
   };
 
   const updateSaveState = (text) => {
@@ -34,12 +68,12 @@
         GL.store.saveProfileSoon();
       }
       if (path === 'profile.name') GL.ui.updateAvatar();
-      if (GL.store.state.view === 'medical') {
+      if (GL.store.state.view === 'medical' && GL.views.medical) {
         GL.views.medical.syncPreview();
       }
     }
 
-    if (GL.store.state.view === 'triage') {
+    if (GL.store.state.view === 'triage' && GL.views.triage) {
       GL.views.triage.sync();
     }
   };
@@ -127,9 +161,9 @@
   const init = () => {
     GL.theme.init();
 
-    // Seed a view from the URL (deep-linkable).
+    // Seed a view from the URL (deep-linkable). state.view is set once the
+    // view's script (if lazy) has loaded, so no render can fall back early.
     const initialView = viewFromHash();
-    GL.store.state.view = initialView;
     if (!location.hash) {
       try { history.replaceState({ view: initialView }, '', '#' + initialView); } catch (e) {}
     }
@@ -139,20 +173,16 @@
     document.addEventListener('change', onChange);
     document.addEventListener('keydown', onKeydown);
 
-    window.addEventListener('popstate', () => {
-      const next = viewFromHash();
-      if (next !== GL.store.state.view) {
-        GL.store.state.view = next;
+    const routeTo = (next) => {
+      if (next === GL.store.state.view && GL.views[next]) return;
+      loadView(next).then(() => {
+        const view = GL.views[next] ? next : 'overview';
+        GL.store.state.view = view;
         GL.render();
-      }
-    });
-    window.addEventListener('hashchange', () => {
-      const next = viewFromHash();
-      if (next !== GL.store.state.view) {
-        GL.store.state.view = next;
-        GL.render();
-      }
-    });
+      });
+    };
+    window.addEventListener('popstate', () => routeTo(viewFromHash()));
+    window.addEventListener('hashchange', () => routeTo(viewFromHash()));
 
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') {
@@ -165,8 +195,13 @@
       }
     });
 
-    GL.render();
-    GL.ui.updateClock();
+    // First paint: the boot screen stays until the initial view's script
+    // (if it was lazy) is ready.
+    loadView(initialView).then(() => {
+      GL.store.state.view = GL.views[initialView] ? initialView : 'overview';
+      GL.render();
+      GL.ui.updateClock();
+    });
 
     // Restore the phone crash sensor if it was enabled in a previous visit.
     // iOS still needs a tap (permission), handled by resumeIfEnabled.
