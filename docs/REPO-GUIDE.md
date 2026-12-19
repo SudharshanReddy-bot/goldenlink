@@ -102,4 +102,4 @@ Attach the binaries to a release:
 gh release create v1.1.0 dist\Setu.exe dist\Setu.apk --title "Setu v1.1.0" --notes "Hackathon prototype"
 ```
 
-(`gh` is not installed on this PC; use the GitHub web UI if you prefer.)
+(`gh` is installed at `C:\Program Files\GitHub CLI\gh.exe` and authenticated on this PC; the GitHub web UI works too.)

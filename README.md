@@ -10,18 +10,15 @@
 - **Demo video:** [`docs/Setu-demo-narrated.mp4`](docs/Setu-demo-narrated.mp4) - narrated draft (1.5 min, text-to-speech voice); re-record with a human voice for the final submission.
 - **Pitch deck:** [`docs/pitch-deck.pdf`](docs/pitch-deck.pdf)
 - **Live HTTPS demo:** <https://sudharshanreddy-bot.github.io/goldenlink/>
+- **Installable builds (APK, EXE):** <https://github.com/SudharshanReddy-bot/goldenlink/releases/latest>
 - **Team name:** Invictus
 - **Team members:** Sudharshan, Rohit, Aneesh, Ibrahim
 
-Emergency care that reaches crash victims sooner: a crash-to-care alert that carries the victim's location, medical card and injury level to the nearest trauma-ready hospital, even when the victim cannot speak.
+**Crash victims lose the golden hour to a manual handoff: the victim may be unconscious, the caller is a stranger, and the hospital hears only when the ambulance arrives.**
+**Setu is a crash-to-care alert that carries the victim's location, medical card and injury level to the nearest trauma-ready hospital, even when the victim cannot speak.**
+**Hackathon prototype and simulation - it never contacts 112, PM RAHAT or a real hospital.**
 
 > **This is a hackathon prototype and a simulation.** It does not connect to real emergency services - not 112, PM RAHAT, hospitals or ambulances - and it never places a real call or dispatches help. In a real emergency, call **112**. Every hospital, person and drill in the app is **sample** data.
-
-**The pitch is the handshake, not the sensor.** Phones already detect crashes (Google Pixel car-crash detection, Apple Crash Detection), and Setu does not claim to beat them. The missing link is what happens after detection: the medical card, the hospital accept/pass, and capacity-aware routing. The sensor here is a demo-grade trigger that lets the whole loop run end to end.
-
-**Where this plugs in:** Setu is meant to sit *beside* the existing 112 / PM RAHAT chain, not replace it - the receiving desk is a coordination layer for a trauma center that carries the same facts a 112 call already gathers (location, medical card, people hurt) as a structured handshake instead of a voice description. The first pilot partner would be a **single trauma center** (one road, one hospital, one crew) running the 10-drill protocol in `docs/DRILL-PROTOCOL.md`; a **district ERSS desk** is the second option. Neither integration exists today - both would need the ERSS/PM RAHAT authorities and hospital sign-off.
-
-**Evidence status:** the sensor numbers come from synthetic waveforms (stubbed DeviceMotion/GPS), hospitals and people are sample data, and the 10-drill manual-call-vs-Setu protocol is a template - no drills have been run, so there are no real-world numbers to show yet. The product is named **Setu**; the repository and deployment remain `goldenlink` (historical) and browser storage keys use the `gl.` prefix.
 
 ## Theme and problem
 
@@ -32,6 +29,8 @@ The project targets the coordination gap, not medical care: how to get the right
 Figures shown in the app come from MoRTH's *Road Accidents in India 2024* and were checked against the report (see [`docs/IDEA-WRITEUP.md`](docs/IDEA-WRITEUP.md)). They are population statistics, not results of this project.
 
 ## Solution overview
+
+**The pitch is the handshake, not the sensor.** Phones already detect crashes (Google Pixel car-crash detection, Apple Crash Detection), and Setu does not claim to beat them. The missing link is what happens after detection: the medical card, the hospital accept/pass, and capacity-aware routing. The sensor here is a demo-grade trigger that lets the whole loop run end to end.
 
 Setu is one loop with a human at every dangerous step:
 
@@ -47,6 +46,8 @@ What it deliberately does not do: diagnose, treat, dispatch an ambulance or repl
 Before helping, the sandbox also offers a voice-enabled safety checklist - check your own safety, call 112, warn approaching traffic, and don't move the injured unless there is immediate danger - based on Indian Red Cross first-aid guidance, with no other medical advice.
 
 For a crash with several victims, the receiving desk shows a capacity-aware split suggestion (which hospital could take how many people, from sample free-bed data). It is labelled decision support and a person must confirm it - nothing is dispatched automatically.
+
+**Where this plugs in:** Setu is meant to sit *beside* the existing 112 / PM RAHAT chain, not replace it - the receiving desk is a coordination layer for a trauma center that carries the same facts a 112 call already gathers (location, medical card, people hurt) as a structured handshake instead of a voice description. The first pilot partner would be a **single trauma center** (one road, one hospital, one crew) running the 10-drill protocol in `docs/DRILL-PROTOCOL.md`; a **district ERSS desk** is the second option. Neither integration exists today - both would need the ERSS/PM RAHAT authorities and hospital sign-off.
 
 Deployment idea, measurable outcome, cost assumptions and privacy limits: [`docs/IDEA-WRITEUP.md`](docs/IDEA-WRITEUP.md).
 
@@ -114,15 +115,11 @@ py tools/serve.py
 ```
 Open <http://localhost:8765/index.html>. `tools/serve.py` gzips text responses like a real static host; `py -m http.server 8765` also works but sends everything uncompressed (Lighthouse then scores the server, not the app - about 25 points lower). The browser test pages live under `/tests/` and also need the server.
 
-**Android APK**
-- `dist/Setu.apk` (debug-signed, 3.9 MB): copy to the phone, tap it, allow "install unknown apps".
-- Package `app.goldenlink.demo`, minSdk 22, targetSdk 34.
-- Rebuild with `powershell -ExecutionPolicy Bypass -File tools/build_apk.ps1` (needs the toolchain described in `android-app/README.md`).
-
-**Windows EXE**
-- `dist/Setu.exe`: double-click. It extracts the app to `%LOCALAPPDATA%\Setu` and opens it in an Edge app window.
-- **SmartScreen note:** the EXE is unsigned, so Windows may show "Windows protected your PC". Choose **More info → Run anyway**.
-- Rebuild with `py tools/build_desktop.py` (needs `py -m pip install pyinstaller`).
+**Install packages (APK and EXE)**
+- Download `Setu.apk` or `Setu.exe` from the [latest GitHub release](https://github.com/SudharshanReddy-bot/goldenlink/releases/latest) - the binaries are build outputs and are not in the repo.
+- **Android:** copy the APK to the phone, tap it, allow "install unknown apps". Package `app.goldenlink.demo`, minSdk 22, targetSdk 34.
+- **Windows:** double-click the EXE. It extracts the app to `%LOCALAPPDATA%\Setu` and opens it in an Edge app window. It is unsigned, so SmartScreen may show "Windows protected your PC" - choose **More info → Run anyway**.
+- Rebuild with `powershell -ExecutionPolicy Bypass -File tools/build_apk.ps1` (toolchain: `android-app/README.md`) or `py tools/build_desktop.py` (needs `py -m pip install pyinstaller`).
 
 **Optional Supabase**
 1. Create a project at <https://supabase.com>.
@@ -202,6 +199,8 @@ Assets: the medical profile (blood group, allergies, medicines, conditions, cont
 - **Out of scope**: a compromised device or browser, a malicious hospital insider, and the actual emergency dispatch network (not integrated).
 
 ## Results
+
+**Evidence status:** the sensor numbers come from synthetic waveforms (stubbed DeviceMotion/GPS), hospitals and people are sample data, and the 10-drill manual-call-vs-Setu protocol is a template - no drills have been run, so there are no real-world numbers to show yet.
 
 Verified in this repository (re-run before submitting):
 - Browser suites, all passing: Supabase backend **45/45**, local mode **9/9**, crash sensor **31/31**.

@@ -3,6 +3,7 @@
 ## Post-submission fixes (2026-12-19)
 
 ### Added
+- GitHub Release [v1.1.2](https://github.com/SudharshanReddy-bot/goldenlink/releases/tag/v1.1.2) with the installable APK and EXE (both rebuilt from this source on 2026-12-19), linked from the README - the binaries are build outputs and were never in the repo, so a fresh clone could not install them before.
 - `tests/viewport-check.html`: runs the real app in a 320 px iframe across all 8 hash routes and fails on horizontal overflow, printing the offending element's markup. It waits for webfonts before measuring, so late font swaps are not reported as overflow.
 - Demo reel tooling: `tools/demo-frames.html` drives the real app into each demo state through its own store/router, and `tools/make_demo_video.ps1` captures 8 frames with headless Edge and encodes a 35 s captioned MP4 (`dist/Setu-demo.mp4`, generated; ffmpeg via `ffmpeg-static`): title card, 8 shots in the demo-script order, closing card with the 112 disclaimer and the live URL. It is a silent reel for B-roll or a storyboard, not the narrated 2-minute submission video, which is still a README placeholder.
 
