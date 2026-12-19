@@ -28,10 +28,12 @@
 - Applying async CSS at idle after first render: LCP improved to ~5 s but CLS rose to 0.034 from the late restyle, and TBT barely moved.
 - Making every stylesheet render-blocking: FCP fell back to ~4.6 s and performance to 48-51.
 
-### Known caps (why not 70)
-- The one-time application of ~150 KB of view CSS is a ~0.7-1 s long task inside the TBT window (30% of the score), and boot script work adds to it.
-- LCP sits at ~5 s: scripts finish at ~4 s on throttled 4G and the first view paints right after.
-- The remaining levers are a real CSS dependency cleanup (so view CSS can be split), splitting the boot JS further, or a shorter intro - each is a larger refactor than a measurement pass.
+### Server finding: the 70 target is reached on a compressed host
+- Python's `http.server` sends every asset uncompressed, which cost about 25 Lighthouse points. Through a gzip server (`tools/serve.py`, stdlib, now in the repo): performance **72-86** across runs (FCP ~1.5-2.6 s, LCP ~3.4 s, TBT 0-0.7 s, CLS 0), accessibility **100**, SEO **100**, best practices **96** - versus 53-58 through the uncompressed server. Lighthouse's own "uses-text-compression" audit had estimated ~3.1 s of savings.
+
+### Known caps
+- TBT varies a lot between runs (0-1.2 s on the same build): the one-time application of ~150 KB of view CSS is a long task, and boot script work adds to it.
+- All numbers are from localhost with Lighthouse mobile simulation; the deployed host has not been re-measured.
 
 ### Docs
 - README: pitch deck links point at `docs/pitch-deck.pdf` (the demo video link is still a placeholder).
