@@ -3,6 +3,8 @@
 **2-minute demo script, shot list and a 10-slide deck.**
 Placeholders are marked `[ ]`. Nothing here claims a real 112/PM RAHAT integration.
 
+Submission package (video, deck, idea PDF and repo ZIP): <https://drive.google.com/drive/folders/1Is8Rbb5V6lHWVqe7WScgjh_DMu3PT1hp>
+
 ## 2-minute demo script
 
 | Time | What to say | What is on screen |

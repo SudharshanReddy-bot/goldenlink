@@ -11,6 +11,7 @@
 - **Pitch deck:** [`docs/pitch-deck.pdf`](docs/pitch-deck.pdf)
 - **Live HTTPS demo:** <https://sudharshanreddy-bot.github.io/goldenlink/>
 - **Installable builds (APK, EXE):** <https://github.com/SudharshanReddy-bot/goldenlink/releases/latest>
+- **Submission package (Google Drive):** <https://drive.google.com/drive/folders/1Is8Rbb5V6lHWVqe7WScgjh_DMu3PT1hp>
 - **Team name:** Invictus
 - **Team members:** Sudharshan, Rohit, Aneesh, Ibrahim
 
@@ -222,6 +223,7 @@ Honest limits:
 
 - Demo video: [`docs/Setu-demo-narrated.mp4`](docs/Setu-demo-narrated.mp4) - 1.5 min narrated draft with a text-to-speech voice (re-record with a human voice for the final cut)
 - Pitch deck: [`docs/pitch-deck.pdf`](docs/pitch-deck.pdf)
+- Submission package (video, deck, idea PDF and repo ZIP): <https://drive.google.com/drive/folders/1Is8Rbb5V6lHWVqe7WScgjh_DMu3PT1hp>
 - Live demo: <https://sudharshanreddy-bot.github.io/goldenlink/>
 - 2-minute script and shot list: `PITCH-MATERIAL.md`
 
