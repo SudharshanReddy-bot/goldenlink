@@ -17,6 +17,8 @@ Emergency care that reaches crash victims sooner: a crash-to-care alert that car
 
 > **This is a hackathon prototype and a simulation.** It does not connect to real emergency services - not 112, PM RAHAT, hospitals or ambulances - and it never places a real call or dispatches help. In a real emergency, call **112**. Every hospital, person and drill in the app is **sample** data.
 
+**Where this plugs in:** Setu is meant to sit *beside* the existing 112 / PM RAHAT chain, not replace it - the receiving desk is a coordination layer for a trauma center that carries the same facts a 112 call already gathers (location, medical card, people hurt) as a structured handshake instead of a voice description. The first pilot partner would be a **single trauma center** (one road, one hospital, one crew) running the 10-drill protocol in `docs/DRILL-PROTOCOL.md`; a **district ERSS desk** is the second option. Neither integration exists today - both would need the ERSS/PM RAHAT authorities and hospital sign-off.
+
 ## Theme and problem
 
 Road crashes in India kill and injure people in numbers that overwhelm the response chain. The "golden hour" after trauma is when care matters most, yet the handoff between a crash and a treating hospital is mostly manual: someone calls 112, describes a location, and the hospital learns about the patient only when the ambulance arrives.

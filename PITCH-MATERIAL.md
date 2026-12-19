@@ -48,3 +48,29 @@ Never film or stage a real crash. Use the app's simulation only.
 - Lead with the handshake and the medical card, not with the accelerometer.
 - Quote test results only from `sensor-test-results.md` and the suite output; do not round them up.
 - If asked "does it call 112?": "No. It shows the fallback and the real 112 link; integration would need the ERSS/PM RAHAT authorities."
+
+## Q&A rehearsal (answers you can defend)
+
+Practice these out loud. Each answer is grounded in something in the repo; never round a number up.
+
+**False alarms**
+- "One bump is not a crash. A run starts only on impact **plus** a stop signature: 900 ms of sustained quiet (1500 ms for moderate impacts without GPS), or a GPS speed drop (25 km/h before, then under 8 km/h or a 15 km/h fall). A known walking speed under 10 km/h is filtered out, and a hit over about 6 g still gets through."
+- "The rider gets a **20-second cancel window** before anything is sent, and a dropped phone is flagged as free fall."
+- "Honest numbers: in the synthetic regression, 6/6 crash scenarios are detected and 1 of 5 non-crash scenarios false-alarms - the dropped-phone case, inside our stated cap of 1. The scenarios are synthetic, not real crash recordings, and the detector is not certified."
+
+**Phone placement**
+- "The detector tracks gravity per axis and looks at dynamic acceleration, so it does not depend on a particular orientation. Coupling does depend on placement - a handlebar mount is the most consistent, a pocket or hand less so - which is exactly why every trigger still goes through the cancel window and the hospital handshake."
+- "Rotation rate and free fall are logged with the impact so a bad placement is diagnosable, and thresholds are user-tunable (1.2-5 g, default 2.2 g)."
+
+**Background detection**
+- "Be clear: detection runs **only while the app is open**. This is a prototype limit, not a solved problem. A production build would use an Android foreground service or the platform's own crash-detection APIs; the battery and permission cost of always-on sensing is a real design question we have not buried."
+- "During an active run the wake lock keeps the screen on; that is demo-grade, not a background service."
+
+**Data privacy**
+- "Local-first: state lives in the browser's localStorage, and there is a delete-all-data button plus exportable drill CSV."
+- "The medical QR is an **opaque card ID**, not the medical data. Cloud profile sync is signed-in, consent-gated and owner-only through Supabase RLS. Anonymous backend access is limited to drill rows with placeholder patient details and GPS rounded to about 1 km - real medical details and exact GPS are never sent in them."
+- "Honest limit: localStorage is not encrypted. A real deployment needs device encryption and re-authentication, and we say that in the threat model."
+- "We would not claim compliance certification - there is none - but the architectural choices (data minimisation, owner-only rows, no secrets in the bundle) are the ones a review would ask about first."
+
+**Integration and pilot (if asked)**
+- "We are not integrated with 112 or PM RAHAT. The realistic path is a coordination layer at one trauma center first - one road, one hospital, one crew, ten drills - then a district ERSS desk. That is why the first ask is a pilot partner, not a rollout."
