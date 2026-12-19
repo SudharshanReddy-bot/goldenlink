@@ -202,7 +202,7 @@ Verified in this repository (re-run before submitting):
 - Static checks (`tests/check_project.py`): all passing (security, RLS, package contents).
 - Sensor regression (`tests/sensor_test.py`, **synthetic scenarios** - stubbed DeviceMotion/GPS, not real crash recordings): **6/6 crash scenarios detected, 0 missed**, false alarms within the stated cap of 1 (the dropped-phone case is flagged as free fall and protected by the cancel window). Replaying a folder of recordings reports which ones trigger; the synthetic fixture triggers. Detection only runs while the app is open.
 - All 8 views render without console errors (browser sweep).
-- Lighthouse (browser audit): **accessibility 100, best practices 100, SEO 100**. The available auditor does not produce a performance score.
+- Lighthouse 12 (headless Edge, 2026-12-19): **accessibility 100, SEO 100, best practices 96, performance 47-54** across runs (median ~50). Best practices loses points only for very small text sizes. Performance is the weak spot: render-blocking CSS plus the Google Fonts stylesheet and ~20 small script requests dominate on simulated slow 4G (FCP ~5.6 s, LCP ~7.1 s, TBT ~320-520 ms, CLS 0). The local test server sends no compression, so a deployed host should score somewhat better.
 - Keyboard order starts with the skip link and every focused control has a visible outline.
 - Packages: Windows EXE and Android APK built from the same source tree.
 
@@ -211,7 +211,7 @@ Honest limits:
 - Phone-based crash detection is heuristic and depends on phone placement; it is not a certified crash detector.
 - Clinical triage rules are demo rules, not validated.
 - Time and outcome figures are from the sandbox, not real emergency response.
-- Lighthouse performance remains unverified (see `CHANGELOG.md`).
+- Lighthouse performance is measured but low (~50 on simulated slow 4G); it has not been optimized or re-measured on a deployed host (see `CHANGELOG.md`).
 
 ## Demo and pitch links
 

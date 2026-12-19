@@ -10,8 +10,12 @@
 
 ### Verified (headless Edge, this machine)
 - Browser suites re-run: Supabase **45/45**, local **9/9**, sensor **31/31**; `supabase-ui.html` boots and renders.
-- 320 px viewport check: **8/8 routes fit**. The previous "unverified" note for 320 px no longer applies; Lighthouse performance is still unmeasured.
+- 320 px viewport check: **8/8 routes fit**. The previous "unverified" note for 320 px no longer applies.
 - `tests/check_project.py`: all checks pass, now including the viewport check and the header-wrap rule.
+- Lighthouse 12 (`npx lighthouse@12`, mobile simulation, headless Edge): performance **47-54** across runs (median ~50), accessibility **100**, SEO **100**, best practices **96** (the only deduction is very small text sizes). FCP ~5.6 s, LCP ~7.1 s, TBT ~320-520 ms, CLS 0. The local server does not compress responses, so the deployed HTTPS build should score somewhat better.
+
+### Tried and not kept
+- `defer` on the app scripts: FCP and Speed Index improved (~5.6 -> 3.4 s, ~6.9 -> 4.0 s) but TBT and LCP got worse (520 -> ~1000 ms, 7.1 -> 8.0 s) and the composite score did not improve (baseline 47-54 vs 42-46). Reverted; the real fix is code-splitting the view modules, not deferral.
 
 ### Docs
 - README: pitch deck links now point at `docs/pitch-deck.pdf` (the demo video link is still a placeholder).
