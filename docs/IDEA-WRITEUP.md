@@ -128,9 +128,11 @@ extra*.
 | Staff time, training, legal, integration | **[assumption]** not modelled; needs real quotes | [TODO: me] |
 
 Total for 100 vehicles, sticker-only: **~11,000 - 13,000** (software +
-stickers). With sensors: **~226,000 - 413,000** plus mounts. The sensor is
-the dominant cost; a first pilot could run sticker-only and still test the
-hospital handshake.
+stickers). With the optional per-vehicle sensor: **~227,000 - 416,000**
+(software + stickers + sensors + mounts - every row of the table above,
+nothing on top). The sensor is the dominant cost; a first pilot could
+run sticker-only and still test the hospital handshake, because the phone
+itself is the crash sensor and the per-vehicle sensor is an optional add-on.
 
 ## Privacy limits
 

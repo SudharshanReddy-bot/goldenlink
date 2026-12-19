@@ -9,6 +9,7 @@
 
 ### Fixed
 - 320 px overflow on the Impact view: the "one road · one hospital · one crew" tag could push the page to 347 px. Section headers now wrap on screens up to 520 px wide.
+- Pilot cost total in `docs/IDEA-WRITEUP.md`: the old "~226,000 - 413,000 plus mounts" was built from stale sensor figures and double-stated mounts. Recomputed from the table's own numbers: sticker-only **11,000 - 13,000**, with the optional sensor **227,000 - 416,000** including software, stickers, sensors and mounts.
 
 ### Improved
 - Performance pass, measured with Lighthouse 12 (headless Edge, mobile simulation). Through a gzip server the score went from **47-54 to 63-83 across runs (median 81)**:
