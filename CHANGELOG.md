@@ -4,6 +4,7 @@
 
 ### Added
 - `tests/viewport-check.html`: runs the real app in a 320 px iframe across all 8 hash routes and fails on horizontal overflow, printing the offending element's markup. It waits for webfonts before measuring, so late font swaps are not reported as overflow.
+- Demo reel tooling: `tools/demo-frames.html` drives the real app into each demo state through its own store/router, and `tools/make_demo_video.ps1` captures 8 frames with headless Edge and encodes a 32 s captioned MP4 (`dist/Setu-demo.mp4`, generated; ffmpeg via `ffmpeg-static`). It is a silent reel for B-roll or a storyboard, not the narrated 2-minute submission video, which is still a README placeholder.
 
 ### Fixed
 - 320 px overflow on the Impact view: the "one road · one hospital · one crew" tag could push the page to 347 px. Section headers now wrap on screens up to 520 px wide.

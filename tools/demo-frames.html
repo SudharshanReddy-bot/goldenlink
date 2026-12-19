@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Setu demo frames</title>
+<style>html, body { margin: 0; padding: 0; overflow: hidden; background: #04070c; } iframe { display: block; width: 1280px; height: 900px; border: 0; }</style>
+</head>
+<body>
+<iframe id="frame" src="../index.html"></iframe>
+<script>
+/* Captures a real app frame for the demo video by driving the app's own
+   store/router inside an iframe, so every frame is genuine UI, not a mock.
+
+     tools/demo-frames.html?frame=accepted
+
+   Used by tools/make_demo_video.ps1 with headless Edge screenshots. */
+(function () {
+  'use strict';
+  const params = new URLSearchParams(location.search);
+  const name = params.get('frame') || 'overview';
+  const frame = document.getElementById('frame');
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  async function ready() {
+    for (let i = 0; i < 80; i++) {
+      const d = frame.contentDocument;
+      const w = d && d.defaultView;
+      if (w && w.GL && w.GL.store && w.GL.views && w.GL.navigate) return w;
+      await sleep(100);
+    }
+    throw new Error('app not ready');
+  }
+
+  async function capture(win) {
+    const doc = win.document;
+    // Skip the intro: this is a demo reel, not a first visit.
+    try { win.sessionStorage.setItem('gl.intro.v2', '1'); } catch (e) {}
+    const intro = doc.getElementById('intro');
+    if (intro) intro.remove();
+    doc.body.classList.remove('intro-open');
+    await sleep(300);
+
+    const crashFrames = ['crash', 'awaiting', 'accepted', 'ambulance'];
+    if (crashFrames.includes(name)) {
+      win.GL.store.reset();
+      win.GL.store.start('sensor');
+      win.GL.navigate('demo');
+      await sleep(250);
+    }
+    if (['awaiting', 'accepted', 'ambulance'].includes(name)) {
+      win.GL.store.sendNow(false);
+      if (name === 'awaiting') win.GL.navigate('hospital');
+      await sleep(400);
+    }
+    if (['accepted', 'ambulance'].includes(name)) {
+      win.GL.store.accept();
+      win.GL.navigate('demo');
+      await sleep(400);
+    }
+    if (name === 'ambulance') {
+      win.GL.store.arrive();
+      win.GL.render();
+      await sleep(400);
+    }
+    const views = {
+      awaiting: 'hospital', accepted: 'hospital', ambulance: 'hospital',
+      triage: 'triage', impact: 'impact', lab: 'lab',
+      cinematic3d: 'cinematic3d', medical: 'medical', demo: 'demo'
+    };
+    if (views[name]) {
+      win.GL.navigate(views[name]);
+      await sleep(500);
+    }
+    // Let entrance animations finish so the frame is stable.
+    await sleep(600);
+    document.title = 'FRAME ' + name + ' READY';
+  }
+
+  ready().then(capture).catch((e) => { document.title = 'FRAME ERROR ' + (e && e.message); });
+})();
+</script>
+</body>
+</html>
