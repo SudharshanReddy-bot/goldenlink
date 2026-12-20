@@ -7,7 +7,7 @@
 
 **IIT Madras Road Safety Hackathon 2027 - Theme 3: Emergency Care that Saves Crash Victims**
 
-- **Demo video:** [`docs/Setu-demo-narrated.mp4`](docs/Setu-demo-narrated.mp4) - narrated draft (1.5 min, text-to-speech voice); re-record with a human voice for the final submission.
+- **Demo video:** [`docs/Setu-demo-narrated.mp4`](docs/Setu-demo-narrated.mp4) - final cut, 1.5 min, narrated with an AI-generated voice (ElevenLabs).
 - **Pitch deck:** [`docs/pitch-deck.pdf`](docs/pitch-deck.pdf)
 - **Live HTTPS demo:** <https://sudharshanreddy-bot.github.io/goldenlink/>
 - **Installable builds (APK, EXE):** <https://github.com/SudharshanReddy-bot/goldenlink/releases/latest>
@@ -221,7 +221,7 @@ Honest limits:
 
 ## Demo and pitch links
 
-- Demo video: [`docs/Setu-demo-narrated.mp4`](docs/Setu-demo-narrated.mp4) - 1.5 min narrated draft with a text-to-speech voice (re-record with a human voice for the final cut)
+- Demo video: [`docs/Setu-demo-narrated.mp4`](docs/Setu-demo-narrated.mp4) - 1.5 min final cut with an AI-generated voice (ElevenLabs)
 - Pitch deck: [`docs/pitch-deck.pdf`](docs/pitch-deck.pdf)
 - Submission package (video, deck, idea PDF and repo ZIP): <https://drive.google.com/drive/folders/1Is8Rbb5V6lHWVqe7WScgjh_DMu3PT1hp>
 - Idea submission PDF on Drive: <https://drive.google.com/file/d/1FeF_hbxdWRbbOwQZqITdmOcp3XQI9Ric/view>
