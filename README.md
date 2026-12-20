@@ -200,14 +200,14 @@ Assets: the medical profile (blood group, allergies, medicines, conditions, cont
 
 ## Results
 
-**Evidence status:** the sensor numbers come from synthetic waveforms (stubbed DeviceMotion/GPS), hospitals and people are sample data, and the 10-drill manual-call-vs-Setu protocol is a template - no drills have been run, so there are no real-world numbers to show yet.
+**Evidence status:** 6 two-device live runs (Setu arm only); the manual-vs-Setu comparison is not yet done. Hospitals and people are sample data.
 
-Verified in this repository (re-run before submitting):
+Verified in this repository:
 - Browser suites, all passing: Supabase backend **45/45**, local mode **9/9**, crash sensor **31/31**.
 - 320 px viewport: all **8 views** fit without horizontal overflow (`tests/viewport-check.html` runs the real app in a 320 px iframe and reports any overflowing element).
 - Static checks (`tests/check_project.py`): all passing (security, RLS, package contents).
 - Sensor regression (`tests/sensor_test.py`, **synthetic scenarios** - stubbed DeviceMotion/GPS, not real crash recordings): **6/6 crash scenarios detected, 0 missed**, false alarms within the stated cap of 1 (the dropped-phone case is flagged as free fall and protected by the cancel window). Replaying a folder of recordings reports which ones trigger; the synthetic fixture triggers. Detection only runs while the app is open.
-- Two-device live runs (phone crash alert to the laptop hospital desk, **6 runs**, timestamps recorded by the app itself): median crash to desk **20.2 s** (this includes the 20 s cancel window), median desk to accept **7.8 s** (range 3-35 s). Setu arm only - no manual-call comparison was run, and these are sandbox runs, not emergency response.
+- Two-device live runs (phone crash alert to the laptop hospital desk, **6 runs**, timestamps recorded by the app itself): median crash to desk **20.2 s** (this includes the 20 s cancel window), median desk to accept **7.8 s** (range 3-35 s). Setu arm only - no manual-call comparison was run, and these are sandbox runs, not emergency response. Times above 20 s are possible by design: the desk window only starts when the laptop receives the alert (up to 4 s of polling delay), and a silent hospital is auto-passed after 20 s while the next hospital gets a fresh window, so the 35 s maximum spans more than one window. The export does not record the per-hospital chain, so it cannot say which part dominated in that single run.
 - All 8 views render without console errors (browser sweep).
 - Lighthouse 12 (headless Edge, 2026-12-19), served with gzip (`tools/serve.py`): **performance 63-83 across runs (median 81)**, **accessibility 100, SEO 100, best practices 96** (the only deduction is very small text sizes). FCP ~1.5-3 s, LCP ~3.4 s, TBT 0-1.2 s, CLS 0. View scripts load on demand, view CSS is applied per view (the mapping was derived empirically with `tests/css-map.html`), and the intro runs 2.2 s with compositor-friendly animations - the first measurement, before those changes, was 47-54. Without compression (`py -m http.server`) the same app scores 53-58, because every text asset is sent raw.
 - Keyboard order starts with the skip link and every focused control has a visible outline.
