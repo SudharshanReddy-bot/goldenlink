@@ -2,6 +2,10 @@
 
 ## Post-submission fixes (2026-12-19)
 
+### Drill run kit
+- `docs/DRILL-PROTOCOL.md` now has five printable **scenario cards** (A-E, sample patients) to read aloud in both arms, and points to `docs/drill-results-template.csv` plus `tools/drill_stats.py`.
+- `tools/drill_stats.py` turns the filled CSV into the medians and ready-to-paste lines for the README, the deck and the protocol page. It refuses to print anything when the sheet is empty and always labels the sample size - it never invents numbers. No drill has been run yet, so none of these numbers exist.
+
 ### Added
 - GitHub Release [v1.1.2](https://github.com/SudharshanReddy-bot/goldenlink/releases/tag/v1.1.2) with the installable APK and EXE (both rebuilt from this source on 2026-12-19), linked from the README - the binaries are build outputs and were never in the repo, so a fresh clone could not install them before.
 - `tests/viewport-check.html`: runs the real app in a 320 px iframe across all 8 hash routes and fails on horizontal overflow, printing the offending element's markup. It waits for webfonts before measuring, so late font swaps are not reported as overflow.

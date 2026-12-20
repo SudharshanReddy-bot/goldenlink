@@ -41,7 +41,9 @@ Durations: T1−T0 (notification), T2−T1 (acceptance), T2−T0 (total).
 
 ## Results
 
-Fill only with real drill results. Empty cells are intentional.
+Fill only with real drill results. Empty cells are intentional. Fill
+`docs/drill-results-template.csv` and run `py tools/drill_stats.py` for the
+medians here, in the README and in the deck.
 
 | # | Method | Condition | T0 triggered | T1 hospital received | T2 accepted | Info complete | Notes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -58,6 +60,41 @@ Fill only with real drill results. Empty cells are intentional.
 
 Summary (fill after the ten drills): median T1−T0 manual = [TODO: me],
 Setu = [TODO: me]; median T2−T1 manual = [TODO: me], Setu = [TODO: me].
+
+## Scenario cards
+
+Print one card per drill and read the **same card in both arms**. Vary the facts
+so the desk cannot memorise one case. Sample patients only.
+
+**Card A - single rider, known history**
+
+- Road: NH-48, 4-lane divided, night
+- Injured: 1 (conscious, bleeding from the arm)
+- Critical patient: Ravi, 22 - blood group B+, allergy: penicillin
+
+**Card B - two injured, one unconscious**
+
+- Road: city arterial road, rain
+- Injured: 2 (one unconscious)
+- Critical patient: unknown - blood group O-, no known allergy
+
+**Card C - pedestrian**
+
+- Road: highway service lane, dusk
+- Injured: 1 (critical, breathing trouble)
+- Critical patient: Meena, 45 - blood group AB+, asthma
+
+**Card D - three injured, one trapped**
+
+- Road: state highway, day
+- Injured: 3 (one trapped in a car)
+- Critical patient: Arjun, 30 - blood group A-, diabetes medication
+
+**Card E - unknown victim**
+
+- Road: district road, night
+- Injured: 2 (one unconscious, no ID)
+- Critical patient: unknown - blood group unknown, no known allergy
 
 ## How to run one drill
 
