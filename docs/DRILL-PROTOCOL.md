@@ -1,5 +1,16 @@
 # 10-drill protocol: manual call vs Setu
 
+## Simple version (read this first)
+
+1. Two people, two devices: phone with Setu, laptop on Hospital ops.
+2. Pick one scenario card. Start a stopwatch. Read the card out loud.
+3. **Call test:** the other person listens and writes the facts. Lap T1 when they have all the facts, T2 when they say "accepted".
+4. **App test:** same card, press Crash then Send now on the phone. Lap T1 when the alert shows on the laptop, T2 when they press Accept.
+5. Repeat 10 times (5 call, 5 app, alternating). Write every time in `docs/drill-results-template.csv`.
+6. Send the CSV for the medians. Never dial 112 for a drill.
+
+The rest of this page is the detail behind those six steps.
+
 Purpose: compare the *coordination* step - how fast and how completely a
 hospital desk is informed - between a manual emergency call and Setu, using
 the same scenario card. This measures the handshake, not clinical care.
