@@ -137,7 +137,42 @@
     }
   };
 
+  /* Android/iOS WebView shells ignore blob downloads, so in the native
+     app a text export is copied to the clipboard instead of "downloaded". */
+  const nativeShell = () =>
+    typeof window !== 'undefined' &&
+    !!(window.Capacitor || window.androidBridge ||
+       (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.bridge));
+
+  const copyText = (text) => {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      if (ok) return true;
+    } catch (e) {}
+    try {
+      if (navigator.clipboard) { navigator.clipboard.writeText(text); return true; }
+    } catch (e) {}
+    return false;
+  };
+
   const downloadFile = (filename, content, type = 'text/plain;charset=utf-8') => {
+    if (typeof content === 'string' && nativeShell()) {
+      const ok = copyText(content);
+      if (GL.toast) {
+        GL.toast(ok
+          ? 'Copied to the clipboard - paste it into notes or a message.'
+          : 'Could not copy. Open the same page on the laptop to download it.', { type: ok ? 'success' : 'error' });
+      }
+      return ok;
+    }
     try {
       const blob = content instanceof Blob ? content : new Blob([content], { type });
       const url = URL.createObjectURL(blob);
