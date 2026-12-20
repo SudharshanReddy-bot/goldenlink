@@ -75,6 +75,9 @@ Practice these out loud. Each answer is grounded in something in the repo; never
 - "Honest limit: localStorage is not encrypted. A real deployment needs device encryption and re-authentication, and we say that in the threat model."
 - "We would not claim compliance certification - there is none - but the architectural choices (data minimisation, owner-only rows, no secrets in the bundle) are the ones a review would ask about first."
 
+**How fast does the alert reach the desk?**
+- "In the two-device runs the median was 20.2 s from crash to desk - almost all of it the 20 s cancel window. After that the alert arrives within a few seconds of the window ending (the laptop polls every 4 s), so we quote the measured median, not a precise delivery figure."
+
 **Detection is already solved by big players - why you?**
 - "Google Pixel, iPhone and several apps already detect crashes. We do not claim our detector beats them - it is a transparent rule set, not a trained model. The value is what happens *after* detection: the hospital handshake, the medical card reaching the desk before the doors open, and capacity-aware routing across hospitals. The sensor exists so the whole loop can be shown end to end."
 - "If asked whether this is a detection product: no, it is a prototype of the handoff. Detection is the entry point; coordination is the pitch."
