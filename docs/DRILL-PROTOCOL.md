@@ -96,6 +96,37 @@ so the desk cannot memorise one case. Sample patients only.
 - Injured: 2 (one unconscious, no ID)
 - Critical patient: unknown - blood group unknown, no known allergy
 
+## Two-person variant (phone + laptop)
+
+Two people are enough: **A holds the phone** (caller / rider / crash trigger),
+**B sits at the laptop** (call-taker in the manual arm, hospital desk in both
+arms, and the clock). Connect the devices as described in
+[`TWO-DEVICE.md`](TWO-DEVICE.md) first - both must show the Supabase pill, and
+the laptop stays on Hospital ops.
+
+Per drill:
+
+1. B starts a stopwatch (phone timer or a web timer) and says "go".
+2. A reads the scenario card out loud, once, without adding facts.
+3. **Manual arm:** A reports to B as if calling. B asks questions, writes the
+   facts on paper, then acts as the desk. Lap T1 when B has the patient facts
+   (and says "hospital notified"), lap T2 when B says "accepted". Note whether
+   blood group, allergy, injured count and location all arrived (C).
+4. **Setu arm:** A presses Crash sensor, then Send now. T1 is when the alert
+   appears on the laptop desk, T2 when B presses Accept. The app records both
+   itself - read them from the drill CSV afterwards as the cross-check.
+5. Write the row into `docs/drill-results-template.csv`, reset the app
+   (`New run`) and swap the card.
+
+Tips that keep it fair:
+
+- Same room, same network, same laptop for every drill.
+- Use the stopwatch for both arms (the app timestamps only exist for Setu).
+- If a drill fails (no alert arrives, wrong hospital), record it as a failure
+  with a note - do not re-run it silently.
+- Expect the phone -> laptop alert to take up to ~4 s (the laptop polls every
+  4 s), so Setu's T1 includes that wait. Say so when you report the numbers.
+
 ## How to run one drill
 
 1. Observer reads the card to the caller; caller may not add facts.
